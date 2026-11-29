@@ -93,31 +93,39 @@ Support scripts live in `scripts/<name>/` with a README and `tests/`, as
 PEP 723 inline metadata, run with `uv run`. `scripts/pyproject.toml` and
 `scripts/uv.lock` pin pytest, ruff and ty for these checks only; the Haskell
 package has no Python dependency. They need uv 0.9.17 or newer, which reads
-the relative `exclude-newer` cutoff in `scripts/pyproject.toml`. Provision
-them before timed checks:
+the relative `exclude-newer` cutoff in `scripts/pyproject.toml`. Only the
+exact ty pin is exempt from the three-day cutoff. CI runs these checks
+on Python 3.12. Provision the tools before timed checks:
 
 ```console
-$ uv sync --project scripts --locked
+$ uv sync --project scripts --python 3.12 --locked
 ```
 
 Run the format, lint and type checks with uv.
 
 ```console
-$ uv run --project scripts --locked ruff format --check scripts
+$ uv run --project scripts --python 3.12 --locked ruff format --check scripts
 ```
 
 ```console
-$ uv run --project scripts --locked ruff check scripts
+$ uv run --project scripts --python 3.12 --locked ruff check scripts
 ```
 
 ```console
-$ uv run --project scripts --locked ty check --project scripts scripts
+$ uv run \
+    --project scripts \
+    --python 3.12 \
+    --locked \
+    ty check \
+    --project scripts \
+    --error-on-warning \
+    scripts
 ```
 
 Run every script's fixture-based tests and doctests without network access:
 
 ```console
-$ uv run --project scripts --locked --offline pytest scripts
+$ uv run --project scripts --python 3.12 --locked --offline pytest scripts
 ```
 
 Check the example catalogue, displayed source/output and local guide links in
@@ -185,7 +193,12 @@ The [API guide](../docs/api.md) explains the navigation corrections and
 qualification limits. Run the fast artifact regression suite:
 
 ```console
-$ uv run --project scripts --locked --offline pytest scripts/prepare_haddock
+$ uv run \
+    --project scripts \
+    --python 3.12 \
+    --locked \
+    --offline \
+    pytest scripts/prepare_haddock
 ```
 
 Create the source archive for isolated consumer verification:
