@@ -112,7 +112,14 @@ $ uv run --project scripts --python 3.12 --locked ruff check scripts
 ```
 
 ```console
-$ uv run --project scripts --python 3.12 --locked ty check --project scripts --error-on-warning scripts
+$ uv run \
+    --project scripts \
+    --python 3.12 \
+    --locked \
+    ty check \
+    --project scripts \
+    --error-on-warning \
+    scripts
 ```
 
 Run every script's fixture-based tests and doctests without network access:
@@ -186,7 +193,12 @@ The [API guide](../docs/api.md) explains the navigation corrections and
 qualification limits. Run the fast artifact regression suite:
 
 ```console
-$ uv run --project scripts --python 3.12 --locked --offline pytest scripts/prepare_haddock
+$ uv run \
+    --project scripts \
+    --python 3.12 \
+    --locked \
+    --offline \
+    pytest scripts/prepare_haddock
 ```
 
 Create the source archive for isolated consumer verification:
