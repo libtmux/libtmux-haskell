@@ -107,16 +107,16 @@ examples do not use an uncontrolled distribution package. Scope cases
 preserve primary failures and recovery context across cleanup failure,
 cancellation and failed worker allocation.
 
-Cabal caches contain the dependency store and package index. The shared
-[`build-tmux`](https://github.com/libtmux/.github/tree/30f81842b1e639ea4e25f93f1f2543504178e228/actions/build-tmux)
-action builds each tmux release from its pinned archive, whose SHA-256 is in the
-action's
-[`tmux-releases.json`](https://github.com/libtmux/.github/blob/30f81842b1e639ea4e25f93f1f2543504178e228/actions/build-tmux/tmux-releases.json),
-and caches it. Its cache key includes the archive, runner image/version, architecture, compiler,
-library packages and build recipe. A restored executable must match its
-recorded hash and version and answer from a private daemon; invalid cache
-content is rebuilt. A cache hit does not replace the integration checks
-required by the aggregate job.
+Cabal caches contain the dependency store and package index.
+[`libtmux/setup-tmux`](https://github.com/libtmux/setup-tmux/tree/96c8f0d575eae62d1c3419ef919b69ecc43f3cac)
+(`v0.1.0`) builds each tmux release from its pinned archive, whose SHA-256 is
+in the action's
+[`releases.json`](https://github.com/libtmux/setup-tmux/blob/96c8f0d575eae62d1c3419ef919b69ecc43f3cac/releases.json),
+and caches it. Its source cache key includes the archive, OS ABI, architecture,
+configure arguments, patches, bundled libevent and build recipe. A restored
+executable must match its recorded hash and version and answer from a private
+daemon; invalid cache content is rebuilt. A cache hit does not replace the
+integration checks required by the aggregate job.
 
 These checks qualify the existing implementation subset. The complete
 capture/runtime and release gates remain separate work.

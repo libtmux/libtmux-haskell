@@ -333,3 +333,15 @@ Retain earlier intermediate results as evidence without adding those releases
 to routine CI. Test admission of newer and intermediate releases and rejection
 below the floor separately. Parser tests with synthetic tokens check admission
 only; qualify a release with its released binary.
+
+To install local tmux matrix versions (`3.0a`-`3.8`, `preview`, or git refs)
+for `LIBTMUX_TEST_TMUX`, use
+[libtmux/mise-tmux](https://github.com/libtmux/mise-tmux) (`v0.1.0`).
+
+```console
+$ mise plugins install tmux https://github.com/libtmux/mise-tmux
+```
+
+```console
+$ mise install tmux@3.3a tmux@3.8
+```

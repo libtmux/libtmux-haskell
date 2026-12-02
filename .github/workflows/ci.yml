@@ -51,16 +51,18 @@ jobs:
           enable-stack: false
       - name: Build example tmux
         id: tmux
-        uses: libtmux/.github/actions/build-tmux@30f81842b1e639ea4e25f93f1f2543504178e228
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
         with:
-          ref: '3.8'
+          version: '3.8'
           configure-args: --disable-utf8proc
+          add-to-path: false
       - name: Build the example support floor
         id: floor
-        uses: libtmux/.github/actions/build-tmux@30f81842b1e639ea4e25f93f1f2543504178e228
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
         with:
-          ref: '3.3a'
+          version: '3.3a'
           configure-args: --disable-utf8proc
+          add-to-path: false
       - name: Fetch pinned option-table history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -202,10 +204,11 @@ jobs:
           restore-keys: haskell-ubuntu26-x64-9.14.1-3.18.2.0-
       - name: Build tmux ${{ matrix.tmux }}
         id: tmux
-        uses: libtmux/.github/actions/build-tmux@30f81842b1e639ea4e25f93f1f2543504178e228
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
         with:
-          ref: ${{ matrix.tmux }}
+          version: ${{ matrix.tmux }}
           configure-args: --disable-utf8proc
+          add-to-path: false
       - name: Use HTTPS for the Cabal index
         run: >-
           cabal user-config update
@@ -270,17 +273,19 @@ jobs:
           restore-keys: haskell-ubuntu26-x64-9.14.1-3.18.2.0-
       - name: Build released daemon
         id: daemon
-        uses: libtmux/.github/actions/build-tmux@30f81842b1e639ea4e25f93f1f2543504178e228
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
         with:
-          ref: ${{ matrix.daemon }}
+          version: ${{ matrix.daemon }}
           configure-args: --disable-utf8proc
+          add-to-path: false
       - name: Build the compatible probing client
         id: client
         if: matrix.client != matrix.daemon
-        uses: libtmux/.github/actions/build-tmux@30f81842b1e639ea4e25f93f1f2543504178e228
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
         with:
-          ref: ${{ matrix.client }}
+          version: ${{ matrix.client }}
           configure-args: --disable-utf8proc
+          add-to-path: false
       - name: Use HTTPS for the Cabal index
         run: >-
           cabal user-config update
