@@ -5,7 +5,8 @@ queries, pane operations, and bounded control notifications. The
 [status guide](../docs/status.md) lists available operations and tested
 configurations.
 
-Read [AGENTS.md](../AGENTS.md) for change discipline and
+Read [AGENTS.md](../AGENTS.md) for change discipline,
+[REVIEW.md](../REVIEW.md) for architecture and review rules, and
 [WRITING.md](WRITING.md) for prose and commit conventions.
 For Hackage account setup, candidate uploads and version-tag publication, read
 [RELEASE.md](RELEASE.md).
@@ -87,6 +88,24 @@ $ cabal test unit --offline --test-show-details=direct
 
 The two runners have separate executables. Read [testing](TESTING.md)
 for specification authoring, generation/shrinking, and suite assembly.
+
+For bug fixes and behavioral changes, confirm test bite after the fix passes by
+temporarily reverting production sources to `origin/master` (or
+`<pre_fix_head>` when fixing a defect introduced earlier in the same pull
+request) while keeping `test/` and `workspace/test/` at `HEAD`, verifying the
+regression suite fails (substitute `specs` or `integration` when the new test
+lives there), and restoring `HEAD`:
+
+```console
+$ git diff --name-only --diff-filter=A origin/master..HEAD \
+    -- src internal cbits workspace/src | \
+    while IFS= read -r path; do rm -f -- "$path"; done && \
+  git restore --source=origin/master --worktree \
+    -- src internal cbits workspace/src && \
+  ! cabal test unit --offline --test-show-details=direct && \
+  git restore --source=HEAD --worktree \
+    -- src internal cbits workspace/src
+```
 
 Support scripts live in `scripts/<name>/` with a README and `tests/`, as
 [SCRIPTS.md](SCRIPTS.md) requires. They are typed Python 3.12 or newer with
