@@ -41,19 +41,21 @@ reason. Never use the default `Merge pull request ... from ...` subject.
 Pass the subject and body explicitly to the merge command. Read back the
 resulting commit message before starting another merge.
 
-## Python typing
+## Haskell typing and error handling
 
-Give callers the most precise signature that covers supported behavior. Use
-`object` for a parameter only when every value is valid or when the function
-accepts unknown input for validation. Narrow unknown values before using them.
-Reserve `Any` for an inherently dynamic interface where Python cannot express
-the input contract. Explain the reason there and keep unchecked values out of
-the rest of the API.
+Give callers precise algebraic data types and opaque `newtype` wrappers
+(`SessionId`, `WindowId`, `PaneId`, `Dimension`, `WindowIndex`) backed by smart
+constructors and parsers (`parseSessionId`, `mkDimension`) instead of raw
+`Text` or `Int` parameters. Keep pure `Snapshot` queries and validation total:
+return `Either` with a domain error (`IdError`, `QueryError`,
+`CardinalityError`) rather than calling partial functions (`error`, `head`,
+`fromJust`, `read`) or leaving incomplete pattern matches.
 
-Before weakening a type, inspect real callers and try a precise alternative.
-A union can describe known alternatives, a protocol can name the operations a
-caller must provide, and a type parameter can preserve the relationship between
-an input and its result. Try both a supported call and a plausible misuse with
-ty. Check what downstream callers infer, whether the error is understandable,
-and whether existing valid calls still work. Never widen a type, cast a value,
-or suppress a diagnostic solely to make the checker pass.
+Keep external effects in `IO` behind scoped handles (`withOwnedServer`,
+`withServer`, `withRuntime`, `withControl`) and surface operational failures
+through `TmuxException` and `tryTmux` rather than discarding results. Check
+public signature changes against `scripts/check_types/check_types.py` (both
+positive and negative GHC compilation cases), and never add `OPTIONS_GHC -Wno-*`
+pragmas or widen an ADT solely to silence `-Wall -Werror`. Python support
+scripts under `scripts/` follow [SCRIPTS.md](.github/SCRIPTS.md) and must pass
+`ty check --error-on-warning`.
