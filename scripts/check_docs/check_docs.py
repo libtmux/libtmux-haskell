@@ -128,6 +128,7 @@ def check_documents(root: Path, examples: dict[str, Entry]) -> None:
         *sorted((root / ".github").rglob("*.md")),
         *sorted((root / "examples").rglob("*.md")),
         root / "AGENTS.md",
+        root / "REVIEW.md",
     ]
     seen: set[tuple[str, str]] = set()
     required = {

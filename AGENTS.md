@@ -19,8 +19,9 @@ requested work.
 - Verify claims against the current source and commands actually run.
 - Prefer `rg`, `ag`, and `fd` for discovery; use `jq` for JSON.
 
-## Project guides
+## Which policy applies
 
+- Design, planning, and pull request review decisions: [REVIEW.md](REVIEW.md)
 - Setup, validation, and tmux isolation:
   [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 - Prose, [examples](.github/WRITING.md#examples), comments, and commits:

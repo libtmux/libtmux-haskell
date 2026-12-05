@@ -58,6 +58,7 @@ def root(tmp_path: Path) -> Path:
     for filename in [
         "README.md",
         "AGENTS.md",
+        "REVIEW.md",
         "LICENSE",
         ".tool-versions",
         "libtmux-haskell.cabal",
