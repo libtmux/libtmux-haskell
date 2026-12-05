@@ -60,6 +60,7 @@
 
 - Type warnings in the Python release and Haddock scripts now fail CI.
   ([#71](https://github.com/libtmux/libtmux-haskell/pull/71))
+- The Python release and Haddock scripts require ruff 0.17.6 or newer.
 - Import `LibTmux.Query.Fields` for row-prefixed tokens such as `paneActive`
   and `sessionWindowLinks`. It replaces the eight row-specific field modules
   and preserves field types, relationships and requirement names. ([#12])
