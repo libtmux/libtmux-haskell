@@ -5,12 +5,14 @@
 """Check the example catalogue, displayed source/output and local guide links."""
 
 import argparse
+import functools
 import json
 import os
 import re
 import shlex
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +30,7 @@ MARKER = re.compile(
 # Seconds a documented command may run unless its catalogue entry sets "timeout".
 DEFAULT_TIMEOUT = 120
 MAX_TIMEOUT = 900
+WORKERS = min(4, os.cpu_count() or 2)
 
 type Entry = dict[str, Any]
 type Endpoint = tuple[str, dict[str, str] | None]
@@ -182,6 +185,35 @@ def check(root: Path = ROOT) -> list[Entry]:
     return list(examples.values())
 
 
+@functools.lru_cache(maxsize=4)
+def _planned_executables(root: Path, mtime_ns: int) -> dict[str, str]:
+    del mtime_ns
+    plan_path = root / "dist-newstyle/cache/plan.json"
+    plan = json.loads(plan_path.read_text())
+    executables: dict[str, str] = {}
+    for item in plan.get("install-plan", []):
+        component = item.get("component-name") or ""
+        bin_file = item.get("bin-file")
+        if component.startswith("exe:") and isinstance(bin_file, str) and Path(bin_file).is_file():
+            executables[component.removeprefix("exe:")] = bin_file
+    return executables
+
+
+def entry_command(entry: Entry, root: Path) -> list[str]:
+    """Use a prebuilt executable from ``plan.json`` when present, else the declared command."""
+    plan_path = root / "dist-newstyle/cache/plan.json"
+    executable = entry.get("executable")
+    if isinstance(executable, str) and plan_path.is_file():
+        binary = _planned_executables(root, plan_path.stat().st_mtime_ns).get(executable)
+        if binary is not None:
+            return [binary]
+    command = list(entry["command"])
+    project_file = os.environ.get("LIBTMUX_CABAL_PROJECT_FILE")
+    if project_file and len(command) >= 2 and command[:2] == ["cabal", "run"]:
+        return ["cabal", "run", f"--project-file={project_file}", *command[2:]]
+    return command
+
+
 def run_entry(
     entry: Entry, root: Path = ROOT, endpoint: Endpoint = ("configured endpoint", None)
 ) -> None:
@@ -192,8 +224,9 @@ def run_entry(
     timeout = entry.get("timeout", DEFAULT_TIMEOUT)
     expected = (root / entry["stdout"]).read_bytes()
     label, env = endpoint
+    command = entry_command(entry, root)
     try:
-        result = run(entry["command"], cwd=root, capture_output=True, timeout=timeout, env=env)
+        result = run(command, cwd=root, capture_output=True, timeout=timeout, env=env)
     except subprocess.TimeoutExpired as error:
         raise ValueError(
             f"Documented command timed out after {timeout} s: {entry['id']} ({label})"
@@ -203,6 +236,13 @@ def run_entry(
             f"Documented command failed: {entry['id']} ({label}); exit={result.returncode}; "
             f"stdout={result.stdout!r}; stderr={result.stderr!r}"
         )
+
+
+def _run_release(entries: list[Entry], endpoint: Endpoint) -> None:
+    with ThreadPoolExecutor(max_workers=WORKERS) as executor:
+        futures = [executor.submit(run_entry, entry, endpoint=endpoint) for entry in entries]
+        for future in futures:
+            future.result()
 
 
 def main() -> None:
@@ -215,12 +255,10 @@ def main() -> None:
     entries = check()
     if args.run:
         primary, *floor = example_endpoints("3.3a")
-        for entry in entries:
-            run_entry(entry, endpoint=primary)
+        _run_release(entries, primary)
         for endpoint in floor:
             supported = [entry for entry in entries if entry["minimum_tmux"] == "3.3a"]
-            for entry in supported:
-                run_entry(entry, endpoint=endpoint)
+            _run_release(supported, endpoint)
             print(f"PASS: {len(supported)} documented commands on tmux 3.3a")
     print(f"PASS: {len(entries)} declared example, displayed assets and local guide links")
 

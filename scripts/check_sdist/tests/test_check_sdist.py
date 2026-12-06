@@ -263,7 +263,8 @@ def test_batched_consumers_still_check_each_distinct_output(
         check_sdist.check_example_consumers(entries, workspace, ("../core.tar.gz",), source)
     assert builds == [(["cabal", "build", "all", "--offline"], workspace, check_sdist.BUILD)]
     assert targets == ["exe:first", "exe:second"]
-    assert executed == ["first", "second"]
+    assert set(executed) == {"first", "second"}
+    assert len(executed) == 2
     project = (workspace / "cabal.project").read_text()
     assert project.startswith("packages: ../core.tar.gz first second\n")
     assert "\njobs: 4\noptimization: False\n" in project

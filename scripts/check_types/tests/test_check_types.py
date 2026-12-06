@@ -14,25 +14,48 @@ import check_types
 
 FAKE_CABAL = """#!{python}
 import json
-import pathlib
+import os
 import sys
 
 arguments = sys.argv[1:]
 if arguments[0] == "build":
     sys.exit(0)
 assert arguments[0] == "exec", arguments
+separator = arguments.index("--")
+command = arguments[separator + 1 :]
+os.execvp(command[0], command)
+"""
+FAKE_GHC = """#!{python}
+import fcntl
+import json
+import pathlib
+import sys
+
+arguments = sys.argv[1:]
 with pathlib.Path("calls.jsonl").open("a") as calls:
+    fcntl.flock(calls, fcntl.LOCK_EX)
     calls.write(json.dumps(arguments) + "\\n")
-outcome = json.loads(pathlib.Path("outcomes.json").read_text())[arguments[-1]]
-sys.stdout.write(outcome["output"])
-sys.exit(outcome["status"])
+outcomes = json.loads(pathlib.Path("outcomes.json").read_text())
+sources = [arg for arg in arguments if arg.endswith(".hs")]
+status = 0
+for source in sources:
+    outcome = outcomes[source]
+    sys.stdout.write(outcome["output"])
+    if outcome["status"]:
+        status = outcome["status"]
+sys.exit(status)
 """
 UNITS = ["base-4.22", "text-2.1", "libtmux-haskell-0.0.1.0-inplace"]  # ids in the fixture plan
 
 
-def diagnostic(code: int, message: str, severity: str = "Error") -> str:
+def diagnostic(
+    code: int, message: str, severity: str = "Error", file_path: str | None = None
+) -> str:
     """One line of GHC's JSON diagnostic output."""
-    return json.dumps({"severity": severity, "code": code, "message": [message]}) + "\n"
+    payload: dict[str, Any] = {"severity": severity, "code": code, "message": [message]}
+    if file_path is not None:
+        payload["span"] = {"file": file_path}
+    return json.dumps(payload) + "\n"
 
 
 @dataclass
@@ -65,6 +88,9 @@ def checkout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Checkout:
     cabal = bin_dir / "cabal"
     cabal.write_text(FAKE_CABAL.format(python=sys.executable))
     cabal.chmod(0o700)
+    ghc = bin_dir / "ghc"
+    ghc.write_text(FAKE_GHC.format(python=sys.executable))
+    ghc.chmod(0o700)
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
     root = tmp_path / "checkout"
     (root / "dist-newstyle/cache").mkdir(parents=True)
@@ -120,10 +146,14 @@ def test_all_cases_run_against_exactly_the_selected_units(checkout: Checkout) ->
     message = check_types.check(checkout.root)
     assert message == "PASS: public API (6 positive and 18 intended negative compilation cases)"
     calls = checkout.calls()
-    assert [call[-1] for call in calls] == [
-        *check_types.ACCEPTED,
-        *(case.source for case in check_types.REJECTED),
-    ]
+    assert len(calls) == 1 + len(check_types.REJECTED)
+    accepted_call = next(call for call in calls if check_types.ACCEPTED[0] in call)
+    assert [arg for arg in accepted_call if arg.endswith(".hs")] == list(check_types.ACCEPTED)
+    assert "-j4" in accepted_call
+    rejected_sources = {
+        arg for call in calls if call is not accepted_call for arg in call if arg.endswith(".hs")
+    }
+    assert rejected_sources == {case.source for case in check_types.REJECTED}
     for call in calls:
         packages = [call[index + 1] for index, word in enumerate(call) if word == "-package-id"]
         assert packages == UNITS
@@ -132,7 +162,11 @@ def test_all_cases_run_against_exactly_the_selected_units(checkout: Checkout) ->
 
 def test_a_positive_case_that_fails_to_compile_stops_the_check(checkout: Checkout) -> None:
     """A passing case that stops compiling is a failure."""
-    checkout.set_outcome(check_types.ACCEPTED[1], 1, "error")
+    checkout.set_outcome(
+        check_types.ACCEPTED[1],
+        1,
+        diagnostic(83865, "type error", file_path=check_types.ACCEPTED[1]),
+    )
     with pytest.raises(check_types.TypeCheckError, match=r"Compilation failed: .*ObservationApi"):
         check_types.check(checkout.root)
 
@@ -177,7 +211,9 @@ def test_each_compilation_has_a_time_limit(
         return subprocess.CompletedProcess(command, 0, "", "")
 
     monkeypatch.setattr(check_types, "run", run)
-    check_types.compile_source(tmp_path, UNITS, tmp_path, "Case.hs", capture=capture)
+    check_types.compile_sources(
+        tmp_path, "ghc", os.environ, UNITS, tmp_path, ["Case.hs"], capture=capture
+    )
     assert seen == [check_types.QUICK]
 
 

@@ -236,7 +236,11 @@ def consumer(source: bytes, root: Path, offline: bool = False) -> None:
         (directory / "source.tar.gz").write_bytes(source)
         for name in ["Main.hs", "libtmux-typed-values.cabal", "README.md"]:
             shutil.copy2(example / name, directory / name)
-        project = f"packages: . source.tar.gz\nconstraints: {PACKAGE} =={version}\ntests: False\n"
+        project = (
+            f"packages: . source.tar.gz\nconstraints: {PACKAGE} =={version}\ntests: False\n"
+            "jobs: 4\noptimization: False\n"
+            f"package {PACKAGE}\n  ghc-options: -j4\n  optimization: False\n"
+        )
         if offline:
             index = re.search(
                 r"^index-state:.*$", (root / "cabal.project").read_text(), re.MULTILINE

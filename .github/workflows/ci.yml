@@ -6,10 +6,16 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      prepare-release:
+        description: Prepare and upload Hackage release archives
+        type: boolean
+        required: false
+        default: false
     outputs:
       release-artifact:
         description: Checked source and Haddock archives
-        value: ${{ jobs.checks.outputs.release-artifact }}
+        value: ${{ jobs.release-archives.outputs.release-artifact }}
 
 permissions:
   contents: read
@@ -19,15 +25,89 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  checks:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
+  changed:
+    name: Classify changed paths
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
     outputs:
-      release-artifact: hackage-${{ github.sha }}-${{ github.run_attempt }}
+      code: ${{ steps.classify.outputs.code }}
+      scripts: ${{ steps.classify.outputs.scripts }}
+      docs: ${{ steps.classify.outputs.docs }}
+      options: ${{ steps.classify.outputs.options }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Classify changed paths
+        id: classify
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == workflow_call || "$EVENT_NAME" == workflow_dispatch ]]; then
+            printf 'code=true\nscripts=true\ndocs=true\noptions=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$EVENT_NAME" == pull_request ]]; then
+            mapfile -t changed < <(git diff --name-only "$BASE_SHA"...HEAD)
+          elif [[ -n "$BEFORE_SHA" && "$BEFORE_SHA" != 0000000000000000000000000000000000000000 ]] && git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+            mapfile -t changed < <(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA")
+          else
+            printf 'code=true\nscripts=true\ndocs=true\noptions=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ ${#changed[@]} -eq 0 ]]; then
+            printf 'code=true\nscripts=true\ndocs=true\noptions=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          code=false
+          scripts=false
+          docs=false
+          options=false
+
+          docs_only_re='^(docs/|[^/]+\.md$|\.github/.*\.md$|\.github/PULL_REQUEST_TEMPLATE\.md$|\.github/dependabot\.yml$|\.github/actionlint\.yaml$|\.github/example-width\.toml$|\.github/workflows/(docs|example-width)\.yml$)'
+          scripts_re='^(scripts/|docs/|examples/|\.github/workflows/ci\.yml$|[^/]+\.md$|\.github/.*\.md$)'
+          options_re='^(scripts/generate_options/|internal/LibTmux/Internal/OptionTable\.hs$|capabilities\.json$|\.github/workflows/ci\.yml$)'
+
+          for path in "${changed[@]}"; do
+            if [[ ! "$path" =~ $docs_only_re ]]; then
+              code=true
+            fi
+            if [[ "$path" =~ $scripts_re ]]; then
+              scripts=true
+            fi
+            if [[ "$path" == docs/* || "$path" =~ ^[^/]+\.md$ || "$path" == .github/*.md ]]; then
+              docs=true
+            fi
+            if [[ "$path" =~ $options_re ]]; then
+              options=true
+            fi
+          done
+
+          {
+            echo "code=$code"
+            echo "scripts=$scripts"
+            echo "docs=$docs"
+            echo "options=$options"
+          } >> "$GITHUB_OUTPUT"
+
+  scripts:
+    name: Script and static checks
+    needs: changed
+    if: needs.changed.outputs.scripts == 'true' || needs.changed.outputs.options == 'true' || needs.changed.outputs.docs == 'true'
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
@@ -43,25 +123,12 @@ jobs:
         run: uv run --project scripts --python 3.12 --locked ty check --project scripts --error-on-warning scripts
       - name: Haddock popover script syntax check (node --check)
         run: node --check scripts/prepare_haddock/assets/source-popover.js
-      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
-        id: haskell
-        with:
-          ghc-version: '9.14.1'
-          cabal-version: '3.18.2.0'
-          enable-stack: false
-      - name: Build example tmux
-        id: tmux
-        uses: libtmux/.github/actions/build-tmux@30f81842b1e639ea4e25f93f1f2543504178e228
-        with:
-          ref: '3.8'
-          configure-args: --disable-utf8proc
-      - name: Build the example support floor
-        id: floor
-        uses: libtmux/.github/actions/build-tmux@30f81842b1e639ea4e25f93f1f2543504178e228
-        with:
-          ref: '3.3a'
-          configure-args: --disable-utf8proc
+      - name: Script tests and doctests
+        run: uv run --project scripts --python 3.12 --locked pytest scripts
+      - name: Static documentation and example catalogue check
+        run: uv run scripts/check_docs/check_docs.py
       - name: Fetch pinned option-table history
+        if: needs.changed.outputs.options == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: tmux/tmux
@@ -70,7 +137,33 @@ jobs:
           path: .option-table-source
           persist-credentials: false
       - name: Verify the generated option and hook catalogue
+        if: needs.changed.outputs.options == 'true'
         run: uv run scripts/generate_options/generate_options.py --tmux .option-table-source --check
+
+  build:
+    name: Build, unit tests, and docs
+    needs: changed
+    if: needs.changed.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      LIBTMUX_CABAL_PROJECT_FILE: cabal.project.ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.12.0'
+          enable-cache: false
+      - name: Install script tools from the lock file
+        run: uv sync --project scripts --python 3.12 --locked
+      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
+        id: haskell
+        with:
+          ghc-version: '9.14.1'
+          cabal-version: '3.18.2.0'
+          enable-stack: false
       - name: Restore Haskell dependencies
         id: dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -78,44 +171,75 @@ jobs:
           path: |
             ${{ steps.haskell.outputs.cabal-store }}
             ~/.cabal/packages
-          key: haskell-ubuntu26-x64-9.14.1-3.18.2.0-${{ hashFiles('*.cabal', 'workspace/*.cabal', 'examples/**/*.cabal', 'cabal.project') }}
-          restore-keys: haskell-ubuntu26-x64-9.14.1-3.18.2.0-
+          key: haskell-ubuntu24-x64-9.14.1-3.18.2.0-${{ hashFiles('*.cabal', 'workspace/*.cabal', 'examples/**/*.cabal', 'cabal.project', 'cabal.project.ci') }}
+          restore-keys: haskell-ubuntu24-x64-9.14.1-3.18.2.0-
       - name: Use HTTPS for the Cabal index
         run: >-
           cabal user-config update
           --augment $'repository hackage.haskell.org\n  url: https://hackage.haskell.org/\n  secure: True'
       - name: Update the Cabal package index
+        if: steps.dependencies.outputs.cache-hit != 'true'
         run: cabal update
       - name: Build dependencies
-        run: cabal build all --only-dependencies
+        if: steps.dependencies.outputs.cache-hit != 'true'
+        run: cabal build all --project-file=cabal.project.ci --only-dependencies
       - name: Build documentation dependencies
-        run: cabal build all --enable-documentation --only-dependencies
-      - name: Script tests and doctests
-        run: uv run --project scripts --python 3.12 --locked pytest scripts
+        if: steps.dependencies.outputs.cache-hit != 'true'
+        run: cabal build all --project-file=cabal.project.ci --enable-documentation --only-dependencies
       - name: Record the GHC version
         run: ghc --numeric-version
       - name: Record the Cabal version
         run: cabal --numeric-version
       - name: Build all targets with tests and record the dependency plan
-        run: cabal build all --enable-tests --offline
+        run: cabal build all --project-file=cabal.project.ci --enable-tests --offline
       - name: Specs and properties
-        run: cabal test specs --offline --test-show-details=direct --test-options='--strict --fail-on=empty'
+        run: cabal test specs --project-file=cabal.project.ci --offline --test-show-details=direct --test-options='--strict --fail-on=empty'
       - name: Unit tests
-        run: cabal test unit --offline --test-show-details=direct
-      - name: Documented example command
-        env:
-          LIBTMUX_TEST_TMUX: ${{ steps.tmux.outputs.binary }}
-          LIBTMUX_TEST_FLOOR_TMUX: ${{ steps.floor.outputs.binary }}
-        run: uv run scripts/check_docs/check_docs.py --run
+        run: cabal test unit --project-file=cabal.project.ci --offline --test-show-details=direct
+      - name: Stage prebuilt test binaries
+        run: |
+          set -euo pipefail
+          mkdir -p .ci-bin
+          cp "$(cabal list-bin test:integration --project-file=cabal.project.ci --offline)" .ci-bin/integration
+          cp "$(cabal list-bin libtmux-haskell-workspace:test:workspace --project-file=cabal.project.ci --offline)" .ci-bin/workspace
+          cp "$(cabal list-bin test:floor --project-file=cabal.project.ci --offline)" .ci-bin/floor
+          chmod +x .ci-bin/integration .ci-bin/workspace .ci-bin/floor
+          ldd .ci-bin/integration .ci-bin/workspace .ci-bin/floor
+      - name: Upload prebuilt test binaries
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-binaries-${{ github.sha }}-${{ github.run_attempt }}
+          path: .ci-bin/
+          if-no-files-found: error
+          retention-days: 1
       - name: Public type contracts
+        env:
+          LIBTMUX_CHECK_TYPES_NO_BUILD: '1'
         run: uv run scripts/check_types/check_types.py
       - name: Package metadata check
         run: cabal check
       - name: Workspace package metadata check
         working-directory: workspace
         run: cabal check
-      - name: Build API documentation
-        run: cabal haddock lib:libtmux-haskell lib:libtmux-haskell-workspace --offline
+      - name: Build example tmux
+        id: tmux
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
+        with:
+          version: '3.8'
+          configure-args: --disable-utf8proc
+          add-to-path: false
+      - name: Build the example support floor
+        id: floor
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
+        with:
+          version: '3.3a'
+          configure-args: --disable-utf8proc
+          add-to-path: false
+      - name: Documented example command
+        env:
+          LIBTMUX_TEST_TMUX: ${{ steps.tmux.outputs.binary }}
+          LIBTMUX_TEST_FLOOR_TMUX: ${{ steps.floor.outputs.binary }}
+        run: uv run scripts/check_docs/check_docs.py --run
       - name: Prepare and link-check the native documentation
         run: >-
           uv run scripts/prepare_haddock/prepare_haddock.py
@@ -139,20 +263,6 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
-      - name: Isolated source-archive consumer
-        env:
-          LIBTMUX_TEST_TMUX: ${{ steps.tmux.outputs.binary }}
-          LIBTMUX_TEST_FLOOR_TMUX: ${{ steps.floor.outputs.binary }}
-        run: uv run scripts/check_sdist/check_sdist.py
-      - name: Prepare checked Hackage archives
-        run: uv run scripts/release/release.py prepare
-      - name: Retain source and Haddock release archives
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: hackage-${{ github.sha }}-${{ github.run_attempt }}
-          path: dist-newstyle/release/
-          if-no-files-found: error
-          retention-days: 90
       - name: Save Haskell dependencies
         if: steps.dependencies.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -174,10 +284,71 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  sdist:
+    name: Source-archive consumers
+    needs: changed
+    if: needs.changed.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.12.0'
+          enable-cache: false
+      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
+        id: haskell
+        with:
+          ghc-version: '9.14.1'
+          cabal-version: '3.18.2.0'
+          enable-stack: false
+      - name: Restore Haskell dependencies
+        id: dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ steps.haskell.outputs.cabal-store }}
+            ~/.cabal/packages
+          key: haskell-ubuntu24-x64-9.14.1-3.18.2.0-${{ hashFiles('*.cabal', 'workspace/*.cabal', 'examples/**/*.cabal', 'cabal.project', 'cabal.project.ci') }}
+          restore-keys: haskell-ubuntu24-x64-9.14.1-3.18.2.0-
+      - name: Use HTTPS for the Cabal index
+        run: >-
+          cabal user-config update
+          --augment $'repository hackage.haskell.org\n  url: https://hackage.haskell.org/\n  secure: True'
+      - name: Update the Cabal package index
+        if: steps.dependencies.outputs.cache-hit != 'true'
+        run: cabal update
+      - name: Build dependencies
+        if: steps.dependencies.outputs.cache-hit != 'true'
+        run: cabal build all --only-dependencies
+      - name: Build example tmux
+        id: tmux
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
+        with:
+          version: '3.8'
+          configure-args: --disable-utf8proc
+          add-to-path: false
+      - name: Build the example support floor
+        id: floor
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
+        with:
+          version: '3.3a'
+          configure-args: --disable-utf8proc
+          add-to-path: false
+      - name: Isolated source-archive consumer
+        env:
+          LIBTMUX_TEST_TMUX: ${{ steps.tmux.outputs.binary }}
+          LIBTMUX_TEST_FLOOR_TMUX: ${{ steps.floor.outputs.binary }}
+        run: uv run scripts/check_sdist/check_sdist.py
+
   tmux:
     name: tmux integration (${{ matrix.tmux }})
-    needs: checks
-    runs-on: ubuntu-26.04
+    needs: build
+    if: needs.build.result == 'success'
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -187,66 +358,118 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
-        id: haskell
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          ghc-version: '9.14.1'
-          cabal-version: '3.18.2.0'
-          enable-stack: false
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ steps.haskell.outputs.cabal-store }}
-            ~/.cabal/packages
-          key: haskell-ubuntu26-x64-9.14.1-3.18.2.0-${{ hashFiles('*.cabal', 'workspace/*.cabal', 'examples/**/*.cabal', 'cabal.project') }}
-          restore-keys: haskell-ubuntu26-x64-9.14.1-3.18.2.0-
+          name: test-binaries-${{ github.sha }}-${{ github.run_attempt }}
+          path: .ci-bin
+      - name: Prepare test binaries
+        run: chmod +x .ci-bin/integration .ci-bin/workspace
       - name: Build tmux ${{ matrix.tmux }}
         id: tmux
-        uses: libtmux/.github/actions/build-tmux@30f81842b1e639ea4e25f93f1f2543504178e228
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
         with:
-          ref: ${{ matrix.tmux }}
+          version: ${{ matrix.tmux }}
           configure-args: --disable-utf8proc
-      - name: Use HTTPS for the Cabal index
-        run: >-
-          cabal user-config update
-          --augment $'repository hackage.haskell.org\n  url: https://hackage.haskell.org/\n  secure: True'
-      - name: Update the Cabal package index
-        run: cabal update
-      - name: Build integration dependencies
-        run: cabal build test:integration libtmux-haskell-workspace:test:workspace --only-dependencies
+          add-to-path: false
       - name: Integration tests on one capability
         env:
           LIBTMUX_TEST_TMUX: ${{ steps.tmux.outputs.binary }}
           LC_ALL: C.UTF-8
-        run: cabal test integration libtmux-haskell-workspace:test:workspace --offline --test-show-details=direct --test-options='+RTS -N1 -RTS'
+        run: |
+          "$GITHUB_WORKSPACE/.ci-bin/integration" +RTS -N1 -RTS
+          (cd workspace && "$GITHUB_WORKSPACE/.ci-bin/workspace" +RTS -N1 -RTS)
       - name: Integration tests on two capabilities
         env:
           LIBTMUX_TEST_TMUX: ${{ steps.tmux.outputs.binary }}
           LC_ALL: C.UTF-8
-        run: cabal test integration libtmux-haskell-workspace:test:workspace --offline --test-show-details=direct --test-options='+RTS -N2 -RTS'
+        run: |
+          "$GITHUB_WORKSPACE/.ci-bin/integration" +RTS -N2 -RTS
+          (cd workspace && "$GITHUB_WORKSPACE/.ci-bin/workspace" +RTS -N2 -RTS)
       - name: Scalar and observation bytes under the C locale
         env:
           LIBTMUX_TEST_TMUX: ${{ steps.tmux.outputs.binary }}
           LC_ALL: C
-        run: cabal test integration --offline --test-show-details=direct --test-options='--pattern=/scalar/||/lossless/||/graph/||/record/||/metadata/||/snapshot/||/control/ +RTS -N1 -RTS'
+        run: |
+          "$GITHUB_WORKSPACE/.ci-bin/integration" '--pattern=/scalar/||/lossless/||/graph/||/record/||/metadata/||/snapshot/||/control/' +RTS -N1 -RTS
 
   floor:
-    name: old daemon refusal (${{ matrix.daemon }})
-    needs: checks
-    runs-on: ubuntu-26.04
+    name: old daemon refusal
+    needs: build
+    if: needs.build.result == 'success'
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - daemon: '3.0a'
-            client: '3.3a'
-          - daemon: '3.1c'
-            client: '3.3a'
-          - daemon: '3.2a'
-            client: '3.2a'
-          - daemon: '3.3'
-            client: '3.3'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.12.0'
+          enable-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-binaries-${{ github.sha }}-${{ github.run_attempt }}
+          path: .ci-bin
+      - name: Prepare floor refusal binary
+        run: chmod +x .ci-bin/floor
+      - name: Setup tmux 3.0a
+        id: tmux-30a
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
+        with:
+          version: '3.0a'
+          configure-args: --disable-utf8proc
+          add-to-path: false
+      - name: Setup tmux 3.1c
+        id: tmux-31c
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
+        with:
+          version: '3.1c'
+          configure-args: --disable-utf8proc
+          add-to-path: false
+      - name: Setup tmux 3.2a
+        id: tmux-32a
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
+        with:
+          version: '3.2a'
+          configure-args: --disable-utf8proc
+          add-to-path: false
+      - name: Setup tmux 3.3
+        id: tmux-33
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
+        with:
+          version: '3.3'
+          configure-args: --disable-utf8proc
+          add-to-path: false
+      - name: Setup tmux 3.3a
+        id: tmux-33a
+        uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
+        with:
+          version: '3.3a'
+          configure-args: --disable-utf8proc
+          add-to-path: false
+      - name: Refuse older daemons before effects
+        env:
+          TMUX_30A: ${{ steps.tmux-30a.outputs.binary }}
+          TMUX_31C: ${{ steps.tmux-31c.outputs.binary }}
+          TMUX_32A: ${{ steps.tmux-32a.outputs.binary }}
+          TMUX_33: ${{ steps.tmux-33.outputs.binary }}
+          TMUX_33A: ${{ steps.tmux-33a.outputs.binary }}
+          LC_ALL: C.UTF-8
+        run: |
+          set -euo pipefail
+          uv run scripts/check_floor/check_floor.py --daemon "$TMUX_30A" --client "$TMUX_33A" --consumer "$GITHUB_WORKSPACE/.ci-bin/floor" --expect 3.0a
+          uv run scripts/check_floor/check_floor.py --daemon "$TMUX_31C" --client "$TMUX_33A" --consumer "$GITHUB_WORKSPACE/.ci-bin/floor" --expect 3.1c
+          uv run scripts/check_floor/check_floor.py --daemon "$TMUX_32A" --client "$TMUX_32A" --consumer "$GITHUB_WORKSPACE/.ci-bin/floor" --expect 3.2a
+          uv run scripts/check_floor/check_floor.py --daemon "$TMUX_33" --client "$TMUX_33" --consumer "$GITHUB_WORKSPACE/.ci-bin/floor" --expect 3.3
+
+  release-archives:
+    name: Prepare Hackage release archives
+    needs: [changed, build]
+    if: inputs.prepare-release == true && needs.changed.outputs.code == 'true' && needs.build.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      release-artifact: hackage-${{ github.sha }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -261,56 +484,60 @@ jobs:
           ghc-version: '9.14.1'
           cabal-version: '3.18.2.0'
           enable-stack: false
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Restore Haskell dependencies
+        id: dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ${{ steps.haskell.outputs.cabal-store }}
             ~/.cabal/packages
-          key: haskell-ubuntu26-x64-9.14.1-3.18.2.0-${{ hashFiles('*.cabal', 'workspace/*.cabal', 'examples/**/*.cabal', 'cabal.project') }}
-          restore-keys: haskell-ubuntu26-x64-9.14.1-3.18.2.0-
-      - name: Build released daemon
-        id: daemon
-        uses: libtmux/.github/actions/build-tmux@30f81842b1e639ea4e25f93f1f2543504178e228
-        with:
-          ref: ${{ matrix.daemon }}
-          configure-args: --disable-utf8proc
-      - name: Build the compatible probing client
-        id: client
-        if: matrix.client != matrix.daemon
-        uses: libtmux/.github/actions/build-tmux@30f81842b1e639ea4e25f93f1f2543504178e228
-        with:
-          ref: ${{ matrix.client }}
-          configure-args: --disable-utf8proc
+          key: haskell-ubuntu24-x64-9.14.1-3.18.2.0-${{ hashFiles('*.cabal', 'workspace/*.cabal', 'examples/**/*.cabal', 'cabal.project', 'cabal.project.ci') }}
+          restore-keys: haskell-ubuntu24-x64-9.14.1-3.18.2.0-
       - name: Use HTTPS for the Cabal index
         run: >-
           cabal user-config update
           --augment $'repository hackage.haskell.org\n  url: https://hackage.haskell.org/\n  secure: True'
       - name: Update the Cabal package index
+        if: steps.dependencies.outputs.cache-hit != 'true'
         run: cabal update
-      - name: Build refusal dependencies
-        run: cabal build test:floor --only-dependencies
-      - name: Build the public refusal consumer
-        run: cabal build test:floor --offline
-      - name: Refuse the actual daemon before effects
-        env:
-          DAEMON: ${{ steps.daemon.outputs.binary }}
-          CLIENT: ${{ steps.client.outputs.binary || steps.daemon.outputs.binary }}
-          RELEASE: ${{ matrix.daemon }}
-          LC_ALL: C.UTF-8
-        run: >-
-          uv run scripts/check_floor/check_floor.py
-          --daemon "$DAEMON"
-          --client "$CLIENT"
-          --expect "$RELEASE"
+      - name: Prepare checked Hackage archives
+        run: uv run scripts/release/release.py prepare
+      - name: Retain source and Haddock release archives
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hackage-${{ github.sha }}-${{ github.run_attempt }}
+          path: dist-newstyle/release/
+          if-no-files-found: error
+          retention-days: 90
 
   required:
     if: always()
-    needs: [checks, tmux, floor]
-    runs-on: ubuntu-26.04
+    needs: [changed, scripts, build, sdist, tmux, floor, release-archives]
+    runs-on: ubuntu-slim
     steps:
       - name: Require every planned job
         env:
-          CHECKS: ${{ needs.checks.result }}
+          CHANGED: ${{ needs.changed.result }}
+          NEED_SCRIPTS: ${{ needs.changed.outputs.scripts == 'true' || needs.changed.outputs.options == 'true' || needs.changed.outputs.docs == 'true' }}
+          NEED_CODE: ${{ needs.changed.outputs.code == 'true' }}
+          PREPARE_RELEASE: ${{ inputs.prepare-release == true }}
+          SCRIPTS: ${{ needs.scripts.result }}
+          BUILD: ${{ needs.build.result }}
+          SDIST: ${{ needs.sdist.result }}
           TMUX: ${{ needs.tmux.result }}
           FLOOR: ${{ needs.floor.result }}
-        run: test "$CHECKS $TMUX $FLOOR" = "success success success"
+          RELEASE_ARCHIVES: ${{ needs.release-archives.result }}
+        run: |
+          set -euo pipefail
+          test "$CHANGED" = "success"
+          if [ "$NEED_SCRIPTS" = "true" ]; then test "$SCRIPTS" = "success"; else test "$SCRIPTS" = "skipped"; fi
+          if [ "$NEED_CODE" = "true" ]; then
+            test "$BUILD $SDIST $TMUX $FLOOR" = "success success success success"
+            if [ "$PREPARE_RELEASE" = "true" ]; then
+              test "$RELEASE_ARCHIVES" = "success"
+            else
+              test "$RELEASE_ARCHIVES" = "skipped"
+            fi
+          else
+            test "$BUILD $SDIST $TMUX $FLOOR $RELEASE_ARCHIVES" = "skipped skipped skipped skipped skipped"
+          fi
