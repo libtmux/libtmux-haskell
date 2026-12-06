@@ -5,12 +5,14 @@
 """Build and execute public consumers from the source archives."""
 
 import json
+import os
 import re
 import subprocess
 import sys
 import tarfile
 import tempfile
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +40,7 @@ from check_docs import check as check_docs
 from prepare_haddock import cabal_modules
 
 type Example = tuple[str, str]
+WORKERS = min(4, os.cpu_count() or 2)
 
 
 def run(args: list[str], cwd: Path, timeout: int = QUICK) -> None:
@@ -131,15 +134,18 @@ def main() -> None:
                     doctest_modules.append(module)
                     doctests.extend(found)
             consumers = directory / "archive-examples"
+            public_mutations = consumers / "public-mutations"
+            prepare_public_commands_package(source, prefix, public_mutations, versions[0])
             check_example_consumers(
                 examples,
                 consumers,
                 tuple(f"../archives/{name}" for name in filenames),
                 lambda path: archived(source, prefix + path),
+                extra_packages=("public-mutations",),
             )
             check_haddock_examples(consumers, doctest_modules, doctests)
             check_installation_pin(directory, examples)
-            check_public_commands(source, prefix, directory, versions[0])
+            run_public_commands(consumers, directory)
         print("PASS: archive members, documented public examples and Haddock examples")
 
 
@@ -201,61 +207,97 @@ def pinned_archives(directory: Path, revision: str) -> tuple[Path, ...]:
     return tuple(archives)
 
 
+def _planned_executables(workspace: Path) -> dict[str, str]:
+    plan_path = workspace / "dist-newstyle/cache/plan.json"
+    if not plan_path.is_file():
+        return {}
+    plan = json.loads(plan_path.read_text())
+    return {
+        item["component-name"]: item["bin-file"]
+        for item in plan.get("install-plan", [])
+        if isinstance(item.get("component-name"), str)
+        and item["component-name"].startswith("exe:")
+        and isinstance(item.get("bin-file"), str)
+        and Path(item["bin-file"]).is_file()
+    }
+
+
+def _run_example_endpoint(
+    entry: Entry,
+    executable: str,
+    expected: bytes,
+    workspace: Path,
+    label: str,
+    env: dict[str, str] | None,
+) -> None:
+    result = bounded_run(
+        [executable],
+        cwd=workspace,
+        capture_output=True,
+        timeout=entry.get("timeout", DEFAULT_TIMEOUT),
+        env=env,
+    )
+    if result.returncode or result.stdout != expected or result.stderr:
+        raise ValueError(
+            f"Installed example {entry['id']} produced unexpected output ({label}); "
+            f"exit={result.returncode}; stdout={result.stdout!r}; stderr={result.stderr!r}"
+        )
+
+
 def check_example_consumers(
     examples: list[Entry],
     workspace: Path,
     libraries: tuple[str, ...],
     read_source: Callable[[str], bytes],
+    *,
+    extra_packages: tuple[str, ...] = (),
 ) -> None:
     """Build the separate packages together, then check every output."""
-    workspace.mkdir()
+    workspace.mkdir(exist_ok=True)
     for entry in examples:
         consumer = workspace / entry["id"]
         consumer.mkdir()
         for field in ["source", "package"]:
             (consumer / Path(entry[field]).name).write_bytes(read_source(entry[field]))
-    packages = " ".join(entry["id"] for entry in examples)
+    packages = " ".join([*(entry["id"] for entry in examples), *extra_packages])
     (workspace / "cabal.project").write_text(
         f"packages: {' '.join(libraries)} {packages}\n" + CONSUMER_PROJECT_SETTINGS
     )
     run(["cabal", "build", "all", "--offline"], workspace, BUILD)
+    planned = _planned_executables(workspace)
+    tasks: list[tuple[Entry, str, bytes, str, dict[str, str] | None]] = []
     floor_runs = 0
     for entry in examples:
         target = "exe:" + entry["executable"]
-        executable = output(
-            ["cabal", "list-bin", target, "--offline"], cwd=workspace, timeout=QUICK
-        ).strip()
+        executable = (
+            planned.get(target)
+            or output(
+                ["cabal", "list-bin", target, "--offline"], cwd=workspace, timeout=QUICK
+            ).strip()
+        )
         expected = read_source(entry["stdout"])
         endpoints = example_endpoints(entry.get("minimum_tmux"))
         for label, env in endpoints:
-            result = bounded_run(
-                [executable],
-                cwd=workspace,
-                capture_output=True,
-                timeout=entry.get("timeout", DEFAULT_TIMEOUT),
-                env=env,
-            )
-            if result.returncode or result.stdout != expected or result.stderr:
-                raise ValueError(
-                    f"Installed example {entry['id']} produced unexpected output ({label}); "
-                    f"exit={result.returncode}; stdout={result.stdout!r}; stderr={result.stderr!r}"
-                )
+            tasks.append((entry, executable, expected, label, env))
         floor_runs += len(endpoints) - 1
+    with ThreadPoolExecutor(max_workers=WORKERS) as executor:
+        futures = [
+            executor.submit(
+                _run_example_endpoint, entry, executable, expected, workspace, label, env
+            )
+            for entry, executable, expected, label, env in tasks
+        ]
+        for future in futures:
+            future.result()
     if floor_runs:
         print(f"PASS: {floor_runs} installed examples on tmux 3.3a ({workspace.name})")
 
 
-def check_public_commands(
-    source: tarfile.TarFile, prefix: str, directory: Path, version: str
+def prepare_public_commands_package(
+    source: tarfile.TarFile, prefix: str, consumer: Path, version: str
 ) -> None:
-    """Run public command cases against the archive, without private imports.
-
-    They must exit zero and emit no stderr. The consumer ends through the fixture's guard, which
-    exits 3 and names the owners when a fixture daemon or client survived retirement, so a leak that
-    retirement reports to nobody still fails here.
-    """
-    consumer = directory / "public-mutations"
-    consumer.mkdir()
+    """Write the public mutation/creation consumer package without private imports."""
+    consumer.mkdir(parents=True, exist_ok=True)
     for origin, name in [
         ("test/integration/PublicMutationTest.hs", "PublicMutationTest.hs"),
         ("test/integration/PublicCreationTest.hs", "PublicCreationTest.hs"),
@@ -273,9 +315,6 @@ def check_public_commands(
         'main = withSandbox (guardRetained (defaultMain (testGroup "installed public commands"'
         " [PublicMutationTest.tests, PublicCreationTest.tests])))\n"
     )
-    (consumer / "cabal.project").write_text(
-        f"packages: . ../archives/libtmux-haskell-{version}.tar.gz\n" + CONSUMER_PROJECT_SETTINGS
-    )
     (consumer / "consumer.cabal").write_text(
         "cabal-version: 3.18\nname: public-mutations-consumer\nversion: 0.0.0\n"
         "build-type: Simple\n"
@@ -291,15 +330,19 @@ def check_public_commands(
         "  build-depends: base >=4.22 && <4.23, async, bytestring, directory, filepath,\n"
         f"    libtmux-haskell ^>={version}, os-string, tasty, tasty-hunit, text, unix\n"
     )
+
+
+def run_public_commands(workspace: Path, cwd: Path) -> None:
+    """Execute the already-built public mutation/creation consumer on both endpoints."""
     target = "exe:public-mutations-consumer"
-    run(["cabal", "build", target, "--offline"], consumer, BUILD)
-    executable = output(
-        ["cabal", "list-bin", target, "--offline"], cwd=consumer, timeout=QUICK
-    ).strip()
+    executable = (
+        _planned_executables(workspace).get(target)
+        or output(["cabal", "list-bin", target, "--offline"], cwd=workspace, timeout=QUICK).strip()
+    )
     for label, env in example_endpoints("3.3a"):
         result = bounded_run(
             [executable, "--hide-successes"],
-            cwd=directory,
+            cwd=cwd,
             capture_output=True,
             timeout=BUILD,
             env=env,
@@ -315,6 +358,24 @@ def check_public_commands(
                 f"Installed public mutation consumer ({label}) emitted stderr: {stderr}"
             )
         print(f"PASS: installed public command behavior and recovery ({label})")
+
+
+def check_public_commands(
+    source: tarfile.TarFile, prefix: str, directory: Path, version: str
+) -> None:
+    """Run public command cases against the archive, without private imports.
+
+    They must exit zero and emit no stderr. The consumer ends through the fixture's guard, which
+    exits 3 and names the owners when a fixture daemon or client survived retirement, so a leak that
+    retirement reports to nobody still fails here.
+    """
+    consumer = directory / "public-mutations"
+    prepare_public_commands_package(source, prefix, consumer, version)
+    (consumer / "cabal.project").write_text(
+        f"packages: . ../archives/libtmux-haskell-{version}.tar.gz\n" + CONSUMER_PROJECT_SETTINGS
+    )
+    run(["cabal", "build", "exe:public-mutations-consumer", "--offline"], consumer, BUILD)
+    run_public_commands(consumer, directory)
 
 
 def haddock_command(plan: dict[str, Any], modules: list[str], examples: list[Example]) -> list[str]:

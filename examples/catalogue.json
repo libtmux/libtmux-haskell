@@ -19,7 +19,7 @@
       ],
       "verification": {
         "workflow": ".github/workflows/ci.yml",
-        "job": "checks",
+        "job": "sdist",
         "step": "Isolated source-archive consumer",
         "command": [
           "uv",
@@ -52,7 +52,7 @@
       ],
       "verification": {
         "workflow": ".github/workflows/ci.yml",
-        "job": "checks",
+        "job": "sdist",
         "step": "Isolated source-archive consumer",
         "command": [
           "uv",
@@ -85,7 +85,7 @@
       ],
       "verification": {
         "workflow": ".github/workflows/ci.yml",
-        "job": "checks",
+        "job": "sdist",
         "step": "Isolated source-archive consumer",
         "command": [
           "uv",
@@ -118,7 +118,7 @@
       ],
       "verification": {
         "workflow": ".github/workflows/ci.yml",
-        "job": "checks",
+        "job": "sdist",
         "step": "Isolated source-archive consumer",
         "command": [
           "uv",
@@ -151,7 +151,7 @@
       ],
       "verification": {
         "workflow": ".github/workflows/ci.yml",
-        "job": "checks",
+        "job": "sdist",
         "step": "Isolated source-archive consumer",
         "command": [
           "uv",
@@ -184,7 +184,7 @@
       ],
       "verification": {
         "workflow": ".github/workflows/ci.yml",
-        "job": "checks",
+        "job": "sdist",
         "step": "Isolated source-archive consumer",
         "command": [
           "uv",
@@ -217,7 +217,7 @@
       ],
       "verification": {
         "workflow": ".github/workflows/ci.yml",
-        "job": "checks",
+        "job": "sdist",
         "step": "Isolated source-archive consumer",
         "command": [
           "uv",
@@ -250,7 +250,7 @@
       ],
       "verification": {
         "workflow": ".github/workflows/ci.yml",
-        "job": "checks",
+        "job": "sdist",
         "step": "Isolated source-archive consumer",
         "command": [
           "uv",
@@ -283,7 +283,7 @@
       ],
       "verification": {
         "workflow": ".github/workflows/ci.yml",
-        "job": "checks",
+        "job": "sdist",
         "step": "Isolated source-archive consumer",
         "command": [
           "uv",
@@ -316,7 +316,7 @@
       ],
       "verification": {
         "workflow": ".github/workflows/ci.yml",
-        "job": "checks",
+        "job": "sdist",
         "step": "Isolated source-archive consumer",
         "command": [
           "uv",
@@ -349,7 +349,7 @@
       ],
       "verification": {
         "workflow": ".github/workflows/ci.yml",
-        "job": "checks",
+        "job": "sdist",
         "step": "Isolated source-archive consumer",
         "command": [
           "uv",
@@ -382,7 +382,7 @@
       ],
       "verification": {
         "workflow": ".github/workflows/ci.yml",
-        "job": "checks",
+        "job": "sdist",
         "step": "Isolated source-archive consumer",
         "command": [
           "uv",
@@ -415,7 +415,7 @@
       ],
       "verification": {
         "workflow": ".github/workflows/ci.yml",
-        "job": "checks",
+        "job": "sdist",
         "step": "Isolated source-archive consumer",
         "command": [
           "uv",

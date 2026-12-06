@@ -10,10 +10,12 @@ specific GHC diagnostic, not merely fail.
 """
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
 from collections.abc import Mapping
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -21,10 +23,17 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(Path(__file__).resolve().parents[1] / "bounded"))
 
-from bounded import BUILD, QUICK, run
+from bounded import BUILD, QUICK, output, run
 
 PLAN = Path("dist-newstyle/cache/plan.json")
 PACKAGES = ("base", "text", "libtmux-haskell")
+WORKERS = min(4, os.cpu_count() or 2)
+
+
+def project_args() -> list[str]:
+    """Return Cabal project-file arguments when an explicit CI project is selected."""
+    project_file = os.environ.get("LIBTMUX_CABAL_PROJECT_FILE")
+    return [f"--project-file={project_file}"] if project_file else []
 
 
 @dataclass(frozen=True)
@@ -135,20 +144,50 @@ def reports_error(output: str, code: int | tuple[int, ...], expected: str) -> bo
     return False
 
 
-def compile_source(
-    root: Path, units: list[str], scratch: Path, source: str, *, capture: bool
+def ghc_environment(root: Path, scratch: Path) -> tuple[str, dict[str, str]]:
+    """Resolve the Cabal-configured GHC executable and environment file once."""
+    probe = (
+        "import json, os, pathlib, shutil; "
+        "env_file = os.environ.get('GHC_ENVIRONMENT'); "
+        "content = pathlib.Path(env_file).read_text() if env_file and pathlib.Path(env_file).is_file() else ''; "
+        "print(json.dumps({'ghc': shutil.which('ghc') or 'ghc', 'ghc_env': content, "
+        "'env': {k: v for k, v in os.environ.items() "
+        "if k in ('PATH', 'GHC_PACKAGE_PATH') or k.startswith('CABAL_')}}))"
+    )
+    raw = output(
+        ["cabal", "exec", *project_args(), "--offline", "-v0", "--", sys.executable, "-c", probe],
+        cwd=root,
+        timeout=QUICK,
+    )
+    payload = json.loads(raw)
+    env = dict(os.environ)
+    env.update(payload["env"])
+    if payload["ghc_env"]:
+        saved_env = scratch / "ghc.env"
+        saved_env.write_text(payload["ghc_env"])
+        env["GHC_ENVIRONMENT"] = str(saved_env)
+    return payload["ghc"], env
+
+
+def compile_sources(
+    root: Path,
+    ghc: str,
+    env: Mapping[str, str],
+    units: list[str],
+    scratch: Path,
+    sources: tuple[str, ...] | list[str],
+    *,
+    capture: bool,
 ) -> subprocess.CompletedProcess[str]:
-    """Typecheck ``source`` against the exact library units, without generating code."""
+    """Typecheck ``sources`` against the exact library units, without generating code."""
+    scratch.mkdir(parents=True, exist_ok=True)
+    jobs = ["-j4"] if len(sources) > 1 else []
     command = [
-        "cabal",
-        "exec",
-        "--offline",
-        "-v0",
-        "--",
-        "ghc",
+        ghc,
         "-v0",
         "-fno-code",
         "-fforce-recomp",
+        *jobs,
         "-XGHC2024",
         "-Wall",
         "-Werror",
@@ -157,30 +196,62 @@ def compile_source(
         str(scratch),
         "-hide-all-packages",
         *(argument for unit in units for argument in ("-package-id", unit)),
-        source,
+        *sources,
     ]
     if capture:
         return run(
             command,
             cwd=root,
+            env=dict(env),
             check=False,
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             timeout=QUICK,
         )
-    return run(command, cwd=root, check=False, text=True, timeout=QUICK)
+    return run(command, cwd=root, env=dict(env), check=False, text=True, timeout=QUICK)
 
 
-def check_accepted(root: Path, units: list[str], scratch: Path, source: str) -> None:
-    """Require ``source`` to compile."""
-    if compile_source(root, units, scratch, source, capture=False).returncode:
-        raise TypeCheckError(f"Compilation failed: {source}")
+def _failing_sources(output_text: str, sources: tuple[str, ...] | list[str]) -> str:
+    failed: list[str] = []
+    for line in output_text.splitlines():
+        try:
+            diagnostic = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(diagnostic, dict) and diagnostic.get("severity") == "Error":
+            span = diagnostic.get("span")
+            if isinstance(span, dict) and isinstance(span.get("file"), str):
+                failed.append(span["file"])
+    return ", ".join(dict.fromkeys(failed)) if failed else ", ".join(sources)
 
 
-def check_rejected(root: Path, units: list[str], scratch: Path, case: Rejection) -> None:
+def check_accepted(
+    root: Path,
+    ghc: str,
+    env: Mapping[str, str],
+    units: list[str],
+    scratch: Path,
+    sources: tuple[str, ...] | list[str],
+) -> None:
+    """Require every positive ``sources`` case to compile."""
+    result = compile_sources(root, ghc, env, units, scratch, sources, capture=True)
+    if result.returncode:
+        if result.stdout:
+            print(result.stdout, file=sys.stderr, end="")
+        raise TypeCheckError(f"Compilation failed: {_failing_sources(result.stdout, sources)}")
+
+
+def check_rejected(
+    root: Path,
+    ghc: str,
+    env: Mapping[str, str],
+    units: list[str],
+    scratch: Path,
+    case: Rejection,
+) -> None:
     """Require ``case.source`` to fail with its declared diagnostic."""
-    result = compile_source(root, units, scratch, case.source, capture=True)
+    result = compile_sources(root, ghc, env, units, scratch, [case.source], capture=True)
     if result.returncode == 0:
         raise TypeCheckError(f"Unexpected compilation success: {case.source}")
     if not reports_error(result.stdout, case.code, case.expected):
@@ -190,19 +261,33 @@ def check_rejected(root: Path, units: list[str], scratch: Path, case: Rejection)
 
 def check(root: Path = ROOT) -> str:
     """Build the library, run every case and return the pass summary."""
-    run(
-        ["cabal", "build", "lib:libtmux-haskell", "--offline", "-v0"],
-        cwd=root,
-        check=True,
-        timeout=BUILD,
-    )
+    if os.environ.get("LIBTMUX_CHECK_TYPES_NO_BUILD") != "1":
+        run(
+            ["cabal", "build", "lib:libtmux-haskell", *project_args(), "--offline", "-v0"],
+            cwd=root,
+            check=True,
+            timeout=BUILD,
+        )
     units = library_units(json.loads((root / PLAN).read_text()))
     with tempfile.TemporaryDirectory(prefix="libtmux-haskell-types-") as directory:
         scratch = Path(directory)
-        for source in ACCEPTED:
-            check_accepted(root, units, scratch, source)
-        for case in REJECTED:
-            check_rejected(root, units, scratch, case)
+        ghc, env = ghc_environment(root, scratch)
+        check_accepted(root, ghc, env, units, scratch / "accepted", ACCEPTED)
+        with ThreadPoolExecutor(max_workers=WORKERS) as executor:
+            futures = [
+                executor.submit(
+                    check_rejected,
+                    root,
+                    ghc,
+                    env,
+                    units,
+                    scratch / f"reject-{index}",
+                    case,
+                )
+                for index, case in enumerate(REJECTED)
+            ]
+            for future in futures:
+                future.result()
     return (
         f"PASS: public API ({len(ACCEPTED)} positive and "
         f"{len(REJECTED)} intended negative compilation cases)"

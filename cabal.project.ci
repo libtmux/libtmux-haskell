@@ -1,0 +1,12 @@
+import: cabal.project
+
+jobs: $ncpus
+optimization: False
+
+package libtmux-haskell
+  ghc-options: -j
+  documentation: True
+
+package libtmux-haskell-workspace
+  ghc-options: -j
+  documentation: True

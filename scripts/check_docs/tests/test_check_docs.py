@@ -233,12 +233,13 @@ def test_checkout_commands_finish_one_release_before_switching(
 
     monkeypatch.setattr(check_docs, "run_entry", record)
     check_docs.main()
-    assert runs == [
+    assert len(runs) == 4
+    assert set(runs[:3]) == {
         ("offline", current),
         ("capture", current),
         ("program", current),
-        ("capture", floor),
-    ]
+    }
+    assert runs[3:] == [("capture", floor)]
 
 
 @pytest.mark.parametrize("timeout", [0, 901, 1.5, True, "60"])
