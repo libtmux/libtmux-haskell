@@ -199,17 +199,17 @@ jobs:
       - name: Stage prebuilt test binaries
         run: |
           set -euo pipefail
-          mkdir -p .ci-bin
-          cp "$(cabal list-bin test:integration --project-file=cabal.project.ci --offline)" .ci-bin/integration
-          cp "$(cabal list-bin libtmux-haskell-workspace:test:workspace --project-file=cabal.project.ci --offline)" .ci-bin/workspace
-          cp "$(cabal list-bin test:floor --project-file=cabal.project.ci --offline)" .ci-bin/floor
-          chmod +x .ci-bin/integration .ci-bin/workspace .ci-bin/floor
-          ldd .ci-bin/integration .ci-bin/workspace .ci-bin/floor
+          mkdir -p ci-bin
+          cp "$(cabal list-bin test:integration --project-file=cabal.project.ci --offline)" ci-bin/integration
+          cp "$(cabal list-bin libtmux-haskell-workspace:test:workspace --project-file=cabal.project.ci --offline)" ci-bin/workspace
+          cp "$(cabal list-bin test:floor --project-file=cabal.project.ci --offline)" ci-bin/floor
+          chmod +x ci-bin/integration ci-bin/workspace ci-bin/floor
+          ldd ci-bin/integration ci-bin/workspace ci-bin/floor
       - name: Upload prebuilt test binaries
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-binaries-${{ github.sha }}-${{ github.run_attempt }}
-          path: .ci-bin/
+          path: ci-bin/
           if-no-files-found: error
           retention-days: 1
       - name: Public type contracts
@@ -361,9 +361,9 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: test-binaries-${{ github.sha }}-${{ github.run_attempt }}
-          path: .ci-bin
+          path: ci-bin
       - name: Prepare test binaries
-        run: chmod +x .ci-bin/integration .ci-bin/workspace
+        run: chmod +x ci-bin/integration ci-bin/workspace
       - name: Build tmux ${{ matrix.tmux }}
         id: tmux
         uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
@@ -376,21 +376,21 @@ jobs:
           LIBTMUX_TEST_TMUX: ${{ steps.tmux.outputs.binary }}
           LC_ALL: C.UTF-8
         run: |
-          "$GITHUB_WORKSPACE/.ci-bin/integration" +RTS -N1 -RTS
-          (cd workspace && "$GITHUB_WORKSPACE/.ci-bin/workspace" +RTS -N1 -RTS)
+          "$GITHUB_WORKSPACE/ci-bin/integration" +RTS -N1 -RTS
+          (cd workspace && "$GITHUB_WORKSPACE/ci-bin/workspace" +RTS -N1 -RTS)
       - name: Integration tests on two capabilities
         env:
           LIBTMUX_TEST_TMUX: ${{ steps.tmux.outputs.binary }}
           LC_ALL: C.UTF-8
         run: |
-          "$GITHUB_WORKSPACE/.ci-bin/integration" +RTS -N2 -RTS
-          (cd workspace && "$GITHUB_WORKSPACE/.ci-bin/workspace" +RTS -N2 -RTS)
+          "$GITHUB_WORKSPACE/ci-bin/integration" +RTS -N2 -RTS
+          (cd workspace && "$GITHUB_WORKSPACE/ci-bin/workspace" +RTS -N2 -RTS)
       - name: Scalar and observation bytes under the C locale
         env:
           LIBTMUX_TEST_TMUX: ${{ steps.tmux.outputs.binary }}
           LC_ALL: C
         run: |
-          "$GITHUB_WORKSPACE/.ci-bin/integration" '--pattern=/scalar/||/lossless/||/graph/||/record/||/metadata/||/snapshot/||/control/' +RTS -N1 -RTS
+          "$GITHUB_WORKSPACE/ci-bin/integration" '--pattern=/scalar/||/lossless/||/graph/||/record/||/metadata/||/snapshot/||/control/' +RTS -N1 -RTS
 
   floor:
     name: old daemon refusal
@@ -409,9 +409,9 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: test-binaries-${{ github.sha }}-${{ github.run_attempt }}
-          path: .ci-bin
+          path: ci-bin
       - name: Prepare floor refusal binary
-        run: chmod +x .ci-bin/floor
+        run: chmod +x ci-bin/floor
       - name: Setup tmux 3.0a
         id: tmux-30a
         uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
@@ -457,10 +457,10 @@ jobs:
           LC_ALL: C.UTF-8
         run: |
           set -euo pipefail
-          uv run scripts/check_floor/check_floor.py --daemon "$TMUX_30A" --client "$TMUX_33A" --consumer "$GITHUB_WORKSPACE/.ci-bin/floor" --expect 3.0a
-          uv run scripts/check_floor/check_floor.py --daemon "$TMUX_31C" --client "$TMUX_33A" --consumer "$GITHUB_WORKSPACE/.ci-bin/floor" --expect 3.1c
-          uv run scripts/check_floor/check_floor.py --daemon "$TMUX_32A" --client "$TMUX_32A" --consumer "$GITHUB_WORKSPACE/.ci-bin/floor" --expect 3.2a
-          uv run scripts/check_floor/check_floor.py --daemon "$TMUX_33" --client "$TMUX_33" --consumer "$GITHUB_WORKSPACE/.ci-bin/floor" --expect 3.3
+          uv run scripts/check_floor/check_floor.py --daemon "$TMUX_30A" --client "$TMUX_33A" --consumer "$GITHUB_WORKSPACE/ci-bin/floor" --expect 3.0a
+          uv run scripts/check_floor/check_floor.py --daemon "$TMUX_31C" --client "$TMUX_33A" --consumer "$GITHUB_WORKSPACE/ci-bin/floor" --expect 3.1c
+          uv run scripts/check_floor/check_floor.py --daemon "$TMUX_32A" --client "$TMUX_32A" --consumer "$GITHUB_WORKSPACE/ci-bin/floor" --expect 3.2a
+          uv run scripts/check_floor/check_floor.py --daemon "$TMUX_33" --client "$TMUX_33" --consumer "$GITHUB_WORKSPACE/ci-bin/floor" --expect 3.3
 
   release-archives:
     name: Prepare Hackage release archives
