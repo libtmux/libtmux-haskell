@@ -107,3 +107,5 @@ These rules decide which findings block.
 - **Checks and claims**: A weakened check, a rule written in a second place and
   a behavior claimed as tested with no test that bites block whether or not a
   caller reaches them.
+
+<!-- Temporary CI docs-only path filter verification -->
