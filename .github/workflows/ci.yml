@@ -323,7 +323,7 @@ jobs:
         run: cabal update
       - name: Build dependencies
         if: steps.dependencies.outputs.cache-hit != 'true'
-        run: cabal build all --only-dependencies
+        run: cabal build all --project-file=cabal.project.ci --only-dependencies
       - name: Build example tmux
         id: tmux
         uses: libtmux/setup-tmux@96c8f0d575eae62d1c3419ef919b69ecc43f3cac # v0.1.0
