@@ -2,8 +2,9 @@
 
 This guide adds Haskell, Cabal, Haddock and example-catalogue rules to
 [`libtmux/.github/WRITING.md`][org-writing], which governs voice, plain
-CommonMark, 80-column repository wrapping, unwrapped issue and pull-request
-bodies, slop removal, and commit and pull-request format.
+CommonMark, 80-column repository wrapping, unwrapped release notes, issue,
+pull-request, and comment bodies, slop removal, and commit and pull-request
+format.
 [CONTRIBUTING.md](CONTRIBUTING.md) owns the development workflow.
 
 Distinguish planned, implemented, tested, and published behavior. Describe the
