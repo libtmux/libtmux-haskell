@@ -33,7 +33,6 @@ import LibTmux.Internal.Capture qualified as C
 import LibTmux.Internal.Process qualified as P
 import LibTmux.Internal.Process.Native qualified as N
 import LibTmux.Internal.Process.Guardian qualified as Guardian
-import LibTmux.Internal.Mutation qualified as M
 import LibTmux.Internal.Runtime qualified as R
 import LibTmux.Internal.Scheduler (Status (..))
 import LibTmux.Internal.Scope (CleanupStatus (..), TmuxException (ServerClosed, UnsupportedTmuxVersion))
@@ -484,8 +483,7 @@ pidfdPid pidfd = do
 -- The read runs no command hook, so a configured daemon is identified like any other.
 verifyPinned :: Probe -> R.Runtime -> R.ServerHandle -> ByteString -> CInt -> IO Integer
 verifyPinned probe runtime server executable pidfd = do
-  reported <- M.performRequest probe.versionMicros runtime server
-    (\remaining -> remaining >>= \left -> R.readServerPidWith probe.hooks left runtime server executable R.ScalarRead) pure
+  (_, _, reported) <- C.capturePidWith probe.hooks runtime server executable probe.versionMicros
   owned <- pidfdPid pidfd
   gone <- awaitExit pidfd 0
   when (gone || owned /= Just reported) (throwIO (DaemonMismatch reported owned))

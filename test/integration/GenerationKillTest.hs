@@ -189,10 +189,35 @@ cancelledKill = Fixture.withFixture $ \fixture -> bracket (R.newRuntime P.normal
           OS.settle (OS.recoveryOwner recovery)
           N.pidReady independent >>= (@?= True)
 
+borrowedAfterDisplayHook :: IO ()
+borrowedAfterDisplayHook = Fixture.withFixture $ \fixture -> do
+  Fixture.command fixture ["set-hook", "-g", "after-display-message", "display-message -p extra"]
+    >>= (@?= (ExitSuccess, "", ""))
+  Tmux.withServer (config fixture) (\_ -> pure ())
+  Tmux.withRuntime $ \runtime -> Tmux.withServerIn runtime (config fixture) (\_ -> pure ())
+  Tmux.withServer (config fixture) Tmux.killServer
+  (code, _, _) <- Fixture.command fixture ["display-message", "-p", "#{pid}"]
+  assertBool "borrowed daemon stayed alive after killServer" (code /= ExitSuccess)
+
+failedPidProbeReleasesDebt :: IO ()
+failedPidProbeReleasesDebt = Fixture.withFixture $ \fixture ->
+  bracket (R.newRuntime P.normalFork) R.awaitCleanup $ \runtime -> do
+    handle <- R.adopt runtime (Bytes.pack fixture.socket) (Bytes.pack fixture.directory)
+    let hooks = P.defaultHooks {P.afterStart = throwIO (userError "pid probe failed")}
+        probe = OS.defaultProbe {OS.hooks = hooks}
+    OS.withKillCapability probe (Bytes.pack fixture.executable) runtime handle $ \case
+      Left problem -> assertBool ("unexpected admission failure: " <> show problem)
+        ("pid probe failed" `Text.isInfixOf` Text.pack (show problem))
+      Right _ -> assertFailure "failing PID probe unexpectedly admitted kill capability"
+    report <- atomically (R.inspect runtime)
+    length report.unresolved @?= 0
+
 tests :: TestTree
 tests = testGroup "generation-bound daemon retirement"
   [ testCase "owned explicit kill retires daemon and pane before returning" owned
   , testCase "borrowed observation preserves daemon until explicit kill" borrowed
+  , testCase "borrowed scope ignores after-display-message output and keeps kill capability" borrowedAfterDisplayHook
+  , testCase "failed admission PID probe releases logical debt without CleanupFailed" failedPidProbeReleasesDebt
   , testCase "selected handle kill preserves a live sibling and socket" siblings
   , testCase "replacement source path cannot retarget the held capability" replacedPath
   , testCase "rebound original listener refuses kill and preserves its process" rebound

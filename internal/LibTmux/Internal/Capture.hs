@@ -7,7 +7,7 @@
 -- "LibTmux.Server" owns the public scope and cleanup policy.
 module LibTmux.Internal.Capture
   ( CapturedGraph, CapturedSnapshot, CaptureError (..), captureGraph, captureGraphWith, captureSnapshot, captureSnapshotWith
-  , captureVersionWith, capturePaneWith, waitForPaneText, TextObservation (..)
+  , capturePidWith, captureVersionWith, capturePaneWith, waitForPaneText, TextObservation (..)
   , captureEnvironmentWith, captureSettingWith
   , CaptureRecovery, captureRecoveries, recoveryReceipt, inspectRecovery, resumeRecovery, detachRecovery
   ) where
@@ -81,6 +81,13 @@ resumeRecovery (CaptureRecovery runtime client receipt) = R.resumeReceipt runtim
 -- | Explicitly release logical uncertainty without releasing native owners.
 detachRecovery :: CaptureRecovery -> STM Bool
 detachRecovery (CaptureRecovery runtime client receipt) = R.detachReceipt runtime client receipt
+
+-- | Read the daemon PID through the same hook-free, recovery-tracked ownership
+-- path as 'captureVersionWith'.
+capturePidWith :: P.Hooks -> R.Runtime -> R.ServerHandle -> ByteString -> Int -> IO (Word64, Word64, Integer)
+capturePidWith hooks runtime client executable duration = withinDeadline runtime client duration $ \receipt deadline -> do
+  left <- remaining deadline
+  owned runtime receipt (R.readServerPidWith hooks left runtime client executable R.ScalarRead)
 
 -- | Qualify adoption through the same bounded read/recovery ownership as a
 -- capture. The version probe runs no tmux after-hook and acquires no graph.
