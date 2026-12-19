@@ -10,8 +10,9 @@ public status is below and in the [implementation guide](../status.md).
 
 `LibTmux.Server`, `LibTmux.Snapshot` and `LibTmux.Snapshot.Fixture` are public.
 Installed consumers exercise capture, detached navigation and validated
-offline construction. The [source-archive checker](../../scripts/check_sdist/check_sdist.py)
-executes every declared program and the scalar Haddock examples.
+offline construction. The
+[source-archive checker](../../scripts/check_sdist/check_sdist.py) executes
+every declared program and the scalar Haddock examples.
 
 The common Server scope has cases for callback/cleanup double failure,
 accepted-read cancellation, failed cleanup-worker allocation and correlated
@@ -58,9 +59,10 @@ The complete research report has SHA-256
 The reviews and raw experiment records remain in the accompanying research
 archive. These measurements qualify bounded experiments, not the public API.
 
-- Across the then-required thirteen tmux releases, 74 fixed/seeded non-NUL samples
-  per release passed the revised escape decoder: 962 round trips. Three real
-  path fixtures per release distinguished invalid bytes from literal escapes.
+- Across the then-required thirteen tmux releases, 74 fixed/seeded non-NUL
+  samples per release passed the revised escape decoder: 962 round trips. Three
+  real path fixtures per release distinguished invalid bytes from literal
+  escapes.
   tmux 3.4, 3.5 and 3.5a otherwise conflate byte FF with literal backslash-377.
   The original review decoder failed ten 3.4 samples because it omitted dollar
   escapes. Other locales and libbsd-linked builds remain unqualified.
@@ -148,12 +150,12 @@ command/path values after resource closure and raw window names on releases
 that accept them. It also checks the later command-name normalization instead
 of inventing the bytes tmux discarded.
 
-That increment's full integration suite passed on all thirteen then-required releases with one
-and two runtime capabilities under C.UTF-8. The focused lossless-field case
-also passes on each release under C. Specifications, units, type contracts,
-package checks, docs, Haddock and the existing archive consumer pass. The
-complete driver took 137.54 seconds including setup and cleanup under the
-shared resource limiter. Independent source review passes this private
+That increment's full integration suite passed on all thirteen then-required
+releases with one and two runtime capabilities under C.UTF-8. The focused
+lossless-field case also passes on each release under C. Specifications, units,
+type contracts, package checks, docs, Haddock and the existing archive consumer
+pass. The complete driver took 137.54 seconds including setup and cleanup under
+the shared resource limiter. Independent source review passes this private
 increment; neither these checks nor the timing qualify complete public capture,
 creation-to-receipt cancellation, accepted-read cancellation or benchmarks.
 

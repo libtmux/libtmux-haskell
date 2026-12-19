@@ -4,6 +4,7 @@ import Control.Monad (forM_)
 import Data.Text (Text)
 import Data.Text.IO qualified as Text
 import LibTmux.Capabilities
+import LibTmux.Internal.Capabilities (haskellCapabilityManifest)
 import LibTmux.Version
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit
@@ -52,8 +53,9 @@ tests = testGroup "daemon capabilities"
         breakPaneDefaultNameQuirk (capabilitiesFor version) @?= False
       v37 <- release "3.7"
       breakPaneDefaultNameQuirk (capabilitiesFor v37) @?= True
-  , testCase "packaged capability metadata matches the runtime registry" $
+  , testCase "packaged capability metadata matches the runtime registry" $ do
       Text.readFile "capabilities.json" >>= (@?= capabilityManifest)
+      Text.readFile "docs/capabilities-haskell.json" >>= (@?= haskellCapabilityManifest)
   ]
 
 release :: Text -> IO TmuxVersion

@@ -257,9 +257,10 @@ Keep file-format and CLI dependencies outside the core.
 Implement private framing, field semantics, complete capture and recovery
 first. Before export, qualify installed programs for detached navigation,
 typed selection plus mutation, and cancellation/recovery, along with offline
-fixtures and measured capture cost. The [qualification record](native-domain-model-qualification.md)
-retains open gates. Architectural acceptance does not establish adoption or
-release readiness.
+fixtures and measured capture cost. The
+[qualification record](native-domain-model-qualification.md) retains open
+gates. Architectural acceptance does not establish adoption or release
+readiness.
 
 ## References
 

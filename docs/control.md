@@ -19,10 +19,10 @@ split pane removed
 
 ## Wait for pane state
 
-Call [`waitForPaneState`](../src/LibTmux/Server.hs) with the pane reference and a
-`WindowSlot`. `PaneActive` checks the selected link in that session and the active
-pane of its window. `PaneDead` observes a retained dead pane. `PaneAbsent` observes
-that the physical pane is gone from the daemon.
+Call [`waitForPaneState`](../src/LibTmux/Server.hs) with the pane reference and
+a `WindowSlot`. `PaneActive` checks the selected link in that session and the
+active pane of its window. `PaneDead` observes a retained dead pane.
+`PaneAbsent` observes that the physical pane is gone from the daemon.
 
 The waiter confirms the result in a fresh snapshot. Control notifications
 wake it promptly. Bounded rechecks cover silent changes such as pane death
@@ -33,10 +33,11 @@ while `stateRpcTimeout` caps each individual capture or attach RPC (up to
 separate budget. Use [`waitForPane`](../src/LibTmux/Server.hs) for a custom
 `Snapshot -> Bool` predicate over the same control-backed loop.
 
-`PaneStateMatched` carries the confirming snapshot. On timeout, daemon loss or observer failure, keep
-any returned capture owner and use [recovery](capture.md#errors-and-recovery)
-to inspect it. A full observer queue returns `PaneStateObserverEnded ControlOverflow`. The waiter observes
-current state, so a change that reverses before the next capture can go unseen.
+`PaneStateMatched` carries the confirming snapshot. On timeout, daemon loss or
+observer failure, keep any returned capture owner and use
+[recovery](capture.md#errors-and-recovery) to inspect it. A full observer queue
+returns `PaneStateObserverEnded ControlOverflow`. The waiter observes current
+state, so a change that reverses before the next capture can go unseen.
 
 ## Queue and terminal state
 

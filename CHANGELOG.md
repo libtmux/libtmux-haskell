@@ -4,6 +4,12 @@
 
 ### Added
 
+- Add `docs/capabilities-haskell.json` (`libtmux-haskell.capabilities/1`,
+  checked byte for byte against `haskellCapabilityManifest`), document the
+  capability registry in a table in `docs/capabilities.md`, add an entry-point
+  table and manifest link to `docs/agents.md`, streamline `README.md`, extract
+  `decideWaitDeadline`, add mocked `transport_probe.py` tests, wrap non-URL
+  `>80`-col prose, and advance pinned tags to `1af4c01`. ([#109])
 - Parse optional reserved tokens in `%extended-output` and add
   `SubscriptionChanged`, `ServerMessage`, and `ConfigError` variants to
   `ControlEvent`. ([#106], [#107])
@@ -97,9 +103,9 @@
 - Use `waitForText` for text already present or newly observed since a
   baseline. Timeout and pane exit retain the last complete capture when
   available. ([#47])
-- Use `waitForPaneState` to wait for pane removal, retained death or focus through
-  a selected session/window slot. A match includes the snapshot that confirms
-  it. Timeout, control overflow and daemon loss have distinct outcomes.
+- Use `waitForPaneState` to wait for pane removal, retained death or focus
+  through a selected session/window slot. A match includes the snapshot that
+  confirms it. Timeout, control overflow and daemon loss have distinct outcomes.
 - Observe native changes through `withControl` and a bounded STM queue. The
   stream reports overflow, daemon exit and malformed framing, and keeps a
   cleanup owner if retirement cannot finish. ([#48])
@@ -268,3 +274,4 @@
 [#106]: https://github.com/libtmux/libtmux-haskell/issues/106
 [#107]: https://github.com/libtmux/libtmux-haskell/pull/107
 [#108]: https://github.com/libtmux/libtmux-haskell/pull/108
+[#109]: https://github.com/libtmux/libtmux-haskell/pull/109

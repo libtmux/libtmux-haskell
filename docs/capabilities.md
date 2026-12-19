@@ -35,3 +35,23 @@ Old-daemon lanes independently observe the actual releases 3.0a, 3.1c, 3.2a
 and 3.3, then verify refusal, untouched resources and configured hooks.
 The 3.0a daemon rejects the 3.3a client's wire protocol before a version query;
 the other three report their actual release before floor refusal.
+
+## Haskell capability registry
+
+The full Haskell registry is also projected to
+[capabilities-haskell.json](capabilities-haskell.json)
+(`libtmux-haskell.capabilities/1`) and checked byte for byte by the unit suite.
+
+| Capability | Identifier | Since | Handling | APIs |
+| --- | --- | --- | --- | --- |
+| `ManagedPrograms` | `program-execution` | `3.8` | refuse | `withProgram`, `runProgram`, `terminateProgram` |
+| `ProgramInput` | `program-input` | `3.8` | refuse | `sendProgramInput` |
+| `RenderedScreen` | `program-screen` | `3.8` | refuse | `readProgramScreen` |
+| `ProgramExitEvents` | `program-exit` | `3.8` | refuse | `waitProgram`, `waitProgramFor` |
+| `RawBufferPasteFlag` | `paste-buffer-no-vis` | `3.7` | fallback | `pasteBuffer`, `pasteBufferWith` |
+| `ExactBufferDelete` | `exact-buffer-delete` | `3.4` | refuse | `deleteBuffer`, `deleteBufferWith` |
+| `ControlNotifications` | `control-notifications` | `3.2` | refuse | `withControl`, `waitForPane`, `waitForPaneState` |
+
+`breakPaneDefaultNameQuirk` flags tmux `3.7`, which has an inverted default
+window-name check in `break-pane`; compilation branches on `window_panes == 1`
+to pass `-n pane`.

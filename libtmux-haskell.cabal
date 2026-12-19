@@ -40,6 +40,7 @@ extra-doc-files:
   workspace/test/fixtures/tmuxp/README.md
   workspace/test/fixtures/tmuxp/compatibility.json
   docs/capabilities.md
+  docs/capabilities-haskell.json
   docs/control.md
   docs/mutations.md
   docs/fixtures.md
