@@ -100,6 +100,10 @@
   version-manager shim. ([#84])
 - Load the library component in `cabal repl` on glibc 2.34 or newer. The
   package no longer links `libdl` separately. ([#84])
+- Keep borrowed-server PID verification hook-free through `run-shell -C` and
+  align admission recovery with `CaptureRecovery`, so `withServer` and
+  `withServerIn` succeed when `after-display-message` prints output.
+  ([#86], [#87])
 
 ## 0.0.1.0
 
@@ -140,3 +144,5 @@
 [#55]: https://github.com/libtmux/libtmux-haskell/issues/55
 [#57]: https://github.com/libtmux/libtmux-haskell/pull/57
 [#84]: https://github.com/libtmux/libtmux-haskell/pull/84
+[#86]: https://github.com/libtmux/libtmux-haskell/issues/86
+[#87]: https://github.com/libtmux/libtmux-haskell/pull/87

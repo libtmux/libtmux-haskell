@@ -211,6 +211,7 @@ data ReadError
   | InvalidReadFrame !F.FrameError | InvalidServerPid
   | InvalidRecordFrame !Record.RecordError
   | InvalidVersionProbe !VersionProbe.ProbeError
+  | InvalidPidProbe !VersionProbe.ProbeError
   | InvalidPaneProbe !VersionProbe.ProbeError
   | InvalidEntityReceipt
   | InvalidCommandOperands !Command.ArgumentError
@@ -749,7 +750,7 @@ withReadBudget runtime bytes action = bracket
 
 commandArguments :: F.Nonce -> ReadCommand value -> [ByteString]
 commandArguments nonce command = case command of
-  ReadPid -> framed "#{pid}"
+  ReadPid -> VersionProbe.formatArguments nonce [] "#{pid}"
   ReadVersion -> VersionProbe.versionArguments nonce
   ReadLegacyVersion -> VersionProbe.legacyVersionArguments nonce
   ReadPaneAlive pane -> VersionProbe.formatArguments nonce
@@ -827,6 +828,7 @@ startNative selected hooks duration runtime@Runtime {forker} client@(ServerHandl
         _ -> N.spec executable []
       spec = base {N.args = [executable, "-u", "-N", "-S", pinPath (serverPin client)] <> arguments}
         {N.discardOutput = case selected of
+          Observe ReadPid -> True
           Observe ReadVersion -> True
           Observe ReadLegacyVersion -> True
           _ -> False}
@@ -1146,6 +1148,18 @@ decodeResult (CreationResult _) = \nonce completed -> case completed.launchFailu
       value -> Right value
 
 decodeRead :: ReadCommand value -> F.Nonce -> P.Completion -> Either SomeException value
+decodeRead ReadPid nonce completed = do
+  let status = case completed.exit of
+        Just (N.Exited value) -> Just (fromIntegral value)
+        _ -> Nothing
+  bytes <- either (Left . toException . InvalidPidProbe) Right
+    (VersionProbe.decodeFormatProbe nonce status completed.output completed.errors)
+  case (Bytes.uncons bytes, Ascii.readInteger bytes) of
+    (Just (first, _), Just (pid, ""))
+      | first /= 48 && Bytes.length bytes <= 10
+        && Bytes.all (\byte -> byte >= 48 && byte <= 57) bytes
+        && pid > 0 && pid <= toInteger (maxBound @CInt) -> Right $! pid
+    _ -> Left (toException InvalidServerPid)
 decodeRead ReadVersion nonce completed =
   let status = case completed.exit of
         Just (N.Exited value) -> Just (fromIntegral value)
@@ -1169,12 +1183,6 @@ decodeRead command nonce completed
   | completed.exit /= Just (N.Exited 0) = Left (toException (ReadExit completed.exit))
   | not (Bytes.null completed.errors) = Left (toException (ReadStderr (Bytes.length completed.errors)))
   | otherwise = case command of
-      ReadPid -> do
-        bytes <- scalar F.decodeScalar 32
-        case Ascii.readInteger bytes of
-          Just (pid, "") | Bytes.length bytes <= 10 && Bytes.all (\byte -> byte >= 48 && byte <= 57) bytes
-              && pid > 0 && pid <= toInteger (maxBound @CInt) -> Right $! pid
-          _ -> Left (toException InvalidServerPid)
       ReadTopology -> scalar F.decodeScalar 1048576
       ReadEntityField field -> do
         bytes <- scalar F.decodeEscapedScalar 1048576

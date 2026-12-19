@@ -80,6 +80,22 @@ tests = testGroup "owned Runtime reads"
         expectValue expected request
         Fixture.command fixture ["show-option", "-g", "-v", "@libtmux-probe-hit"] >>= (@?= (ExitSuccess, "0\n", ""))
 
+  , testCase "PID qualification does not run configured command hooks" $
+      withRuntime P.normalFork $ \runtime client fixture -> do
+        expected <- serverPid fixture
+        forM_ ["after-run-shell", "after-display-message", "command-error"] $ \hook -> do
+          (code, output, errors) <- Fixture.command fixture
+            ["set-hook", "-g", hook, "set-option -g @libtmux-pid-probe-hit 1"]
+          case code of
+            ExitSuccess -> (output, errors) @?= ("", "")
+            ExitFailure 1 -> assertBool "unexpected hook configuration failure"
+              (("invalid option: " <> Bytes.pack hook) `Bytes.isInfixOf` Lazy.toStrict errors)
+            other -> assertFailure (show other)
+        Fixture.command fixture ["set-option", "-g", "@libtmux-pid-probe-hit", "0"] >>= (@?= (ExitSuccess, "", ""))
+        request <- start runtime client fixture R.ScalarRead
+        expectValue expected request
+        Fixture.command fixture ["show-option", "-g", "-v", "@libtmux-pid-probe-hit"] >>= (@?= (ExitSuccess, "0\n", ""))
+
   , testCase "foreign clients and invalid deadlines refuse before reservation or fork" $
       withRuntime P.normalFork $ \runtime client fixture -> do
         forks <- newIORef (0 :: Int)
@@ -369,7 +385,7 @@ tests = testGroup "owned Runtime reads"
   , testCase "a successful child with contaminated framing is not a successful request" $
       withRuntime P.normalFork $ \runtime client fixture -> do
         Fixture.command fixture ["set-hook", "-g", "after-display-message", "display-message -p extra"] >>= (@?= (ExitSuccess, "", ""))
-        request <- start runtime client fixture R.ScalarRead
+        request <- R.readTopologyWith P.defaultHooks 1000000 runtime client (Bytes.pack fixture.executable) R.ScalarRead
         expectUnavailable S.OutcomeUnknown request
         waitWorkers runtime
         atomically (R.readStatus request) >>= \status -> status.retained @?= True
@@ -425,7 +441,7 @@ tests = testGroup "owned Runtime reads"
             request <- bracket_
               (Fixture.command fixture ["set-hook", "-g", "after-display-message", "display-message -p extra"] >>= (@?= (ExitSuccess, "", "")))
               (Fixture.command fixture ["set-hook", "-gu", "after-display-message"] >>= (@?= (ExitSuccess, "", ""))) $ do
-                request <- start runtime selected fixture R.ScalarRead
+                request <- R.readTopologyWith P.defaultHooks 1000000 runtime selected (Bytes.pack fixture.executable) R.ScalarRead
                 expectUnavailable S.OutcomeUnknown request
                 waitWorkers runtime
                 pure request
