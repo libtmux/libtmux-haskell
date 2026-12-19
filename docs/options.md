@@ -35,9 +35,14 @@ User options use an at sign followed by ASCII letters, digits, hyphens,
 underscores or dots. Their values remain literal bytes and cannot contain NUL.
 
 Built-in scalar operations use definitions from the pinned releases, from
-3.3a through 3.8. An incompatible scope or kind raises `InvalidSetting`
-before dispatch. tmux checks its own value constraints. Option arrays are
-listed in the catalogue. Their mutation APIs remain open.
+3.3a through 3.8; newer releases reuse the 3.8 catalogue. An incompatible
+scope or kind raises `InvalidSetting` before dispatch. For compile-time
+scope and value checking on common built-in and user options, use
+`readTypedOption`, `setTypedOption` and `unsetTypedOption` with `OptionKey`
+tokens (`optMouse`, `optBufferLimit`, `optRemainOnExit`, `userOption`) and
+typed stores (`ServerStore`, `SessionStore`, `WindowStore`, `PaneStore`).
+tmux checks its own value constraints. Option arrays are listed in the
+catalogue. Their mutation APIs remain open.
 
 Hooks use session, window or pane stores according to the event's native
 scope. `setHook` replaces one numeric entry. tmux parses its command source

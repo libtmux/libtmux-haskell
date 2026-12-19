@@ -4,7 +4,7 @@ module LibTmux.Internal.Capabilities
   ( Capability (..), CapabilityInfo (..), CapabilityHandling (..)
   , Capabilities
   , capabilitiesFor, daemonVersion, capabilityInfo, capabilityRegistry
-  , supports, capabilityManifest
+  , supports, breakPaneDefaultNameQuirk, capabilityManifest
   ) where
 
 import Data.Maybe (mapMaybe)
@@ -73,6 +73,12 @@ registryEntry selected = case selected of
 -- host process-group support and endpoint liveness are checked separately.
 supports :: Capabilities -> Capability -> Bool
 supports available selected = daemonVersion available >= (capabilityInfo selected).since
+
+-- | tmux 3.7 omits or alters the default window name printed by @break-pane@.
+-- Other releases print the expected receipt directly.
+breakPaneDefaultNameQuirk :: Capabilities -> Bool
+breakPaneDefaultNameQuirk available =
+  daemonVersion available == either (error . show) id (parseVersion "3.7")
 
 -- | The shared @libtmux-capabilities/1@ projection of the runtime registry.
 -- Its vocabulary currently names none of this port's gated operations, so

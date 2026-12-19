@@ -4,6 +4,10 @@
 
 ### Added
 
+- Use typed `OptionKey` tokens (`optBufferLimit`, `optMouse`, `optStatusLeft`,
+  `optRemainOnExit`, `userOption`, and peers) with `readTypedOption`,
+  `setTypedOption` and `unsetTypedOption` for compile-time scope and value
+  checks alongside the dynamic option API. ([#92], [#93])
 - Import `LibTmux.Error` for the unified operational exception hierarchy and
   the pure `DomainError` adapter (`ToDomainError`, `liftDomain`). Existing
   narrow `Either` signatures remain unchanged. ([#90], [#91])
@@ -64,6 +68,14 @@
 
 ### Changed
 
+- Parse tmux 3.3a through 3.8 control notifications into typed `ControlEvent`
+  constructors with octal-unescaped `PaneOutput` and `ExtendedPaneOutput`
+  payloads, replacing `ControlNotification` with lossless
+  `UnknownNotification`. ([#92], [#93])
+- Allow `settingCatalogue` to use the latest catalogued table on tmux releases
+  newer than 3.8 instead of refusing them with `UnqualifiedOptionVersion`.
+  Move the tmux 3.7 `break-pane` receipt quirk check into
+  `LibTmux.Capabilities.breakPaneDefaultNameQuirk`. ([#92], [#93])
 - Catch `ControlError`, `ProgramError` and `CapabilityError` through
   `tryTmux` as `ControlFailed`, `ProgramFailed` and `CapabilityFailed`.
   Narrow exception handlers, `ExceptionWithContext`, recovery annotations and
@@ -160,3 +172,5 @@
 [#89]: https://github.com/libtmux/libtmux-haskell/pull/89
 [#90]: https://github.com/libtmux/libtmux-haskell/issues/90
 [#91]: https://github.com/libtmux/libtmux-haskell/pull/91
+[#92]: https://github.com/libtmux/libtmux-haskell/issues/92
+[#93]: https://github.com/libtmux/libtmux-haskell/pull/93

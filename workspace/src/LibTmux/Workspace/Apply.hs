@@ -160,10 +160,10 @@ acknowledgeShell server observer pane = do
     Just (Left reason) -> throwIO (ShellObservationEnded pane reason)
     Nothing -> throwIO (ShellAcknowledgementTimedOut pane)
   where
-    prefix = "%output " <> Utf8.encodeUtf8 (Tmux.renderPaneId (Tmux.paneId pane)) <> " "
+    targetPane = Tmux.paneId pane
     observe marker carried = atomically (Tmux.readControlEvent observer) >>= \case
       Left reason -> pure (Left reason)
-      Right (Tmux.ControlNotification line) | Just fragment <- Bytes.stripPrefix prefix line -> do
+      Right (Tmux.PaneOutput observed fragment) | observed == targetPane -> do
         let output = carried <> fragment
         if marker `Bytes.isInfixOf` output then pure (Right ())
         else observe marker (Bytes.drop (Bytes.length output - Bytes.length marker + 1) output)

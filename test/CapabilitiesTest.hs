@@ -38,6 +38,12 @@ tests = testGroup "daemon capabilities"
       forM_ ["3.2", "3.3a", "3.8"] $ \raw -> do
         version <- release raw
         requireCapability (capabilitiesFor version) ControlNotifications @?= Right ()
+  , testCase "breakPaneDefaultNameQuirk applies only to tmux 3.7" $ do
+      forM_ ["3.3a", "3.6b", "3.7a", "3.8", "3.9"] $ \raw -> do
+        version <- release raw
+        breakPaneDefaultNameQuirk (capabilitiesFor version) @?= False
+      v37 <- release "3.7"
+      breakPaneDefaultNameQuirk (capabilitiesFor v37) @?= True
   , testCase "packaged capability metadata matches the runtime registry" $
       Text.readFile "capabilities.json" >>= (@?= capabilityManifest)
   ]

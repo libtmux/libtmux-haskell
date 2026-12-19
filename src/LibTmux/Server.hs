@@ -43,6 +43,7 @@ module LibTmux.Server
   , markEnvironmentRemoved, markEnvironmentRemovedWith, unsetEnvironment, unsetEnvironmentWith
     -- * Option and hook stores
   , readOption, setOption, setOptionWith, unsetOption, unsetOptionWith
+  , readTypedOption, setTypedOption, setTypedOptionWith, unsetTypedOption, unsetTypedOptionWith
   , readHook, setHook, setHookWith, unsetHook, unsetHookWith
     -- * Window links, selection and layout
   , linkWindow, linkWindowWith, unlinkWindow, unlinkWindowWith
@@ -84,7 +85,6 @@ import Data.Maybe (fromMaybe, isJust, listToMaybe)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as Bytes
 import Data.ByteString.Char8 qualified as Ascii
-import Data.Char (isAlphaNum, isAscii)
 import Data.Int (Int64)
 import Data.List.NonEmpty (NonEmpty)
 import Data.Text qualified as Text
@@ -662,9 +662,8 @@ optionTarget server = \case
 
 validateOption :: Server -> OptionScope -> Text.Text -> IO (OptionKind, [Text.Text])
 validateOption server scope name
-  | Just suffix <- Text.stripPrefix "@" name = do
-      unless (not (Text.null suffix) && Text.all valid suffix)
-        (throwIO (InvalidSetting (InvalidUserOptionName name)))
+  | "@" `Text.isPrefixOf` name = do
+      _ <- either (throwIO . InvalidSetting) pure (Options.userOption name)
       pure (StringKind, [])
   | otherwise = do
       capabilities <- settingCatalogue server
@@ -672,8 +671,6 @@ validateOption server scope name
       validateSettingScope name scope info.optionScopes
       unless (info.optionShape == Scalar) (throwIO (InvalidSetting (ExpectedScalarOption name)))
       pure (info.optionKind, info.optionChoices)
-  where
-    valid char = isAscii char && (isAlphaNum char || char `elem` ("-_." :: String))
 
 validateHook :: Server -> OptionScope -> Text.Text -> IO ()
 validateHook server scope name = do
@@ -686,12 +683,46 @@ validateSettingScope name scope allowed =
   unless (scope `elem` allowed) (throwIO (InvalidSetting (WrongSettingScope name scope)))
 
 settingCatalogue :: Server -> IO Capabilities.Capabilities
-settingCatalogue server = do
-  let capabilities = serverCapabilities server
-      actual = Capabilities.daemonVersion capabilities
-  unless (either (const False) (actual <=) (Version.parseVersion "3.8"))
-    (throwIO (InvalidSetting (UnqualifiedOptionVersion actual)))
-  pure capabilities
+settingCatalogue = pure . serverCapabilities
+
+-- | Read a built-in or user option using a compile-time scope- and value-typed
+-- t'LibTmux.Options.OptionKey'. Delegates to 'readOption' and preserves all runtime
+-- hook, size, and missing-scope semantics.
+readTypedOption :: Options.OptionTargetFor scope target
+  => Server -> target -> OptionLookup -> Options.OptionKey scope value -> IO (Maybe value)
+readTypedOption server target mode key = do
+  raw <- readOption server (Options.toOptionTarget key target) mode (Options.optionKeyName key)
+  case raw of
+    Nothing -> pure Nothing
+    Just value -> maybe
+      (throwIO (InvalidObservation (OptionReplyTypeMismatch (Options.optionKeyName key))))
+      (pure . Just)
+      (Options.decodeTypedOption key value)
+
+-- | Set a built-in or user option using a compile-time scope- and value-typed
+-- t'LibTmux.Options.OptionKey'.
+setTypedOption :: Options.OptionTargetFor scope target
+  => Server -> target -> Options.OptionKey scope value -> value -> IO ()
+setTypedOption = setTypedOptionWith defaultMutationOptions
+
+-- | 'setTypedOption' with an explicit mutation deadline.
+setTypedOptionWith :: Options.OptionTargetFor scope target
+  => MutationOptions -> Server -> target -> Options.OptionKey scope value -> value -> IO ()
+setTypedOptionWith options server target key value =
+  setOptionWith options server (Options.toOptionTarget key target)
+    (Options.optionKeyName key) (Options.encodeTypedOption key value)
+
+-- | Unset a built-in or user option using a compile-time scope-typed
+-- t'LibTmux.Options.OptionKey'.
+unsetTypedOption :: Options.OptionTargetFor scope target
+  => Server -> target -> Options.OptionKey scope value -> IO ()
+unsetTypedOption = unsetTypedOptionWith defaultMutationOptions
+
+-- | 'unsetTypedOption' with an explicit mutation deadline.
+unsetTypedOptionWith :: Options.OptionTargetFor scope target
+  => MutationOptions -> Server -> target -> Options.OptionKey scope value -> IO ()
+unsetTypedOptionWith options server target key =
+  unsetOptionWith options server (Options.toOptionTarget key target) (Options.optionKeyName key)
 
 readSetting :: Server -> Generation -> Command.OptionDestination -> Text.Text
   -> Command.SettingRead -> IO (Maybe ByteString)
@@ -847,7 +878,7 @@ breakPaneWith options server@(Server runtime handle executable _ available _) so
   from <- exactRelocationTarget server source
   checkTarget server generation
   duration <- mutationDuration options
-  let brokenDefaultName = Version.renderVersion (Capabilities.daemonVersion available) == "3.7"
+  let brokenDefaultName = Capabilities.breakPaneDefaultNameQuirk available
   Relocation.performRelocation P.defaultHooks duration runtime handle executable
     (Command.BreakPane from session index brokenDefaultName)
     (Relocation.BreakTo source.pane.ref destination)
