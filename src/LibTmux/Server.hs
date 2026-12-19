@@ -85,7 +85,6 @@ import Data.Maybe (fromMaybe, isJust, listToMaybe)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as Bytes
 import Data.ByteString.Char8 qualified as Ascii
-import Data.Char (isAlphaNum, isAscii)
 import Data.Int (Int64)
 import Data.List.NonEmpty (NonEmpty)
 import Data.Text qualified as Text
@@ -663,9 +662,8 @@ optionTarget server = \case
 
 validateOption :: Server -> OptionScope -> Text.Text -> IO (OptionKind, [Text.Text])
 validateOption server scope name
-  | Just suffix <- Text.stripPrefix "@" name = do
-      unless (not (Text.null suffix) && Text.all valid suffix)
-        (throwIO (InvalidSetting (InvalidUserOptionName name)))
+  | "@" `Text.isPrefixOf` name = do
+      _ <- either (throwIO . InvalidSetting) pure (Options.userOption name)
       pure (StringKind, [])
   | otherwise = do
       capabilities <- settingCatalogue server
@@ -673,8 +671,6 @@ validateOption server scope name
       validateSettingScope name scope info.optionScopes
       unless (info.optionShape == Scalar) (throwIO (InvalidSetting (ExpectedScalarOption name)))
       pure (info.optionKind, info.optionChoices)
-  where
-    valid char = isAscii char && (isAlphaNum char || char `elem` ("-_." :: String))
 
 validateHook :: Server -> OptionScope -> Text.Text -> IO ()
 validateHook server scope name = do

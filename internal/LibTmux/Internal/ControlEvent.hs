@@ -18,6 +18,7 @@ import LibTmux.Id
 -- | Typed control-mode event covering tmux 3.3a through 3.8 notifications.
 -- Pane output payloads are octal-unescaped to native bytes. Unknown or
 -- malformed notifications keep their exact raw line in 'UnknownNotification'.
+-- Omits 'Show' to avoid logging raw terminal output bytes.
 data ControlEvent
   = PaneOutput !PaneId !ByteString
   | ExtendedPaneOutput !PaneId !Word64 !ByteString
@@ -42,7 +43,7 @@ data ControlEvent
   | PaneContinued !PaneId
   | UnknownNotification !ByteString
   | UnframedOutput !ByteString
-  deriving stock (Eq, Show)
+  deriving stock (Eq)
 
 -- | Parse one unsolicited @%@ notification line into a typed 'ControlEvent'.
 -- Any unknown verb or malformed operand preserves the exact input bytes in

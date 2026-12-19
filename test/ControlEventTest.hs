@@ -23,31 +23,28 @@ tests = testGroup "control notification decoding"
       s0 <- either (fail . show) pure (parseSessionId "$0")
       w1 <- either (fail . show) pure (parseWindowId "@1")
       p2 <- either (fail . show) pure (parsePaneId "%2")
-      parseControlNotification "%output %2 hi\\015\\012"
-        @?= PaneOutput p2 "hi\r\n"
-      parseControlNotification "%extended-output %2 42 : ok\\134!"
-        @?= ExtendedPaneOutput p2 42 "ok\\!"
-      parseControlNotification "%window-add @1" @?= WindowAdd w1
-      parseControlNotification "%unlinked-window-add @1" @?= UnlinkedWindowAdd w1
-      parseControlNotification "%window-close @1" @?= WindowClose w1
-      parseControlNotification "%unlinked-window-close @1" @?= UnlinkedWindowClose w1
-      parseControlNotification "%window-renamed @1 edit me" @?= WindowRenamed w1 "edit me"
-      parseControlNotification "%unlinked-window-renamed @1 hidden" @?= UnlinkedWindowRenamed w1 "hidden"
-      parseControlNotification "%window-pane-changed @1 %2" @?= WindowPaneChanged w1 p2
-      parseControlNotification "%layout-change @1 abc def *Z"
-        @?= LayoutChange w1 "abc" "def" "*Z"
-      parseControlNotification "%session-changed $0 work" @?= SessionChanged s0 "work"
-      parseControlNotification "%session-renamed $0 dev" @?= SessionRenamed s0 "dev"
-      parseControlNotification "%session-window-changed $0 @1" @?= SessionWindowChanged s0 w1
-      parseControlNotification "%sessions-changed" @?= SessionsChanged
-      parseControlNotification "%client-session-changed /dev/pts/1 $0 dev"
-        @?= ClientSessionChanged "/dev/pts/1" s0 "dev"
-      parseControlNotification "%client-detached /dev/pts/1" @?= ClientDetached "/dev/pts/1"
-      parseControlNotification "%pane-mode-changed %2" @?= PaneModeChanged p2
-      parseControlNotification "%paste-buffer-changed buffer0" @?= PasteBufferChanged "buffer0"
-      parseControlNotification "%paste-buffer-deleted buffer0" @?= PasteBufferDeleted "buffer0"
-      parseControlNotification "%pause %2" @?= PanePaused p2
-      parseControlNotification "%continue %2" @?= PaneContinued p2
+      assertEvent "%output %2 hi\\015\\012" (PaneOutput p2 "hi\r\n")
+      assertEvent "%extended-output %2 42 : ok\\134!" (ExtendedPaneOutput p2 42 "ok\\!")
+      assertEvent "%window-add @1" (WindowAdd w1)
+      assertEvent "%unlinked-window-add @1" (UnlinkedWindowAdd w1)
+      assertEvent "%window-close @1" (WindowClose w1)
+      assertEvent "%unlinked-window-close @1" (UnlinkedWindowClose w1)
+      assertEvent "%window-renamed @1 edit me" (WindowRenamed w1 "edit me")
+      assertEvent "%unlinked-window-renamed @1 hidden" (UnlinkedWindowRenamed w1 "hidden")
+      assertEvent "%window-pane-changed @1 %2" (WindowPaneChanged w1 p2)
+      assertEvent "%layout-change @1 abc def *Z" (LayoutChange w1 "abc" "def" "*Z")
+      assertEvent "%session-changed $0 work" (SessionChanged s0 "work")
+      assertEvent "%session-renamed $0 dev" (SessionRenamed s0 "dev")
+      assertEvent "%session-window-changed $0 @1" (SessionWindowChanged s0 w1)
+      assertEvent "%sessions-changed" SessionsChanged
+      assertEvent "%client-session-changed /dev/pts/1 $0 dev"
+        (ClientSessionChanged "/dev/pts/1" s0 "dev")
+      assertEvent "%client-detached /dev/pts/1" (ClientDetached "/dev/pts/1")
+      assertEvent "%pane-mode-changed %2" (PaneModeChanged p2)
+      assertEvent "%paste-buffer-changed buffer0" (PasteBufferChanged "buffer0")
+      assertEvent "%paste-buffer-deleted buffer0" (PasteBufferDeleted "buffer0")
+      assertEvent "%pause %2" (PanePaused p2)
+      assertEvent "%continue %2" (PaneContinued p2)
 
   , testCase "falls back losslessly to UnknownNotification on unknown or malformed input" $ do
       let cases =
@@ -66,5 +63,9 @@ tests = testGroup "control notification decoding"
             , "%continue @1"
             ]
       forM_ cases $ \raw ->
-        parseControlNotification raw @?= UnknownNotification raw
+        assertEvent raw (UnknownNotification raw)
   ]
+  where
+    assertEvent raw expected =
+      assertBool ("unexpected control event for " <> show raw)
+        (parseControlNotification raw == expected)

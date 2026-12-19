@@ -97,7 +97,7 @@ tests = testGroup "public control notifications"
           Left ThreadKilled -> pure ()
           other -> assertFailure ("operational altered async exception: " <> show other)
 
-  , testCase "emits typed window, session and layout events from real tmux actions" $
+  , testCase "emits typed window and session events from real tmux actions" $
       withServer $ \_ server session _ ->
         Tmux.withControl server session Tmux.defaultControlOptions $ \stream -> do
           Tmux.renameSession server session "typed-events"
