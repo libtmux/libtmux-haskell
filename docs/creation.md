@@ -19,7 +19,8 @@ marker and an absent entry
 in the new session's [environment](mutations.md#read-and-change-the-environment).
 It adds a window and splits an explicit pane, then links that window
 at a second index, selects an exact pane, tiles the window and removes the
-extra link. The new pane disables terminal echo, prints a readiness marker and starts `/bin/cat -`.
+extra link. The new pane disables terminal echo, prints a readiness marker and
+starts `/bin/cat -`.
 The caller waits for the marker and [captures a baseline](mutations.md#read-pane-text).
 It [sends literal text and a named Enter](mutations.md#send-input-to-a-pane),
 then [waits for fresh text](mutations.md#wait-for-pane-text) from the pane.

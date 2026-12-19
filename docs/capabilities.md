@@ -24,8 +24,8 @@ claim arrays are empty. Query the Haskell registry for those operations.
 [Control notifications](control.md) use the attach flags introduced in
 [tmux 3.2](https://github.com/tmux/tmux/blob/bc4681c83d612a3d9609dd609e7d89b035b25dd5/cmd-attach-session.c).
 The library's daemon admission floor remains 3.3a.
-`breakPaneDefaultNameQuirk` records the tmux 3.7 `break-pane` receipt quirk
-in `LibTmux.Capabilities`. `ExactBufferDelete` gates `deleteBuffer` on tmux
+`breakPaneDefaultNameQuirk` records tmux 3.7's inverted default window-name
+check for `break-pane` in `LibTmux.Capabilities`. `ExactBufferDelete` gates `deleteBuffer` on tmux
 3.4 or newer because tmux 3.3a falls back to deleting the top buffer when a
 requested name is absent.
 
@@ -53,5 +53,5 @@ The full Haskell registry is also projected to
 | `ControlNotifications` | `control-notifications` | `3.2` | refuse | `withControl`, `waitForPane`, `waitForPaneState` |
 
 `breakPaneDefaultNameQuirk` flags tmux `3.7`, which has an inverted default
-window-name check in `break-pane`; compilation branches on `window_panes == 1`
-to pass `-n pane`.
+window-name check in `break-pane`; compilation omits `-n pane` when
+`window_panes == 1` and passes `-n pane` when `window_panes /= 1`.

@@ -233,20 +233,22 @@ waitForPane server@(Server _ handle _ _ _ _) (Creation.WindowSlot session _) pan
                   pure (if matched then PaneStateMatched fresh else PaneStateObserverEnded reason (Just fresh) Nothing)
         observe stream previous = confirm (Just stream) previous $ \fresh -> do
           ended <- atomically (Control.controlEnd stream)
-          matched <- evalPredicate fresh
-          case ended of
-            _ | Just terminal <- knownEnd (Just fresh) Nothing ended -> pure terminal
-            _ | matched -> pure (PaneStateMatched fresh)
-            Just reason -> finish (Just fresh) reason
+          case knownEnd (Just fresh) Nothing ended of
+            Just terminal -> pure terminal
             Nothing -> do
-              left <- remaining
-              let interval = min left 100000
-              if interval == 0 then timedOut (Just stream) (Just fresh) Nothing else
-                timeout interval (atomically (Control.awaitControlWake stream)) >>= \case
-                  Just (Left reason) -> finish (Just fresh) reason
-                  Just (Right ()) -> observe stream (Just fresh)
-                  Nothing | interval == left -> timedOut (Just stream) (Just fresh) Nothing
-                  Nothing -> observe stream (Just fresh)
+              matched <- evalPredicate fresh
+              if matched then pure (PaneStateMatched fresh)
+              else case ended of
+                Just reason -> finish (Just fresh) reason
+                Nothing -> do
+                  left <- remaining
+                  let interval = min left 100000
+                  if interval == 0 then timedOut (Just stream) (Just fresh) Nothing else
+                    timeout interval (atomically (Control.awaitControlWake stream)) >>= \case
+                      Just (Left reason) -> finish (Just fresh) reason
+                      Just (Right ()) -> observe stream (Just fresh)
+                      Nothing | interval == left -> timedOut (Just stream) (Just fresh) Nothing
+                      Nothing -> observe stream (Just fresh)
         attach previous = do
           left <- remaining
           if left == 0 then timedOut Nothing previous Nothing else

@@ -80,7 +80,13 @@ implemented subset.
 
 7. **Treat aliases as migration evidence.** `Window.split_window`, `Pane.split_window`, `Pane.select_pane`, and `Pane.resize_pane` raise `DeprecatedError` at the pin. They are not runtime forwarding aliases. `set_width`/`set_height` do forward, and window split/floating wrappers choose an active pane first. A native exact-anchor API deliberately removes that hidden acquisition/selection step; document the replacement rather than claiming identical execution. [Python aliases](https://github.com/tmux-python/libtmux/blob/957d4bdcfbf978607fb58a6c0f167d74ec3137ec/src/libtmux/pane.py#L2762)
 
-The next specification revision can use this matrix while retaining `SPECIFIED_PENDING_PROTOCOL_QUALIFICATION` and `UNVERIFIED`. Highest-value qualification cases are arbitrary output plus hooks; trailing-LF/pending capture; one-element exec and missing cwd; sole-pane break on both releases; respawn/fork failure; pipe replacement failure; disabled-input paste with deletion; linked-window contexts; and cancellation with pending server work. Exact intermediate-release capability boundaries remain open.
+The next specification revision can use this matrix while retaining
+`SPECIFIED_PENDING_PROTOCOL_QUALIFICATION` and `UNVERIFIED`. Highest-value
+qualification cases are arbitrary output plus hooks; trailing-LF/pending
+capture; one-element exec and missing cwd; sole-pane break on both releases;
+respawn/fork failure; pipe replacement failure; disabled-input paste with
+deletion; linked-window contexts; and cancellation with pending server work.
+Exact intermediate-release capability boundaries remain open.
 
 
 ## Operation-specific selection

@@ -76,7 +76,8 @@ supports :: Capabilities -> Capability -> Bool
 supports available selected = daemonVersion available >= (capabilityInfo selected).since
 
 -- | tmux 3.7 has an inverted default window-name check in @break-pane@, so
--- compilation branches on @window_panes == 1@ to pass @-n pane@.
+-- compilation omits @-n pane@ when @window_panes == 1@ and passes @-n pane@
+-- when @window_panes /= 1@.
 breakPaneDefaultNameQuirk :: Capabilities -> Bool
 breakPaneDefaultNameQuirk available =
   daemonVersion available == mkRelease 3 7 Nothing
@@ -112,7 +113,7 @@ haskellCapabilityManifest = Text.unlines
   , "      \"identifier\": \"break-pane-default-name\","
   , "      \"versions\": [\"3.7\"],"
   , "      \"predicate\": \"breakPaneDefaultNameQuirk\","
-  , "      \"note\": \"tmux 3.7 has an inverted default window-name check in break-pane; compilation branches on window_panes == 1 to pass -n pane\""
+  , "      \"note\": \"tmux 3.7 has an inverted default window-name check in break-pane; compilation omits -n pane when window_panes == 1 and passes -n pane when window_panes /= 1\""
   , "    }"
   , "  ]"
   , "}"

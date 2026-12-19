@@ -57,8 +57,8 @@ are a separate optional operation, not a binding-created guarantee.
 
 `unbindKey` selects `OneKey table key` or `AllKeysInTable table`. Native `-a`
 without `-T` clears only the default prefix table. A missing explicit table
-can return an internal command error with empty stderr under quiet mode; never derive success or
-`AlreadyAbsent` from suppressed diagnostics.
+can return an internal command error with empty stderr under quiet mode; never
+derive success or `AlreadyAbsent` from suppressed diagnostics.
 
 Keep raw listings separate from structured binding observations. Baseline
 padded command output loses notes and does not safely quote arbitrary table
