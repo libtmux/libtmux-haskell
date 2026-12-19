@@ -4,6 +4,10 @@
 
 ### Added
 
+- Support Linux `aarch64` alongside `x86_64` in the private guardian helper
+  and isolate daemon-ownership FFI primitives behind an internal backend seam.
+  Other architectures keep the early `HostUnsupported [GuardianHelper]` refusal.
+  ([#88])
 - Start an empty private daemon with `withOwnedServer`. Scope exit waits for
   its descendants and retires its directory. Use `killServer` for explicit
   retirement of the admitted daemon, including through a borrowed handle with

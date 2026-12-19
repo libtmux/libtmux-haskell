@@ -7,7 +7,7 @@ process transport, bootstrap protocol or runtime lease manager.
 
 ## Admission
 
-The initial profile is Linux x86_64 with filesystem Unix sockets and Linux
+The initial profile is Linux x86_64 and aarch64 with filesystem Unix sockets and Linux
 POSIX permission/ACL semantics. It requires canonical absolute byte paths:
 no embedded NUL, empty component, dot, dot-dot or symlink component. The
 socket and supplied pin parent are separate inputs. The parent remains

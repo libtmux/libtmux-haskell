@@ -16,6 +16,7 @@ import LibTmux.Creation qualified as Creation
 import LibTmux.Internal.OwnedServer qualified as OS
 import LibTmux.Internal.ControlFrames qualified as ControlFrames
 import LibTmux.Internal.Process qualified as P
+import LibTmux.Internal.Process.Backend qualified as Backend
 import LibTmux.Internal.Process.Native qualified as N
 import LibTmux.Internal.Runtime qualified as R
 import LibTmux.Internal.Scope (CleanupStatus (..))
@@ -132,14 +133,14 @@ rebound = Fixture.withFixture $ \fixture -> Tmux.withServer (config fixture) $ \
       reply
       let socket=Bytes.pack fixture.socket
       original <- OS.statusIfPresent socket
-      bracket (Bytes.useAsCString (Bytes.pack fixture.directory) OS.cWatchStart >>= \fd ->
+      bracket (Bytes.useAsCString (Bytes.pack fixture.directory) Backend.cWatchStart >>= \fd ->
         if fd<0 then N.raise (negate fd) else pure fd) N.close $ \watch -> do
           Files.removeLink socket
           N.cSignal (fromIntegral daemon) sigUSR1 >>= (@?= 0)
           let changed=OS.statusIfPresent socket >>= \current ->
                 if fmap OS.identity current/=fmap OS.identity original && maybe False (const True) current
                   then pure ()
-                  else threadWaitRead (Fd watch) >> OS.cWatchDrain watch >>= \rc ->
+                  else threadWaitRead (Fd watch) >> Backend.cWatchDrain watch >>= \rc ->
                     if rc<0 then N.raise (negate rc) else changed
           changed
       -- The new inode proves the signal handler has begun. A matched reply on

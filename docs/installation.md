@@ -4,7 +4,7 @@ Requirements:
 
 - GHC 9.14 and Cabal within the bounds in the
   [package manifest](../libtmux-haskell.cabal).
-- Linux x86_64. The first program needs peer pidfds from Linux 6.5.
+- Linux x86_64 or aarch64. The first program needs peer pidfds from Linux 6.5.
   [Host requirements](#native-backend-host-requirements)
 - tmux 3.3a or newer.
 
@@ -88,7 +88,7 @@ source-repository-package
 
 The native backend needs:
 
-- Linux x86_64.
+- Linux x86_64 or aarch64.
 - glibc 2.39 or newer, for `pidfd_spawn`.
 - A kernel with compatible pidfd operations.
 - Exclusive ownership of child reaping.

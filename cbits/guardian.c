@@ -27,15 +27,16 @@ struct context {
     union { struct header alignment; char bytes[65536]; } packet;
 };
 
-/* Raw x86_64 syscall convention reused from frozen R3's audited helper layer.
-   The ownership proof is the new lifetime subreaper model, not R3 journaling. */
-#if !defined(__x86_64__)
+/* Raw x86_64 and aarch64 syscall conventions.
+   The ownership proof is the lifetime subreaper model, not R3 journaling. */
+#if !defined(__x86_64__) && !defined(__aarch64__)
 #define GUARDIAN_UNSUPPORTED 1
 #else
 #pragma GCC push_options
 #pragma GCC optimize("no-tree-loop-distribute-patterns")
 #define HF __attribute__((no_stack_protector))
 #define HENTRY __attribute__((noinline, no_stack_protector, noreturn))
+#if defined(__x86_64__)
 static inline long h_raw(long n, long a, long b, long c, long d, long e, long f) {
     long result;
     register long r10 __asm__("r10") = d;
@@ -46,12 +47,33 @@ static inline long h_raw(long n, long a, long b, long c, long d, long e, long f)
         : "rcx", "r11", "memory");
     return result;
 }
+#elif defined(__aarch64__)
+static inline long h_raw(long n, long a, long b, long c, long d, long e, long f) {
+    register long x8 __asm__("x8") = n;
+    register long x0 __asm__("x0") = a;
+    register long x1 __asm__("x1") = b;
+    register long x2 __asm__("x2") = c;
+    register long x3 __asm__("x3") = d;
+    register long x4 __asm__("x4") = e;
+    register long x5 __asm__("x5") = f;
+    __asm__ volatile("svc #0"
+        : "+r"(x0)
+        : "r"(x8), "r"(x1), "r"(x2), "r"(x3), "r"(x4), "r"(x5)
+        : "memory", "cc");
+    return x0;
+}
+#endif
 #define R0(n) h_raw((n), 0, 0, 0, 0, 0, 0)
 #define R1(n,a) h_raw((n), (long)(a), 0, 0, 0, 0, 0)
 #define R2(n,a,b) h_raw((n), (long)(a), (long)(b), 0, 0, 0, 0)
 #define R3(n,a,b,c) h_raw((n), (long)(a), (long)(b), (long)(c), 0, 0, 0)
 #define R4(n,a,b,c,d) h_raw((n), (long)(a), (long)(b), (long)(c), (long)(d), 0, 0)
 #define R5(n,a,b,c,d,e) h_raw((n), (long)(a), (long)(b), (long)(c), (long)(d), (long)(e), 0)
+
+static HF long h_dup2(int oldfd, int newfd) {
+    if (oldfd == newfd) return R3(SYS_fcntl, newfd, F_SETFD, 0);
+    return R3(SYS_dup3, oldfd, newfd, 0);
+}
 
 static HENTRY void h_exit(int status) {
     R1(SYS_exit_group, status);
@@ -280,7 +302,7 @@ static HF void h_spawn(struct context *c, struct header h, char *payload, unsign
         return;
     }
     if (!pid) {
-        for (int i=0; i<3; ++i) if ((rc=R2(SYS_dup2, fds[i], i)) < 0) {
+        for (int i=0; i<3; ++i) if ((rc=h_dup2(fds[i], i)) < 0) {
             int failure=(int)-rc;
             R3(SYS_write, execution[1], &failure, sizeof failure); h_exit(127);
         }
@@ -352,9 +374,9 @@ static HENTRY void h_start(struct context *c) {
     if (R3(SYS_close_range, 4, UINT_MAX, 0)) h_exit(114);
     for (int fd = 0; fd < 3; ++fd) R1(SYS_close, fd);
     long null = R4(SYS_openat, AT_FDCWD, "/dev/null", O_RDWR | O_CLOEXEC, 0);
-    if (null != 0 || R2(SYS_dup2, 0, 1) < 0 || R2(SYS_dup2, 0, 2) < 0) h_exit(115);
+    if (null != 0 || h_dup2(0, 1) < 0 || h_dup2(0, 2) < 0) h_exit(115);
     char self[80];
-    long size = R3(SYS_readlink, "/proc/self", self, sizeof self);
+    long size = R4(SYS_readlinkat, AT_FDCWD, "/proc/self", self, sizeof self);
     if (size < 1 || h_parse(self, (unsigned)size) != R0(SYS_getpid)) h_exit(116);
     if (R5(SYS_prctl, PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0)) h_exit(117);
     uint64_t mask = 1ULL << (SIGCHLD - 1);
@@ -370,7 +392,7 @@ static HENTRY void h_start(struct context *c) {
         unsigned n=2;
         for (unsigned i=0; i<c->count; ++i) if (c->children[i].execfd >= 0)
             events[n++] = (struct pollfd){c->children[i].execfd, POLLIN, 0};
-        long rc = R3(SYS_poll, events, n, -1);
+        long rc = R5(SYS_ppoll, events, n, NULL, NULL, 8);
         if (rc == -EINTR) continue;
         if (rc < 0) h_exit(120);
         if (events[0].revents) h_receive(c);
@@ -392,7 +414,7 @@ static __attribute__((noinline, no_stack_protector)) long h_clone(int *pidfd) {
    birth. The surrounding host owner journals intent before calling this. */
 #endif
 
-/* The helper's raw syscalls are compiled for x86_64 only. */
+/* The helper's raw syscalls are compiled for x86_64 and aarch64 only. */
 int libtmux_guardian_supported(void) {
 #if defined(GUARDIAN_UNSUPPORTED)
     return 0;
