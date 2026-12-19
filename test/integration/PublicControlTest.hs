@@ -81,6 +81,22 @@ tests = testGroup "public control notifications"
         native fixture ["list-clients", "-F", "#{client_pid}"] >>= (@?= "")
         native fixture ["list-sessions", "-F", "#{session_name}"] >>= (@?= "fixture\n")
 
+  , testCase "tryTmux catches invalid control capacity and operational preserves subtypes" $
+      withServer $ \_ server session _ -> do
+        let invalid = Tmux.defaultControlOptions {Tmux.eventCapacity = 0}
+        Tmux.tryTmux (Tmux.withControl server session invalid (\_ -> pure ())) >>= \case
+          Left (ExceptionWithContext _ (Tmux.ControlFailed (Tmux.InvalidControlCapacity 0))) -> pure ()
+          other -> assertFailure ("unexpected control error result: " <> show other)
+        tryWithContext @Scope.TmuxException (Scope.operational (throwIO (Scope.InvalidControlCapacity 0) :: IO ())) >>= \case
+          Left (ExceptionWithContext _ (Scope.ControlFailed (Scope.InvalidControlCapacity 0))) -> pure ()
+          other -> assertFailure ("operational wrapped ControlError: " <> show other)
+        tryWithContext @Scope.TmuxException (Scope.operational (throwIO (userError "backend io") :: IO ())) >>= \case
+          Left (ExceptionWithContext _ (Scope.OperationFailed _)) -> pure ()
+          other -> assertFailure ("operational did not wrap IOError: " <> show other)
+        try @AsyncException (Scope.operational (throwIO ThreadKilled :: IO ())) >>= \case
+          Left ThreadKilled -> pure ()
+          other -> assertFailure ("operational altered async exception: " <> show other)
+
   , testCase "daemon exit ends the stream and retires its reader" $
       withServer $ \fixture server session _ -> withWitness $ \remember ->
         Tmux.withControl server session Tmux.defaultControlOptions $ \stream -> do

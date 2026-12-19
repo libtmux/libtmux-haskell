@@ -43,7 +43,7 @@ import LibTmux.Internal.Mutation qualified as M
 import LibTmux.Internal.Process qualified as P
 import LibTmux.Internal.Process.Native qualified as N
 import LibTmux.Internal.Runtime qualified as R
-import LibTmux.Internal.Scope (TmuxException (..))
+import LibTmux.Internal.Scope (ProgramError (..), TmuxException (..), operational)
 import LibTmux.Internal.SocketPin qualified as Pin
 import LibTmux.Value qualified as Value
 import System.Directory qualified as Directory
@@ -116,19 +116,6 @@ data ProgramResult = ProgramResult
   , programOutput :: !ProgramScreen
   }
   deriving stock (Eq, Show)
-
--- | Program-specific failures. Existing native command failures also retain
--- their ordinary correlated recovery. Async exceptions keep their class.
-data ProgramError
-  = InvalidProgramOptions !Text -- ^ Invalid argv, environment, host-shell selection or bounds; no application was created.
-  | ProgramClosed -- ^ The interactive owning scope has begun cleanup.
-  | ProgramObservationLost !Text -- ^ Daemon, pane generation or required exit evidence was lost.
-  | ProgramCleanupIncomplete -- ^ Cleanup has not proved all owned obligations retired.
-  | ProgramHostUnsupported !Int -- ^ Host pidfd process-group support probe failed, with its errno.
-  | ProgramBootstrapUnavailable -- ^ The selected Bash path cannot provide dynamic descriptors, timed reads and descriptor closure.
-  | ProgramTimedOut -- ^ The owning execution deadline elapsed; cleanup was initiated.
-  deriving stock (Eq, Show)
-instance Exception ProgramError
 
 data Observer = Observer
   { ticket :: !P.Ticket, clientName :: !ByteString, lease :: !B.ByteLease }
@@ -209,19 +196,21 @@ inspectProgramCleanup (ProgramRecovery program _) = do
 -- Server scope ends. Application launch and input are never repeated.
 resumeProgramCleanup :: ProgramRecovery -> IO ()
 resumeProgramCleanup recovery@(ProgramRecovery program _) =
-  retaining recovery (cleanup program)
+  retaining recovery (operational (cleanup program))
 
 withOwnedProgram
   :: R.ServerHandle -> ByteString -> Cap.Capabilities -> ProgramOptions
   -> (Program -> IO a) -> IO a
 withOwnedProgram source executable available options action = mask $ \restore -> do
-  duration <- either (throwIO . InvalidProgramOptions) pure (validateOptions options)
-  either throwIO pure (Cap.requireCapability available Cap.ManagedPrograms)
-  atomically (readTVar (R.serverPool source).closing) >>= flip when (throwIO ProgramClosed)
-  support <- N.groupSignalSupport
-  when (support /= 0) (throwIO (ProgramHostUnsupported (fromIntegral support)))
-  runtime <- R.newRuntimeFromPool (R.serverPool source)
-  token <- hexToken <$> Entropy.freshToken32
+  (duration, runtime, token) <- operational $ do
+    duration <- either (throwIO . InvalidProgramOptions) pure (validateOptions options)
+    either throwIO pure (Cap.requireCapability available Cap.ManagedPrograms)
+    atomically (readTVar (R.serverPool source).closing) >>= flip when (throwIO ProgramClosed)
+    support <- N.groupSignalSupport
+    when (support /= 0) (throwIO (ProgramHostUnsupported (fromIntegral support)))
+    runtime <- R.newRuntimeFromPool (R.serverPool source)
+    token <- hexToken <$> Entropy.freshToken32
+    pure (duration, runtime, token)
   backend <- newIORef Nothing
   directory <- newIORef Nothing
   errorFile <- newIORef Nothing
@@ -254,7 +243,7 @@ withOwnedProgram source executable available options action = mask $ \restore ->
         fifo, writer, watch, daemon, candidate, successor, generation, handoff, observers,
         released, files, created, group, processId, eventWaiter, lossWaiters, exitResult, buffers,
         creations, mutations, gate, closed, retired}
-      acquire = do
+      prepare = operational $ do
         let socket = Pin.pinPath (R.serverPin source)
             parent = Ascii.pack (takeDirectory (takeDirectory (Ascii.unpack socket)))
         mask_ $ R.adopt runtime socket parent >>= writeIORef backend . Just
@@ -264,11 +253,11 @@ withOwnedProgram source executable available options action = mask $ \restore ->
         mask_ $ N.daemonWatch (Pin.pinPath (R.serverPin selected)) pid >>= writeIORef daemon . Just
         mask_ $ mkdtemp "/tmp/libtmux-haskell-program-" >>= writeIORef directory . Just
         setup program
-        action program
+      acquire = prepare >> action program
   body <- tryWithContext @SomeException $ restore $ case options.executionTimeout of
     Nothing -> acquire
     Just seconds -> timeout (timerMicros seconds) acquire >>= maybe (throwIO ProgramTimedOut) pure
-  release <- tryWithContext @SomeException (cleanup program)
+  release <- tryWithContext @SomeException (operational (cleanup program))
   case release of
     Right () -> either rethrowIO pure body
     Left problem@(ExceptionWithContext _ cause) -> case body of
@@ -576,7 +565,7 @@ closePending program (PendingObserver ticket lease) = mask $ \restore -> do
 -- 1024 bytes, including NUL; terminal line discipline still applies. Sending
 -- bytes is not evidence that the application consumed them.
 sendProgramInput :: Program -> ByteString -> IO ()
-sendProgramInput program bytes = withMVar program.gate $ \_ -> do
+sendProgramInput program bytes = operational $ withMVar program.gate $ \_ -> do
   checkOpen program Cap.ProgramInput
   when (Bytes.length bytes > 1024) (throwIO (InvalidProgramOptions "input exceeds 1024 bytes"))
   unless (Bytes.null bytes) $ do
@@ -587,7 +576,7 @@ sendProgramInput program bytes = withMVar program.gate $ \_ -> do
 -- the result reports clipped bytes and possible history loss explicitly. An
 -- external resize refuses capture before allocation; cleanup remains available.
 readProgramScreen :: Program -> IO ProgramScreen
-readProgramScreen program = withMVar program.gate $ \_ -> do
+readProgramScreen program = operational $ withMVar program.gate $ \_ -> do
   checkOpen program Cap.RenderedScreen
   (_, pane) <- identities program
   buffer <- ("libtmux-haskell-" <>) . hexToken <$> Entropy.freshToken32
@@ -610,7 +599,7 @@ readProgramScreen program = withMVar program.gate $ \_ -> do
 -- observation leaves the owning scope and application running. A destroyed
 -- pane or lost daemon raises an observation error instead of inventing an exit.
 waitProgram :: Program -> IO ProgramExit
-waitProgram program = do
+waitProgram program = operational $ do
   checkOpen program Cap.ProgramExitEvents
   waitExitReady program
   withMVar program.gate $ \_ -> checkOpen program Cap.ProgramExitEvents >> awaitExit program
@@ -618,7 +607,7 @@ waitProgram program = do
 -- | Bound only this observation. Nothing means the deadline elapsed; it does
 -- not terminate the application. Async cancellation also leaves it running.
 waitProgramFor :: NominalDiffTime -> Program -> IO (Maybe ProgramExit)
-waitProgramFor seconds program = do
+waitProgramFor seconds program = operational $ do
   let micros = ceiling (toRational seconds * 1000000)
   when (micros < 1 || micros > toInteger (maxBound @Int))
     (throwIO (InvalidProgramOptions "wait duration is outside the positive timer range"))
@@ -628,7 +617,7 @@ waitProgramFor seconds program = do
 -- process-group identity. Descendants that move to another group/session are
 -- outside this ownership contract. The returned outcome belongs to the leader.
 terminateProgram :: Program -> IO ProgramExit
-terminateProgram program = withMVar program.gate $ \_ -> do
+terminateProgram program = operational $ withMVar program.gate $ \_ -> do
   checkOpen program Cap.ManagedPrograms
   stopGroup program
   bounded program (awaitExit program)

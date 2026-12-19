@@ -24,6 +24,7 @@ module LibTmux
   , module LibTmux.Program
   , module LibTmux.Snapshot
   , module LibTmux.Environment
+  , DomainError (..), ToDomainError (..), liftDomain
   , module LibTmux.Id
   , module LibTmux.Options
   , module LibTmux.Pane
@@ -35,6 +36,7 @@ import LibTmux.Capabilities
 import LibTmux.Control
 import LibTmux.Creation
 import LibTmux.Environment
+import LibTmux.Error (DomainError (..), ToDomainError (..), liftDomain)
 import LibTmux.Id
 import LibTmux.Options
 import LibTmux.Pane

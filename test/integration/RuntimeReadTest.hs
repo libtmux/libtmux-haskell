@@ -14,10 +14,13 @@ import Fixture qualified
 import GHC.Conc (BlockReason (BlockedOnSTM))
 import LibTmux.Internal.Budget qualified as B
 import LibTmux.Internal.Process qualified as P
+import LibTmux.Internal.Frame qualified as F
 import LibTmux.Internal.Graph qualified as Graph
+import LibTmux.Internal.Process.Native qualified as N
 import LibTmux.Internal.Runtime qualified as R
 import LibTmux.Internal.Scheduler qualified as S
 import LibTmux.Internal.SocketPin qualified as Pin
+import LibTmux.Internal.VersionProbe qualified as VersionProbe
 import LibTmux.Version qualified as Version
 import ProcessGate qualified as G
 import System.Exit (ExitCode (..))
@@ -79,6 +82,24 @@ tests = testGroup "owned Runtime reads"
         request <- R.readServerVersion runtime client (Bytes.pack fixture.executable) R.ScalarRead
         expectValue expected request
         Fixture.command fixture ["show-option", "-g", "-v", "@libtmux-probe-hit"] >>= (@?= (ExitSuccess, "0\n", ""))
+
+  , testCase "decodeRead ReadPid rejects malformed, zero-prefixed and overflowing PIDs" $ do
+      nonce <- either (fail . show) pure (F.parseNonce (Bytes.replicate 64 'a'))
+      let completion status output errors = P.Completion Nothing output errors (Just status) [] 0
+          reply body = "unknown command: " <> F.scalarFormat nonce body <> "\n"
+      case R.decodeRead R.ReadPid nonce (completion (N.Exited 1) "" (reply "12345")) of
+        Right 12345 -> pure ()
+        other -> assertFailure ("valid PID refused: " <> show other)
+      forM_ ["0123", "0", "-1", "2147483648", "12abc", ""] $ \bad ->
+        case R.decodeRead R.ReadPid nonce (completion (N.Exited 1) "" (reply bad)) of
+          Left problem | Just R.InvalidServerPid <- fromException problem -> pure ()
+          other -> assertFailure ("expected InvalidServerPid for " <> show bad <> ", got " <> show other)
+      case R.decodeRead R.ReadPid nonce (completion (N.Exited 0) "" (reply "123")) of
+        Left problem | Just (R.InvalidPidProbe _) <- fromException problem -> pure ()
+        other -> assertFailure ("expected InvalidPidProbe, got " <> show other)
+      case R.decodeRead R.ReadPid nonce (completion (N.Exited 1) "noise" (reply "123")) of
+        Left problem | Just (R.InvalidPidProbe (VersionProbe.UnexpectedProbeReply (Just 1) _)) <- fromException problem -> pure ()
+        other -> assertFailure ("expected InvalidPidProbe for stdout, got " <> show other)
 
   , testCase "PID qualification does not run configured command hooks" $
       withRuntime P.normalFork $ \runtime client fixture -> do

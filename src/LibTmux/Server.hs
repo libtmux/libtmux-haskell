@@ -17,7 +17,11 @@
 -- 'killServer', 'killSession', 'killWindow' and 'killPane' retire their targets.
 -- Capture again to observe their effects.
 --
--- Operational failures use t'TmuxException'. 'tryTmux' catches that type only.
+-- Operational failures use t'TmuxException', which includes
+-- t'LibTmux.Control.ControlError', t'LibTmux.Program.ProgramError' and
+-- t'LibTmux.Capabilities.CapabilityError' as subtypes. 'tryTmux' catches the
+-- whole hierarchy; see "LibTmux.Error" for the unified exception view and the
+-- pure t'LibTmux.Error.DomainError' adapter.
 -- Cancellation and callback failures keep their original exception class.
 -- Use "LibTmux.Recovery" to inspect retained owners after incomplete cleanup.
 module LibTmux.Server
@@ -1257,9 +1261,12 @@ limitedDuration operation duration = do
     (throwIO (InvalidConfiguration (TimeoutOutOfRange operation)))
   pure (fromInteger (ceiling (seconds * 1000000)))
 
--- | Catch library failures with their exception context. Retain this value
--- when handling an error so cleanup and operation owners stay reachable.
--- Application exceptions and asynchronous cancellation propagate.
+-- | Catch library operational failures — including t'LibTmux.Control.ControlError',
+-- t'LibTmux.Program.ProgramError' and t'LibTmux.Capabilities.CapabilityError' —
+-- with their exception context.
+-- Retain this value when handling an error so cleanup and operation owners
+-- stay reachable. Application exceptions and asynchronous cancellation
+-- propagate untouched.
 tryTmux :: IO a -> IO (Either (ExceptionWithContext TmuxException) a)
 tryTmux = tryWithContext
 

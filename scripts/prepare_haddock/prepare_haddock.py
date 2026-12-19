@@ -260,6 +260,37 @@ def _field_edits(document: Document) -> tuple[list[Edit], FieldTargets]:
     return edits, targets
 
 
+def _instance_selflink_edits(document: Document) -> list[Edit]:
+    """Repair Haddock 2.33 instance selflinks targeting an imported class."""
+    ids = {node.attrs["id"] for node in document.nodes if "id" in node.attrs}
+    edits: list[Edit] = []
+    for row in (node for node in document.nodes if node.tag == "tr"):
+        toggle = next(
+            (
+                node
+                for node in row.walk()
+                if node.tag == "span"
+                and node.has("instance")
+                and node.attrs.get("data-details-id", "").startswith("i:id:")
+            ),
+            None,
+        )
+        if toggle is None:
+            continue
+        parts = toggle.attrs["data-details-id"].split(":")
+        if len(parts) < 4:
+            continue
+        target = f"t:{parts[2]}"
+        imported = f"#t:{parts[3]}"
+        if target not in ids or imported[1:] in ids:
+            continue
+        for link in row.walk():
+            href = link.attrs.get("href", "")
+            if link.tag == "a" and link.has("selflink") and href == imported:
+                edits.append(_attribute(document, link, "href", "#" + target))
+    return edits
+
+
 def _method_edits(document: Document) -> list[Edit]:
     edits: list[Edit] = []
     for methods in (node for node in document.nodes if node.has("methods")):
@@ -267,11 +298,26 @@ def _method_edits(document: Document) -> list[Edit]:
             (
                 node
                 for node in methods.ancestors()
-                if node.tag == "details" and node.attrs.get("id", "").startswith("i:id:")
+                if node.tag == "details" and node.attrs.get("id", "").startswith(("i:id:", "i:ic:"))
             ),
             None,
         )
         if instance is None:
+            # Class declarations emit <div class="subs methods"> with native
+            # definition anchors (id="v:...", class="def") outside any <details>.
+            if not any(node.tag == "details" for node in methods.ancestors()):
+                signatures = [
+                    node for node in methods.children if node.tag == "p" and node.has("src")
+                ]
+                if signatures and all(
+                    bool(node.children)
+                    and (a := node.children[0]).tag == "a"
+                    and a.has("def")
+                    and a.attrs.get("id", "").startswith("v:")
+                    and "href" not in a.attrs
+                    for node in signatures
+                ):
+                    continue
             raise ValueError("Instance method has no native instance owner")
         for signature in (node for node in methods.children if node.tag == "p" and node.has("src")):
             binder = _one(
@@ -427,6 +473,9 @@ def _public_page_edits(document: Document, counts: Counter[str]) -> tuple[list[E
     methods = _method_edits(document)
     edits.extend(methods)
     counts["methodEdits"] += len(methods)
+    selflinks = _instance_selflink_edits(document)
+    edits.extend(selflinks)
+    counts["methodEdits"] += len(selflinks)
     return edits, targets
 
 

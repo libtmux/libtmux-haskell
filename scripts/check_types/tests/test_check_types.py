@@ -144,7 +144,7 @@ def test_each_package_needs_exactly_one_library_unit(plan: dict[str, Any]) -> No
 def test_all_cases_run_against_exactly_the_selected_units(checkout: Checkout) -> None:
     """Every case compiles with the three library units and nothing else."""
     message = check_types.check(checkout.root)
-    assert message == "PASS: public API (6 positive and 18 intended negative compilation cases)"
+    assert message == "PASS: public API (7 positive and 18 intended negative compilation cases)"
     calls = checkout.calls()
     assert len(calls) == 1 + len(check_types.REJECTED)
     accepted_call = next(call for call in calls if check_types.ACCEPTED[0] in call)

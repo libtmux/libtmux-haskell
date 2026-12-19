@@ -6,6 +6,7 @@ The public modules are:
 | --- | --- |
 | [LibTmux](../src/LibTmux.hs) | Common observation, Server and scalar entry point |
 | [LibTmux.Server](../src/LibTmux/Server.hs) | Private and borrowed scopes, capture, creation, mutations, geometry and deadlines |
+| [LibTmux.Error](../src/LibTmux/Error.hs) | Unified operational exceptions (`TmuxException`, `tryTmux`) and pure `DomainError` adapter |
 | [LibTmux.Recovery](../src/LibTmux/Recovery.hs) | Inspect and resume cleanup of retained scopes and operations |
 | [LibTmux.Options](../src/LibTmux/Options.hs) | Daemon-specific catalogues, option stores and scalar values |
 | [LibTmux.Control](../src/LibTmux/Control.hs) | Control events, bounded queues and terminal results |

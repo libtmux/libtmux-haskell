@@ -14,7 +14,7 @@ import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (mapMaybe)
 import Data.Text (Text)
-import LibTmux.Capabilities (Capabilities, daemonVersion)
+import LibTmux.Internal.Capabilities (Capabilities, daemonVersion)
 import LibTmux.Internal.OptionTable
   ( Definition (..), OptionScope (..), OptionKind (..), OptionShape (..), definitions )
 import LibTmux.Snapshot (PaneRef, SessionRef, WindowRef)

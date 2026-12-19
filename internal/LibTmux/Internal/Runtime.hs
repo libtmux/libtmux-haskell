@@ -15,6 +15,7 @@ module LibTmux.Internal.Runtime
   , serverPool, serverOwnerPool, serverPin, usage, inspect, closeServerHandle, closeServerHandleAdmission, requestClose, awaitCleanup, shutdown
   , inspectServerHandle, shutdownServerHandle
   , Request, PidRead, VersionRead, ReadClass (..), ReadResult (..), ReadError (..)
+  , ReadCommand (ReadPid), decodeRead
   , readServerPid, readServerPidWith, awaitRead, readStatus, readOperation
   , readServerVersion, readServerVersionWith, readLegacyServerVersionWith
   , EntityField (..), readTopologyWith, readEntityFieldWith, readGraphWith, readSnapshotWith, withCaptureBudget, withReadBudget

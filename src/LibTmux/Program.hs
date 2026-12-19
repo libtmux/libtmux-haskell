@@ -24,6 +24,10 @@
 -- Controller-process crash recovery, persistent leases, readiness predicates,
 -- keep/detach and MCP operations remain unimplemented. Use the scope while its
 -- callback runs; detached t'ProgramResult' values survive cleanup.
+--
+-- t'ProgramError' is a subtype of t'LibTmux.Server.TmuxException': catch it
+-- directly or through 'LibTmux.Server.tryTmux' (as
+-- 'LibTmux.Server.ProgramFailed').
 module LibTmux.Program
   ( Program, ProgramOptions (..), programOptions
   , ProgramExit (..), StartFailure (..), StartPhase (..)

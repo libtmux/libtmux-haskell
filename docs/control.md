@@ -52,9 +52,11 @@ framing and daemon loss also end the stream explicitly. `ControlExited`
 carries the native exit reason when supplied.
 
 Finish the callback to retire the client and its reader. The borrowed
-daemon stays running. If cleanup is incomplete, retain the exception
-context with `tryWithContext` and import `LibTmux.Recovery` to inspect
-and resume the original control owner.
+daemon stays running. `ControlError` is a subtype of `TmuxException`, so
+`tryTmux` catches it as `ControlFailed`; narrow `ControlError` handlers also
+work. If cleanup is incomplete, retain the exception context with `tryTmux`
+or `tryWithContext` and import `LibTmux.Recovery` to inspect and resume the
+original control owner.
 
 ## Complete program
 

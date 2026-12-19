@@ -567,3 +567,58 @@ def test_command_prepares_the_plan_selected_artifact(tmp_path: Path, manifest: P
     assert (output / PAGE).exists()
     assert (output / "navigation.json").exists()
     assert result.stderr == ""
+
+
+def test_class_declaration_and_class_instance_methods(prepare_html: PrepareHtml) -> None:
+    """Class declaration methods stay untouched; i:ic: instances and selflinks work."""
+    body = (
+        '<div class="top"><p class="src"><span class="keyword">class</span> '
+        '<a id="t:ToDomainError" class="def">ToDomainError</a> e</p>'
+        '<div class="subs methods"><p class="caption">Methods</p>'
+        '<p class="src"><a id="v:toDomainError" class="def">toDomainError</a> :: e -&gt; () '
+        '<a href="#v:toDomainError" class="selflink">#</a></p></div>'
+        '<div class="subs instances"><table>'
+        '<tr><td class="src"><span class="instance" data-details-id="i:ic:ToDomainError:ToDomainError:1">'
+        "</span>ToDomainError ()</td></tr>"
+        '<tr><td colspan="2"><details id="i:ic:ToDomainError:ToDomainError:1">'
+        '<div class="subs methods"><p class="caption">Methods</p>'
+        '<p class="src"><a href="#v:toDomainError">toDomainError</a> :: () -&gt; () '
+        '<a href="#v:toDomainError" class="selflink">#</a></p></div>'
+        "</details></td></tr></table></div></div>"
+        '<div class="top"><p class="src">data <a id="t:IdError" class="def">IdError</a></p>'
+        '<div class="subs instances"><table>'
+        '<tr><td class="src"><span class="instance" data-details-id="i:id:IdError:ToDomainError:1">'
+        '</span>ToDomainError IdError <a href="#t:ToDomainError" class="selflink">#</a></td></tr>'
+        '<tr><td colspan="2"><details id="i:id:IdError:ToDomainError:1">'
+        "</details></td></tr></table></div></div>"
+    )
+    # Remove ToDomainError def only in the second scenario to test the imported-class case.
+    imported_body = (
+        '<div class="top"><p class="src">data <a id="t:IdError" class="def">IdError</a></p>'
+        '<div class="subs instances"><table>'
+        '<tr><td class="src"><span class="instance" data-details-id="i:id:IdError:ToDomainError:1">'
+        '</span>ToDomainError IdError <a href="#t:ToDomainError" class="selflink">#</a></td></tr>'
+        '<tr><td colspan="2"><details id="i:id:IdError:ToDomainError:1">'
+        "</details></td></tr></table></div></div>"
+    )
+    prepared = prepare_html({PAGE: page(body)})[PAGE]
+    assert 'id="v:toDomainError" class="def"' in prepared
+    assert 'id="m:i:ic:ToDomainError:ToDomainError:1:v:toDomainError"' in prepared
+    imported = prepare_html({PAGE: page(imported_body)})[PAGE]
+    assert 'href="#t:ToDomainError"' not in imported
+    assert 'href="#t:IdError" class="selflink"' in imported
+    # Empty <p class="src"> must not suppress the missing-owner check.
+    empty_methods = '<div class="subs methods"><p class="src"></p></div>'
+    with pytest.raises(ValueError, match="Instance method has no native instance owner"):
+        prepare_html({PAGE: page(empty_methods)})
+    # An unrelated broken #t: selflink on an instance row must still fail validation.
+    typo_selflink = (
+        '<div class="top"><p class="src">data <a id="t:IdError" class="def">IdError</a></p>'
+        '<div class="subs instances"><table>'
+        '<tr><td class="src"><span class="instance" data-details-id="i:id:IdError:ToDomainError:1">'
+        '</span>ToDomainError IdError <a href="#t:Typo" class="selflink">#</a></td></tr>'
+        '<tr><td colspan="2"><details id="i:id:IdError:ToDomainError:1">'
+        "</details></td></tr></table></div></div>"
+    )
+    with pytest.raises(ValueError, match="Missing native anchor"):
+        prepare_html({PAGE: page(typo_selflink)})
