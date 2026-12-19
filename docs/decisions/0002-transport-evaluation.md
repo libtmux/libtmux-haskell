@@ -17,8 +17,10 @@ daemon, client-observation, or raw-byte `argv[]` guarantees.
 Measurements come from the checked-in probe
 [transport_probe.py](../../scripts/capture_benchmark/transport_probe.py)
 against private sockets on WSL2 aarch64 Linux (tmux 3.4, host load average
-~59.8 at collection time), excluding Haskell graph decoding and forcing.
-[Raw JSON receipt](../../bench/results/transport-2026-12-19.json)
+~6.2 at collection time, `HEAD` `82aa176` with the updated harness),
+excluding Haskell graph decoding and forcing. The
+[raw JSON receipt](../../bench/results/transport-2026-12-19.json) records the
+commit hash, tmux binary SHA-256, and every raw `samplesMs` array.
 
 ```console
 $ uv run scripts/capture_benchmark/transport_probe.py \
@@ -28,15 +30,15 @@ $ uv run scripts/capture_benchmark/transport_probe.py \
 
 | Workload | Single-shot median (total) | Persistent `-C` median (total) | Median ratio |
 | --- | ---: | ---: | ---: |
-| 1/3/6 capture | 28.080 ms (1136.738 ms) | 0.120 ms (7.584 ms) | 233.4x |
-| 5/25/75 capture | 41.953 ms (1568.511 ms) | 0.325 ms (9.274 ms) | 129.2x |
-| 15/80/250 capture | 30.259 ms (740.059 ms) | 0.812 ms (20.883 ms) | 37.2x |
-| 50 `select-pane -T` | 30.616 ms (2128.225 ms) | 0.022 ms (2.142 ms) | 1369.8x |
+| 1/3/6 capture | 3.657 ms (94.377 ms) | 0.132 ms (3.613 ms) | 27.7x |
+| 5/25/75 capture | 3.232 ms (81.857 ms) | 0.176 ms (4.834 ms) | 18.4x |
+| 15/80/250 capture | 4.196 ms (103.984 ms) | 0.249 ms (9.301 ms) | 16.9x |
+| 50 `select-pane -T` | 3.039 ms (165.946 ms) | 0.136 ms (7.389 ms) | 22.4x |
 
 In the same probe run, a single `;`-separated batched `tmux` invocation
-executing 50 `select-pane -T` commands (25 trials) took 7.488 ms median
-(p95 46.103 ms, max 46.280 ms) compared to 2128.225 ms total for 50 separate
-spawns (**284.2x** faster), with zero attached clients and preserved `execve`
+executing 50 `select-pane -T` commands (25 trials) took 4.743 ms median
+(p95 6.483 ms, max 6.902 ms) compared to 165.946 ms total for 50 separate
+spawns (**35.0x** faster), with zero attached clients and preserved `execve`
 `argv[]` bytes. (Literal `;` tokens would need escaping as `\;`, and
 mid-batch failures or hooks still complicate per-command attribution.)
 
@@ -46,12 +48,12 @@ mid-batch failures or hooks still complicate per-command attribution.)
    `set-hook -g after-display-message 'display-message -p EXTRA_HOOK_LINE'`,
    `display-message -p CLEAN_REPLY` emitted:
    ```text
-   %begin 1797656434 341 1
+   %begin 1797681860 341 1
    CLEAN_REPLY
-   %end 1797656434 341 1
-   %begin 1797656434 342 0
+   %end 1797681860 341 1
+   %begin 1797681860 342 0
    EXTRA_HOOK_LINE
-   %end 1797656434 342 0
+   %end 1797681860 342 0
    ```
    A naive reader consumes the extra `flags=0` block as the next command's
    reply, shifting every subsequent response and hiding the next command's
@@ -60,10 +62,10 @@ mid-batch failures or hooks still complicate per-command attribution.)
    `set-hook -g after-rename-window 'run-shell -C missing-hook-cmd'`,
    `rename-window -t @0 RENAMED_OK` emitted:
    ```text
-   %begin 1797656434 347 1
-   %end 1797656434 347 1
-   %begin 1797656434 348 0
-   %end 1797656434 348 0
+   %begin 1797681860 347 1
+   %end 1797681860 347 1
+   %begin 1797681860 348 0
+   %end 1797681860 348 0
    %window-renamed @0 RENAMED_OK
    unknown command: missing-hook-cmd
    ```
@@ -76,12 +78,12 @@ mid-batch failures or hooks still complicate per-command attribution.)
    detach.
 4. **Zero-session incompatibility.** Running `-C attach-session` against a
    live daemon started with `start-server ; set-option -s exit-empty off`
-   (`serverAlive: true`, `sessionCount: 0`) exited `1` with empty stderr after
-   emitting:
+   (`serverAlive: true`, `listSessionsExitCode: 0`, `sessionCount: 0`) exited
+   `1` with empty stderr after emitting:
    ```text
-   %begin 1797656435 333 0
+   %begin 1797681861 333 0
    no sessions
-   %error 1797656435 333 0
+   %error 1797681861 333 0
    %exit
    ```
 5. **Cancellation coupling.** tmux processes a control client's commands in a

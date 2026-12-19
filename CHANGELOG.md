@@ -165,6 +165,12 @@
 
 ### Fixed
 
+- Restore the `### Fixed` / `### Removed` split in `CHANGELOG.md`, sync
+  `docs/control.md` with the 26 `ControlEvent` constructors, evaluate the
+  fresh snapshot before timing out when `waitForPane` hits its deadline,
+  record probe provenance and raw samples in `transport-2026-12-19.json`,
+  use `Creation.shellCommand` across docs and examples, and advance pinned
+  tags to `82aa176`. ([#108])
 - Extract `LibTmux.Internal.Version.mkRelease` and replace the remaining
   partial `error` calls in `LibTmux.Internal.Capabilities` and
   `LibTmux.Options`. ([#106], [#107])
@@ -172,11 +178,6 @@
   before setting validation in `LibTmux.Server`, and retain the latest captured
   snapshot when `waitForPane` (shared by `waitForPaneState`) expires right after
   a capture. ([#106], [#107])
-
-### Removed
-
-- Remove unused `UnqualifiedOptionVersion` constructor from `OptionError`
-  (alpha breaking change). ([#106], [#107])
 - Preserve the capture deadline result and original read receipt when the
   runtime deadline arrives before the capture timer. ([#12])
 - Decode an overlapping command's complete reply when tmux 3.3a appends a
@@ -199,6 +200,11 @@
   align admission recovery with `CaptureRecovery`, so `withServer` and
   `withServerIn` succeed when `after-display-message` prints output.
   ([#86], [#87])
+
+### Removed
+
+- Remove unused `UnqualifiedOptionVersion` constructor from `OptionError`
+  (alpha breaking change). ([#106], [#107])
 
 ## 0.0.1.0
 
@@ -261,3 +267,4 @@
 [#105]: https://github.com/libtmux/libtmux-haskell/pull/105
 [#106]: https://github.com/libtmux/libtmux-haskell/issues/106
 [#107]: https://github.com/libtmux/libtmux-haskell/pull/107
+[#108]: https://github.com/libtmux/libtmux-haskell/pull/108

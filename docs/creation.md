@@ -94,7 +94,7 @@ main = do
         Creation.defaultSplitOptions
           { Creation.direction = Creation.LeftRight
           , Creation.size = Creation.SplitPercent 25
-          , Creation.splitProcess = Creation.ShellCommand
+          , Creation.splitProcess = Creation.shellCommand
               "stty -echo; printf 'input-ready\\n'; exec /bin/cat -"
           }
       Tmux.linkWindow server workerSlot secondLink

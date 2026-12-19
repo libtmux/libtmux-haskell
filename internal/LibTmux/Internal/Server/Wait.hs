@@ -209,7 +209,14 @@ waitForPane server@(Server _ handle _ _ _ _) (Creation.WindowSlot session _) pan
           Left failure -> pure failure
           Right snapshot -> do
             left <- remaining
-            if left == 0 then timedOut observer (Just snapshot) Nothing else accept snapshot
+            if left == 0 then do
+              ended <- observedEnd observer
+              case knownEnd (Just snapshot) Nothing ended of
+                Just terminal -> pure terminal
+                Nothing -> do
+                  matched <- evalPredicate snapshot
+                  pure (if matched then PaneStateMatched snapshot else PaneStateTimedOut (Just snapshot) Nothing)
+            else accept snapshot
         finish previous reason
           | Just terminal <- knownEnd previous Nothing (Just reason) = pure terminal
           | otherwise = do

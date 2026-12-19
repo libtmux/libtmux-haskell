@@ -39,7 +39,7 @@ import System.Exit (die)
 main :: IO ()
 main = do
   let options = Creation.defaultSessionOptions
-        { Creation.process = Creation.ShellCommand
+        { Creation.process = Creation.shellCommand
             "stty -echo; printf 'paste-ready\\n'; exec /bin/cat -"
         }
       name = "libtmux-example-paste"

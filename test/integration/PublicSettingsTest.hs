@@ -157,6 +157,18 @@ tests = testGroup "public settings"
           Left (ExceptionWithContext _ Tmux.ServerClosed) -> pure ()
           Left other -> assertFailure ("expected ServerClosed on setOption, got " <> show other)
           Right _ -> assertFailure "expected ServerClosed on setOption, got Right"
+        Tmux.tryTmux (Tmux.unsetOption closed Tmux.ServerOptions "no-such-option") >>= \case
+          Left (ExceptionWithContext _ Tmux.ServerClosed) -> pure ()
+          Left other -> assertFailure ("expected ServerClosed on unsetOption, got " <> show other)
+          Right _ -> assertFailure "expected ServerClosed on unsetOption, got Right"
+        Tmux.tryTmux (Tmux.readOptionArray closed Tmux.ServerOptions Tmux.LocalOption "no-such-array") >>= \case
+          Left (ExceptionWithContext _ Tmux.ServerClosed) -> pure ()
+          Left other -> assertFailure ("expected ServerClosed on readOptionArray, got " <> show other)
+          Right _ -> assertFailure "expected ServerClosed on readOptionArray, got Right"
+        Tmux.tryTmux (Tmux.readHook closed Tmux.GlobalSessionOptions "no-such-hook") >>= \case
+          Left (ExceptionWithContext _ Tmux.ServerClosed) -> pure ()
+          Left other -> assertFailure ("expected ServerClosed on readHook, got " <> show other)
+          Right _ -> assertFailure "expected ServerClosed on readHook, got Right"
         foreignSession <- Tmux.withServer cfg $ \other -> do
           snap <- Tmux.capture other
           case Tmux.sessions snap of

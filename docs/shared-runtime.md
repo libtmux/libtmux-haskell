@@ -30,7 +30,7 @@ main :: IO ()
 main = do
   snapshot <- Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \owned -> do
     _ <- Tmux.createSession owned Creation.defaultSessionOptions
-      {Creation.process = Creation.ShellCommand "exec /bin/cat -"}
+      {Creation.process = Creation.shellCommand "exec /bin/cat -"}
     initial <- Tmux.capture owned
     let config = Tmux.serverConfig (Tmux.serverInfo initial).socketPath
     Tmux.withRuntime $ \runtime ->
@@ -95,7 +95,7 @@ index-state: 2026-11-06T00:00:00Z
 source-repository-package
   type: git
   location: https://github.com/libtmux/libtmux-haskell
-  tag: b41d5f26f434c49d27bdee09cc3964a992876387
+  tag: 82aa176169ca248336971e354e331135dc104cc9
 ```
 
 <!-- example-package: shared-runtime -->

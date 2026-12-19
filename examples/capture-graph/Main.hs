@@ -14,7 +14,7 @@ main = do
   snapshot <- Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \server -> do
     created <- Tmux.createSession server Creation.defaultSessionOptions
       { Creation.name = Just "demo"
-      , Creation.process = Creation.ShellCommand "exec /bin/cat -"
+      , Creation.process = Creation.shellCommand "exec /bin/cat -"
       }
     Tmux.linkWindow
       server

@@ -39,7 +39,7 @@ Point Cabal at the Git source in `cabal.project`:
 source-repository-package
   type: git
   location: https://github.com/libtmux/libtmux-haskell
-  tag: b41d5f26f434c49d27bdee09cc3964a992876387
+  tag: 82aa176169ca248336971e354e331135dc104cc9
 ```
 
 Update the package index:
@@ -160,7 +160,7 @@ main = do
   snapshot <- Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \server -> do
     created <- Tmux.createSession server Creation.defaultSessionOptions
       { Creation.name = Just "demo"
-      , Creation.process = Creation.ShellCommand "exec /bin/cat -"
+      , Creation.process = Creation.shellCommand "exec /bin/cat -"
       }
     Tmux.linkWindow
       server
@@ -254,7 +254,7 @@ main = do
     Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \server -> do
       created <- Tmux.createSession server Creation.defaultSessionOptions
         { Creation.width = Just width
-        , Creation.process = Creation.ShellCommand "exec /bin/cat -"
+        , Creation.process = Creation.shellCommand "exec /bin/cat -"
         }
       Tmux.linkWindow
         server

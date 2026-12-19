@@ -45,14 +45,16 @@ Inspect an available result with `pollControlEvent` or combine a blocking
 read with other STM actions.
 
 `ControlEvent` parses tmux 3.3a through 3.8 notifications into typed
-constructors (`WindowRenamed`, `WindowAdd`, `WindowClose`,
+constructors (`WindowRenamed`, `UnlinkedWindowRenamed`, `WindowAdd`,
+`UnlinkedWindowAdd`, `WindowClose`, `UnlinkedWindowClose`,
 `WindowPaneChanged`, `LayoutChange`, `SessionChanged`, `SessionRenamed`,
 `SessionWindowChanged`, `SessionsChanged`, `ClientSessionChanged`,
 `ClientDetached`, `PaneModeChanged`, `PasteBufferChanged`,
-`PasteBufferDeleted`, `PanePaused`, `PaneContinued`). Set `includePaneOutput`
-to receive octal-unescaped `PaneOutput` and `ExtendedPaneOutput` payloads.
-Unrecognized or malformed `%` notifications keep their exact bytes in
-`UnknownNotification`, and non-`%` lines keep theirs in `UnframedOutput`.
+`PasteBufferDeleted`, `PanePaused`, `PaneContinued`, `SubscriptionChanged`,
+`ServerMessage`, `ConfigError`). Set `includePaneOutput` to receive
+octal-unescaped `PaneOutput` and `ExtendedPaneOutput` payloads. Unrecognized or
+malformed `%` notifications keep their exact bytes in `UnknownNotification`,
+and non-`%` lines keep theirs in `UnframedOutput`.
 The stream exposes only observations.
 The attached client does not count toward layout sizing or update the session
 environment. tmux counts the attachment and can run attach hooks.
