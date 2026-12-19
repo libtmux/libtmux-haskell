@@ -54,6 +54,83 @@ Linux 6.5 peer pidfds.
 [Installation](https://libtmux.org/en/haskell/latest/guides/installation/) ·
 [Host requirements](docs/installation.md#native-backend-host-requirements)
 
+## Quick start
+
+### [`withServer`](https://libtmux.org/en/haskell/latest/reference/libtmux-server-v-withserver/): connect to an existing server
+
+Borrow a running daemon with `withServer`, capture it, and read the active pane
+without stopping the daemon:
+
+<!-- example: existing-server -->
+```haskell
+{-# LANGUAGE OverloadedRecordDot #-}
+{-# LANGUAGE OverloadedStrings #-}
+module Main (main) where
+
+import Data.Text.IO qualified as Text
+import LibTmux qualified as Tmux
+import LibTmux.Creation qualified as C
+
+main :: IO ()
+main = Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \owned -> do
+  _ <- Tmux.createSession owned $ C.defaultSessionOptions
+    { C.process = C.ShellCommand "exec /bin/cat -" }
+  snap <- Tmux.capture owned
+  let cfg = Tmux.serverConfig (Tmux.serverInfo snap).socketPath
+  Tmux.withServer cfg $ \server -> do
+    borrowed <- Tmux.capture server
+    case [p | p <- Tmux.panes borrowed, p.active] of
+      pane : _ -> Text.putStrLn
+        ("Active pane: " <> Tmux.renderPaneId (Tmux.paneId pane.ref))
+      [] -> fail "no active pane"
+```
+
+It prints:
+
+<!-- example-output: existing-server -->
+```text
+Active pane: %0
+```
+
+### [`waitForText`](https://libtmux.org/en/haskell/latest/reference/libtmux-server-v-waitfortext/): send keys, wait, and capture
+
+Start an isolated daemon, run a command, wait for output, and clean up:
+
+<!-- example: quick-start -->
+```haskell
+{-# LANGUAGE OverloadedRecordDot #-}
+{-# LANGUAGE OverloadedStrings #-}
+module Main (main) where
+
+import Data.Text qualified as Text
+import LibTmux qualified as Tmux
+import LibTmux.Creation qualified as C
+
+main :: IO ()
+main = Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \server -> do
+  created <- Tmux.createSession server $ C.defaultSessionOptions
+    { C.process = C.ShellCommand "exec /bin/sh" }
+  Tmux.sendKeys server created.pane (Tmux.LiteralText "printf 'ready-%s\\n' ok")
+  Tmux.sendKeys server created.pane (Tmux.NamedKeys (pure "Enter"))
+  result <- Tmux.waitForText server created.pane Tmux.defaultPaneWait "ready-ok"
+  case result of
+    Tmux.PaneTextMatched text -> do
+      let found = Text.isInfixOf "ready-ok" (Tmux.paneText text)
+      putStrLn ("Found ready: " <> show found)
+    Tmux.PaneTextTimedOut _ _ -> fail "timed out waiting for ready-ok"
+    Tmux.PaneTextExited _ -> fail "pane exited before ready-ok"
+```
+
+It prints:
+
+<!-- example-output: quick-start -->
+```text
+Found ready: True
+```
+
+For reusable typed predicates over a detached snapshot, jump to
+[Find sessions, windows and panes](#find-sessions-windows-and-panes).
+
 ## Read a tmux graph
 
 ### [`capture`](https://libtmux.org/en/haskell/latest/reference/libtmux-server-v-capture/): the whole graph in one read
@@ -457,6 +534,7 @@ waits for the daemon generation admitted by this handle to exit.
 | Test graph predicates without tmux | [Validated offline fixtures](https://libtmux.org/en/haskell/latest/guides/offline-fixtures/) |
 | Inspect a Haskell application’s tmux daemon from an agent | [MCP setup and discovery](docs/agents.md) |
 | Reproduce capture measurements | [Performance](https://libtmux.org/en/haskell/latest/guides/performance/) |
+| Read architecture decisions | [ADRs](docs/decisions/README.md) |
 | Browse connection and mutation operations | [`LibTmux.Server`](https://libtmux.org/en/haskell/latest/reference/libtmux-server/) |
 | Preview tmuxp YAML and apply it to a new session | [Workspace loader](docs/workspaces.md) |
 | Browse declarations and module documentation | [API reference](https://libtmux.org/en/haskell/latest/reference/) |

@@ -56,6 +56,7 @@ ACCEPTED = (
     "test/compile-pass/OptionsApi.hs",
     "test/compile-pass/ServerApi.hs",
     "test/compile-pass/ErgonomicsApi.hs",
+    "test/compile-pass/ControlAndFetchApi.hs",
 )
 REJECTED = (
     Rejection("test/compile-fail/QueryFieldConstructor.hs", 76037, "PaneActive"),
@@ -91,6 +92,7 @@ REJECTED = (
     ),
     Rejection("test/compile-fail/OptionWrongValue.hs", 83865, "Bool"),
     Rejection("test/compile-fail/OptionKeyCoercion.hs", 18872, "coerce"),
+    Rejection("test/compile-fail/DomainErrorRaw.hs", 39999, "ToDomainError"),
 )
 
 

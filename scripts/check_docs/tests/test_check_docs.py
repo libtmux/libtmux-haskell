@@ -77,6 +77,8 @@ def catalogue(root: Path) -> Catalogue:
 def test_registered_programs_are_valid(root: Path) -> None:
     """The unmodified checkout reports every maintained program."""
     assert {entry["id"] for entry in check_docs.check(root)} == {
+        "existing-server",
+        "quick-start",
         "typed-values",
         "capture-graph",
         "offline-graph",

@@ -60,7 +60,13 @@ extra-doc-files:
   docs/values.md
   docs/api.md
   docs/status.md
+  docs/decisions/README.md
   docs/decisions/0001-native-domain-model.md
+  docs/decisions/0002-transport-evaluation.md
+  docs/decisions/0003-unified-exception-hierarchy.md
+  docs/decisions/0004-linux-backend-seam-aarch64.md
+  docs/decisions/0005-query-indexing-selective-fetch.md
+  docs/decisions/0006-ghc-9-12-floor.md
   docs/decisions/native-domain-model-qualification.md
 extra-source-files:
   examples/resize-geometry/Main.hs
@@ -129,7 +135,20 @@ extra-source-files:
   scripts/capture_benchmark/tests/test_capture_benchmark.py
   bench/results/capture-2026-11-08.json
   bench/results/capture-2026-11-19.json
+  bench/results/capture-2026-12-19.json
   examples/catalogue.json
+  examples/existing-server/Main.hs
+  examples/existing-server/README.md
+  examples/existing-server/expected.stdout
+  examples/existing-server/libtmux-existing-server.cabal
+  examples/existing-server/cabal.project
+  examples/existing-server/cabal.project.vcs
+  examples/quick-start/Main.hs
+  examples/quick-start/README.md
+  examples/quick-start/expected.stdout
+  examples/quick-start/libtmux-quick-start.cabal
+  examples/quick-start/cabal.project
+  examples/quick-start/cabal.project.vcs
   examples/typed-values/Main.hs
   examples/typed-values/README.md
   examples/typed-values/expected.stdout
