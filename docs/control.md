@@ -26,8 +26,10 @@ that the physical pane is gone from the daemon.
 
 The waiter confirms the result in a fresh snapshot. Control notifications
 wake it promptly. Bounded rechecks cover silent changes such as pane death
-and window-link swaps. The deadline covers attachment and capture. Control
-cleanup has a separate budget.
+and window-link swaps. `stateTimeout` bounds the whole wait (up to 300 s),
+while `stateRpcTimeout` caps each individual capture or attach RPC (up to
+10 s). Control cleanup has a separate budget. Use `waitForPane` for a custom
+`Snapshot -> Bool` predicate over the same control-backed loop.
 
 `PaneStateMatched` carries the confirming snapshot. On timeout, daemon loss or observer failure, keep
 any returned capture owner and use [recovery](capture.md#errors-and-recovery)

@@ -1,10 +1,12 @@
 -- | Entity creation, renaming, window links, layout, relocation, resizing,
 -- swapping, removal, buffers, pane input, and pane capture operations.
 module LibTmux.Internal.Server.PaneOps
-  ( createSession, createSessionWith, createWindow, createWindowWith, splitPane, splitPaneWith
+  ( createSession, createSessionWith, createWindow, createWindowWith
+  , splitPane, splitPaneWith, splitOccurrence, splitOccurrenceWith
   , renameSession, renameSessionWith, renameWindow, renameWindowWith, setPaneTitle, setPaneTitleWith
   , linkWindow, linkWindowWith, unlinkWindow, unlinkWindowWith
-  , selectWindowLink, selectWindowLinkWith, selectExactPane, selectExactPaneWith
+  , selectWindowLink, selectWindowLinkWith, selectLink, selectLinkWith
+  , selectExactPane, selectExactPaneWith, selectOccurrence, selectOccurrenceWith
   , NamedLayout (..), selectLayout, selectLayoutWith
   , movePane, movePaneWith, joinPane, joinPaneWith, breakPane, breakPaneWith
   , resizePane, resizePaneWith, resizePaneRelative, resizePaneRelativeWith
@@ -104,6 +106,17 @@ splitPaneWith options server (Creation.WindowSlot (G.SessionRef slotGeneration s
     (G.PaneRef generation pane) settings =
   create options server [slotGeneration, generation] (Command.SplitPane session index pane settings)
 
+-- | Split an observed t'LibTmux.Snapshot.PaneOccurrence' directly using its link slot
+-- and physical pane reference.
+splitOccurrence :: Server -> Snapshot.PaneOccurrence -> Creation.SplitOptions -> IO Creation.CreatedPane
+splitOccurrence = splitOccurrenceWith defaultMutationOptions
+
+-- | 'splitOccurrence' with an explicit deadline.
+splitOccurrenceWith :: MutationOptions -> Server -> Snapshot.PaneOccurrence -> Creation.SplitOptions
+  -> IO Creation.CreatedPane
+splitOccurrenceWith options server occurrence =
+  splitPaneWith options server (Snapshot.occurrenceSlot occurrence) occurrence.pane.ref
+
 -- | Rename the session targeted by a reference from this Server generation.
 -- The name is literal text. Earlier t'LibTmux.Snapshot.Snapshot' values keep their old names;
 -- call 'LibTmux.Server.capture' for a new observation. Use 'renameSessionWith' for a deadline.
@@ -176,6 +189,14 @@ selectWindowLinkWith :: MutationOptions -> Server -> Creation.WindowSlot -> IO (
 selectWindowLinkWith options server (Creation.WindowSlot (G.SessionRef generation session) index) =
   mutate options server generation (Command.SelectWindowLink session index)
 
+-- | Select an observed t'LibTmux.Snapshot.WindowLink' directly using its slot.
+selectLink :: Server -> Snapshot.WindowLink -> IO ()
+selectLink = selectLinkWith defaultMutationOptions
+
+-- | 'selectLink' with an explicit deadline.
+selectLinkWith :: MutationOptions -> Server -> Snapshot.WindowLink -> IO ()
+selectLinkWith options server = selectWindowLinkWith options server . Snapshot.linkSlot
+
 -- | Select an exact pane through the given window link. tmux rejects a pane
 -- that no longer belongs to the link's current window.
 selectExactPane :: Server -> Creation.WindowSlot -> PaneRef -> IO ()
@@ -187,6 +208,16 @@ selectExactPaneWith :: MutationOptions -> Server -> Creation.WindowSlot -> PaneR
 selectExactPaneWith options server (Creation.WindowSlot (G.SessionRef slotGeneration session) index)
     (G.PaneRef generation pane) =
   mutateTargets options server [slotGeneration, generation] (Command.SelectExactPane session index pane)
+
+-- | Select an observed t'LibTmux.Snapshot.PaneOccurrence' directly using its link slot
+-- and physical pane reference.
+selectOccurrence :: Server -> Snapshot.PaneOccurrence -> IO ()
+selectOccurrence = selectOccurrenceWith defaultMutationOptions
+
+-- | 'selectOccurrence' with an explicit deadline.
+selectOccurrenceWith :: MutationOptions -> Server -> Snapshot.PaneOccurrence -> IO ()
+selectOccurrenceWith options server occurrence =
+  selectExactPaneWith options server (Snapshot.occurrenceSlot occurrence) occurrence.pane.ref
 
 -- | Apply a named layout to the physical window at the given slot. All links
 -- to that window see the resulting layout. tmux can unzoom it.

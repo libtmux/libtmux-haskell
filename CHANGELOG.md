@@ -4,6 +4,19 @@
 
 ### Added
 
+- Add contextual and UTF-8 helpers in `LibTmux.Snapshot` (`linkSlot`,
+  `occurrenceSlot`, `lookupWindowLink`, `activeWindowLink`, `activePane`,
+  `activePaneInSession`), `LibTmux.Creation` (`createdSlot`, `posixFromText`,
+  `posixPathFromText`, `shellCommand`, `directCommand`), and `LibTmux.Server`
+  (`serverConfigFromText`, `serverConfigFromEnv`, `splitOccurrence`,
+  `selectOccurrence`, `selectLink`). ([#96])
+- Separate per-RPC caps (`waitRpcTimeout`, `stateRpcTimeout`, up to 10 s via
+  `WaitRpcTimeout`) from whole wait deadlines (up to 300 s) in
+  `PaneWaitOptions` and `PaneStateWaitOptions`, and add predicate-based
+  `waitForPane`. ([#96])
+- Add checked `Int` interop helpers (`mkDimensionInt`, `mkWindowIndexInt`,
+  `mkPaneIndexInt`, `dimensionInt`, `windowIndexInt`, `paneIndexInt`) in
+  `LibTmux.Value`. ([#96])
 - Parse `TMUX` and `TMUX_PANE` hints purely with `parseTmuxEnv` and
   `parseTmuxPaneEnv` in `LibTmux.Environment`, adding `TmuxEnvFailure` to
   `DomainError`. ([#94], [#95])
@@ -186,3 +199,4 @@
 [#93]: https://github.com/libtmux/libtmux-haskell/pull/93
 [#94]: https://github.com/libtmux/libtmux-haskell/issues/94
 [#95]: https://github.com/libtmux/libtmux-haskell/pull/95
+[#96]: https://github.com/libtmux/libtmux-haskell/issues/96

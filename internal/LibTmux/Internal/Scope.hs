@@ -116,7 +116,7 @@ instance Exception CapabilityError where
     _ -> Nothing
 
 -- | Which public setting supplied an invalid deadline.
-data TimeoutKind = CaptureTimeout | MutationTimeout | RawCommandTimeout | PaneWaitTimeout | PaneStateWaitTimeout | OwnedOperationTimeout
+data TimeoutKind = CaptureTimeout | MutationTimeout | RawCommandTimeout | PaneWaitTimeout | PaneStateWaitTimeout | WaitRpcTimeout | OwnedOperationTimeout
   deriving stock (Eq, Show)
 
 -- | A caller can correct these failures before trying the operation again.

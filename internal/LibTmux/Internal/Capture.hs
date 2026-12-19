@@ -116,13 +116,15 @@ data TextObservation
   | TextWaitExpired !(Maybe Text) !(Maybe CaptureRecovery)
 
 -- | Acquire the visible evidence and liveness through the pinned daemon.
--- The complete wait shares one monotonic deadline and one active read owner.
-waitForPaneText :: R.Runtime -> R.ServerHandle -> ByteString -> Int -> PaneId
+-- The complete wait shares one monotonic deadline and one active read owner,
+-- with each individual read capped at @rpcDuration@ microseconds.
+waitForPaneText :: R.Runtime -> R.ServerHandle -> ByteString -> Int -> Int -> PaneId
   -> PaneCaptureOptions -> (ControlDataReply -> IO Text) -> Text -> Int -> IO TextObservation
-waitForPaneText runtime client executable duration pane options decode needle initialCount = do
+waitForPaneText runtime client executable duration rpcDuration pane options decode needle initialCount = do
+  when (rpcDuration < 1 || rpcDuration > 10000000) (throwIO (InvalidCaptureDeadline rpcDuration))
   latest <- newIORef Nothing
   let observe = do
-        (_, _, result) <- withinDeadline runtime client duration
+        (_, _, result) <- withinDeadlineUpTo 300000000 runtime client duration
           (\receipt deadline -> loop latest receipt deadline initialCount)
         maybe (TextPaneEnded <$> readIORef latest) (pure . TextMatched) result
   catchNoPropagate observe $ \original@(ExceptionWithContext context (problem :: SomeException)) ->
@@ -132,7 +134,7 @@ waitForPaneText runtime client executable duration pane options decode needle in
   where
     loop latest receipt deadline required = do
       reply <- nextWaitRead runtime receipt deadline $ \left ->
-        R.readPaneCaptureWith P.defaultHooks left runtime client executable pane options
+        R.readPaneCaptureWith P.defaultHooks (min left rpcDuration) runtime client executable pane options
       case reply of
         ControlDataRejected _ -> do
           alive <- paneAlive receipt deadline
@@ -149,7 +151,7 @@ waitForPaneText runtime client executable duration pane options decode needle in
               loop latest receipt deadline (if count == 0 then 0 else required)
 
     paneAlive receipt deadline = nextWaitRead runtime receipt deadline $ \left ->
-      R.readPaneAliveWith P.defaultHooks left runtime client executable pane
+      R.readPaneAliveWith P.defaultHooks (min left rpcDuration) runtime client executable pane
 
 nextWaitRead :: R.Runtime -> IORef (Maybe R.ReadReceipt) -> Word64 -> (Int -> IO (R.Request value)) -> IO value
 nextWaitRead runtime receipt deadline start = do
@@ -298,8 +300,12 @@ captureGraphWith checkpoint runtime client executable duration =
 
 withinDeadline :: NFData value => R.Runtime -> R.ServerHandle -> Int
   -> (IORef (Maybe R.ReadReceipt) -> Word64 -> IO value) -> IO (Word64, Word64, value)
-withinDeadline runtime client duration action = mask $ \restore -> do
-  when (duration < 1 || duration > 10000000) (throwIO (InvalidCaptureDeadline duration))
+withinDeadline = withinDeadlineUpTo 10000000
+
+withinDeadlineUpTo :: NFData value => Int -> R.Runtime -> R.ServerHandle -> Int
+  -> (IORef (Maybe R.ReadReceipt) -> Word64 -> IO value) -> IO (Word64, Word64, value)
+withinDeadlineUpTo limit runtime client duration action = mask $ \restore -> do
+  when (duration < 1 || duration > limit) (throwIO (InvalidCaptureDeadline duration))
   receipt <- newIORef Nothing
   let annotate (ExceptionWithContext context (problem :: SomeException)) = do
         current <- readIORef receipt

@@ -2,7 +2,7 @@
 module LibTmux.Internal.Server.Wait
   ( PaneMatch (..), PaneWaitOptions (..), defaultPaneWait, PaneWaitResult (..), waitForText
   , PaneState (..), PaneStateWaitOptions (..), defaultPaneStateWait
-  , PaneStateWaitResult (..), waitForPaneState
+  , PaneStateWaitResult (..), waitForPane, waitForPaneState
   ) where
 
 import Control.Concurrent.STM (atomically, readTVar)
@@ -31,7 +31,7 @@ import LibTmux.Internal.Runtime qualified as R
 import LibTmux.Internal.Scope
   ( ConfigurationProblem (..), TimeoutKind (..), TmuxException (..), operational )
 import LibTmux.Internal.Server.Core
-  ( Server (..), captureFor, checkTarget, limitedDuration, serverCapabilities, withControlFor )
+  ( Server (..), captureFor, checkTarget, limitedDuration, limitedDurationUpTo, serverCapabilities, withControlFor )
 import LibTmux.Internal.Server.PaneOps (PaneText (..), decodePaneText, paneCaptureErrors)
 import LibTmux.Internal.SocketPin qualified as Pin
 import LibTmux.Pane (PaneCaptureOptions (..), defaultPaneCapture)
@@ -46,14 +46,16 @@ data PaneMatch = Presence | FreshSince !PaneText
 
 -- | Configure a text wait on the selected range and rendering.
 data PaneWaitOptions = PaneWaitOptions
-  { waitTimeout :: !NominalDiffTime -- ^ Whole wait in seconds, positive and at most ten.
+  { waitTimeout :: !NominalDiffTime -- ^ Whole wait in seconds, positive and at most 300.
+  , waitRpcTimeout :: !NominalDiffTime -- ^ Per-command RPC deadline in seconds, positive and at most 10.
   , waitCapture :: !PaneCaptureOptions
   , waitMatch :: !PaneMatch
   }
 
--- | Wait up to one second for text in the visible, plain screen.
+-- | Wait up to one second total (with a two-second per-RPC cap) for text in
+-- the visible, plain screen.
 defaultPaneWait :: PaneWaitOptions
-defaultPaneWait = PaneWaitOptions 1 defaultPaneCapture Presence
+defaultPaneWait = PaneWaitOptions 1 2 defaultPaneCapture Presence
 
 -- | The last complete capture is available on timeout and pane exit, if a
 -- capture completed. A deadline inside a native read may retain its owner.
@@ -75,7 +77,8 @@ waitForText server@(Server runtime handle executable _ _ _) pane@(G.PaneRef gene
   operational $ do
     checkTarget server generation
     when (Text.null needle) (throwIO (InvalidConfiguration EmptyPaneWaitText))
-    duration <- limitedDuration PaneWaitTimeout options.waitTimeout
+    duration <- limitedDurationUpTo PaneWaitTimeout 300 options.waitTimeout
+    rpcDuration <- limitedDuration WaitRpcTimeout options.waitRpcTimeout
     let settings = options.waitCapture
         captured = PaneText pane settings
     baseline <- case options.waitMatch of
@@ -86,7 +89,7 @@ waitForText server@(Server runtime handle executable _ _ _) pane@(G.PaneRef gene
         | otherwise ->
             throwIO (InvalidConfiguration PaneWaitBaselineMismatch)
     result <- paneCaptureErrors settings $
-      C.waitForPaneText runtime handle executable duration ident settings (decodePaneText settings) needle baseline
+      C.waitForPaneText runtime handle executable duration rpcDuration ident settings (decodePaneText settings) needle baseline
     pure $ case result of
       C.TextMatched matched -> PaneTextMatched (captured matched)
       C.TextPaneEnded latest -> PaneTextExited (captured <$> latest)
@@ -99,16 +102,17 @@ data PaneState
   | PaneActive -- ^ The slot is selected in its session and the pane is active in that window.
   deriving stock (Eq, Show)
 
--- | A whole-wait deadline and the capacity of its owned control stream.
+-- | A whole-wait deadline, per-RPC deadline cap, and owned control stream capacity.
 data PaneStateWaitOptions = PaneStateWaitOptions
-  { stateTimeout :: !NominalDiffTime -- ^ Positive seconds, at most ten.
+  { stateTimeout :: !NominalDiffTime -- ^ Whole wait in seconds, positive and at most 300.
+  , stateRpcTimeout :: !NominalDiffTime -- ^ Per-command RPC deadline in seconds, positive and at most 10.
   , stateEventCapacity :: !Int -- ^ Control events in flight, from 1 through 128.
   }
   deriving stock (Eq, Show)
 
--- | Allow one second and 32 pending notifications.
+-- | Allow one second total, a two-second per-RPC cap, and 32 pending notifications.
 defaultPaneStateWait :: PaneStateWaitOptions
-defaultPaneStateWait = PaneStateWaitOptions 1 32
+defaultPaneStateWait = PaneStateWaitOptions 1 2 32
 
 -- | A match includes the snapshot that established it. Other outcomes carry
 -- the most recent complete snapshot, if available. A failed read can retain
@@ -136,7 +140,15 @@ data PaneStateWaitResult
 -- exception and any retained owners in its context.
 waitForPaneState :: Server -> Creation.WindowSlot -> PaneRef -> PaneState
   -> PaneStateWaitOptions -> IO PaneStateWaitResult
-waitForPaneState server@(Server _ handle _ _ _ _) slot@(Creation.WindowSlot session _) pane state options = operational $ do
+waitForPaneState server slot pane state =
+  waitForPane server slot pane (paneStateMatches slot pane state)
+
+-- | Observe an exact pane using a caller-supplied predicate over fresh
+-- snapshots. Shares the same control-backed wakeup, monotonic whole deadline,
+-- per-RPC cap, and recovery guarantees as 'waitForPaneState'.
+waitForPane :: Server -> Creation.WindowSlot -> PaneRef -> (Snapshot -> Bool)
+  -> PaneStateWaitOptions -> IO PaneStateWaitResult
+waitForPane server@(Server _ handle _ _ _ _) (Creation.WindowSlot session _) pane matches options = operational $ do
   let G.SessionRef sessionGeneration _ = session
       G.PaneRef paneGeneration _ = pane
       observerOptions = Control.defaultControlOptions {eventCapacity = options.stateEventCapacity}
@@ -144,7 +156,8 @@ waitForPaneState server@(Server _ handle _ _ _ _) slot@(Creation.WindowSlot sess
   checkTarget server paneGeneration
   either throwIO pure (Capabilities.requireCapability (serverCapabilities server) Capabilities.ControlNotifications)
   Control.validateControlOptions observerOptions
-  duration <- limitedDuration PaneStateWaitTimeout options.stateTimeout
+  duration <- limitedDurationUpTo PaneStateWaitTimeout 300 options.stateTimeout
+  rpcDuration <- limitedDuration WaitRpcTimeout options.stateRpcTimeout
   start <- getMonotonicTimeNSec
   let budget = fromIntegral duration * 1000
       remaining = do
@@ -161,7 +174,7 @@ waitForPaneState server@(Server _ handle _ _ _ _) slot@(Creation.WindowSlot sess
       captureNext observer previous = do
         left <- remaining
         if left == 0 then Left <$> timedOut observer previous Nothing else
-          catchNoPropagate (Right <$> captureFor server left) $
+          catchNoPropagate (Right <$> captureFor server (min left rpcDuration)) $
             \original@(ExceptionWithContext context failure) ->
               if isJust (fromException @SomeAsyncException failure) then rethrowIO original else do
                 let recovery = listToMaybe (Context.getExceptionAnnotations @CaptureRecovery context)
@@ -181,7 +194,6 @@ waitForPaneState server@(Server _ handle _ _ _ _) slot@(Creation.WindowSlot sess
         Right snapshot -> do
           left <- remaining
           if left == 0 then timedOut observer previous Nothing else accept snapshot
-      matches = paneStateMatches slot pane state
       finish previous reason
         | Just terminal <- knownEnd previous Nothing (Just reason) = pure terminal
         | otherwise = do
@@ -207,7 +219,7 @@ waitForPaneState server@(Server _ handle _ _ _ _) slot@(Creation.WindowSlot sess
       attach previous = do
         left <- remaining
         if left == 0 then timedOut Nothing previous Nothing else
-          catchNoPropagate (withControlFor server left session observerOptions (\stream -> observe stream previous)) $
+          catchNoPropagate (withControlFor server (min left rpcDuration) session observerOptions (\stream -> observe stream previous)) $
             \original@(ExceptionWithContext context failure) ->
               if not (null (Control.controlRecoveries context)) then rethrowIO original else
                 case failure of

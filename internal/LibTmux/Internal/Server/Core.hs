@@ -2,7 +2,7 @@
 -- command execution shared by the public "LibTmux.Server" facade.
 module LibTmux.Internal.Server.Core
   ( Server (..), Runtime (..)
-  , ServerConfig (..), serverConfig, withServer
+  , ServerConfig (..), serverConfig, serverConfigFromText, serverConfigFromEnv, withServer
   , OwnedServerConfig (..), defaultOwnedServerConfig, withOwnedServer
   , withRuntime, withServerIn
   , killServer, capture, captureFor, serverGeneration, serverCapabilities
@@ -10,7 +10,7 @@ module LibTmux.Internal.Server.Core
   , MutationOptions (..), defaultMutationOptions
   , RawCommandOptions (..), defaultRawCommandOptions, runCommand, runCommandWith
   , create, mutate, mutateTargets, checkTarget
-  , mutationDuration, limitedDuration, tryTmux, resolveExecutable, posixBytes
+  , mutationDuration, limitedDuration, limitedDurationUpTo, tryTmux, resolveExecutable, posixBytes
   ) where
 
 import Control.Concurrent.STM (atomically, readTVar)
@@ -26,10 +26,12 @@ import Data.ByteString qualified as Bytes
 import Data.IORef (newIORef, readIORef, writeIORef)
 import Data.List.NonEmpty (NonEmpty)
 import Data.Maybe (isJust)
+import Data.Text (Text)
 import Data.Time.Clock (NominalDiffTime)
 import Data.Type.Coercion (coerceWith, sym)
 import LibTmux.Capabilities qualified as Capabilities
 import LibTmux.Creation qualified as Creation
+import LibTmux.Environment qualified as Env
 import LibTmux.Internal.Budget qualified as B
 import LibTmux.Internal.Capture qualified as C
 import LibTmux.Internal.Command (ArgumentError (..))
@@ -127,6 +129,14 @@ data ServerConfig = ServerConfig
 -- two seconds; callers can change it before opening a Server scope.
 serverConfig :: PosixPath -> ServerConfig
 serverConfig socket = ServerConfig socket (Os.fromBytestring "tmux") (Path.takeDirectory socket) 2
+
+-- | Build a 'ServerConfig' from a UTF-8 socket path.
+serverConfigFromText :: Text -> ServerConfig
+serverConfigFromText = serverConfig . Creation.posixPathFromText
+
+-- | Build a 'ServerConfig' from a raw @TMUX@ environment variable value.
+serverConfigFromEnv :: ByteString -> Either Env.TmuxEnvError ServerConfig
+serverConfigFromEnv raw = serverConfig . (.tmuxSocketPath) <$> Env.parseTmuxEnv raw
 
 -- | Pin the endpoint, check the daemon release against the 3.3a admission
 -- minimum, run the callback, then perform bounded owned cleanup. Version
@@ -386,9 +396,12 @@ mutationDuration :: MutationOptions -> IO Int
 mutationDuration options = limitedDuration MutationTimeout options.timeout
 
 limitedDuration :: TimeoutKind -> NominalDiffTime -> IO Int
-limitedDuration operation duration = do
+limitedDuration operation = limitedDurationUpTo operation 10
+
+limitedDurationUpTo :: TimeoutKind -> Rational -> NominalDiffTime -> IO Int
+limitedDurationUpTo operation maxSeconds duration = do
   let seconds = toRational duration
-  when (seconds <= 0 || seconds > 10)
+  when (seconds <= 0 || seconds > maxSeconds)
     (throwIO (InvalidConfiguration (TimeoutOutOfRange operation)))
   pure (fromInteger (ceiling (seconds * 1000000)))
 

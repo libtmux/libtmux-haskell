@@ -178,6 +178,25 @@ tests = testGroup "public session creation"
           _ -> assertFailure "invalid creation options were dispatched"
         after <- Tmux.capture server
         map (.ref) (Tmux.sessions after) @?= map (.ref) (Tmux.sessions before)
+
+  , testCase "contextual helpers split, select, send, wait and capture concisely" $
+      Fixture.withFixture $ \fixture -> Tmux.withServer (config fixture) $ \server -> do
+        created <- Tmux.createSession server (options "ergo-demo")
+        withCreated fixture created $ do
+          let slot = Creation.createdSlot created
+          snap0 <- Tmux.capture server
+          occ0 <- either (fail . show) pure (Tmux.lookupPaneOccurrence snap0 slot created.pane)
+          split <- Tmux.splitOccurrence server occ0 Creation.defaultSplitOptions
+          Tmux.selectLink server occ0.link
+          snap1 <- Tmux.capture server
+          occ1 <- either (fail . show) pure (Tmux.lookupPaneOccurrence snap1 slot split.pane)
+          Tmux.selectOccurrence server occ1
+          Tmux.sendKeys server split.pane (Tmux.LiteralText "ergo-ok")
+          res <- Tmux.waitForText server split.pane
+            (Tmux.defaultPaneWait {Tmux.waitTimeout = 15, Tmux.waitRpcTimeout = 2}) "ergo-ok"
+          case res of
+            Tmux.PaneTextMatched txt -> assertBool "missing echoed text" ("ergo-ok" `Text.isInfixOf` Tmux.paneText txt)
+            _ -> assertFailure "waitForText did not match echoed text"
   ]
 
 options :: Text -> Tmux.SessionOptions

@@ -178,6 +178,25 @@ tests = testGroup "public control notifications"
             map (.ref) (Tmux.panes fresh) @?= [bystander]
           _ -> assertFailure "expected one extra pane in the fixture"
 
+  , testCase "waitForPane matches custom predicates and validates separate RPC deadlines" $
+      withServer $ \_ server session _ -> do
+        (slot, pane) <- stateTarget server session
+        Tmux.setPaneTitle server pane "custom-ready"
+        let hasTitle snap = either (const False) ((== "custom-ready") . (.title)) (Tmux.lookupPane snap pane)
+        seen <- Tmux.waitForPane server slot pane hasTitle
+          (Tmux.defaultPaneStateWait {Tmux.stateTimeout = 15, Tmux.stateRpcTimeout = 2})
+        _ <- matchedState seen
+        Tmux.tryTmux (Tmux.waitForPane server slot pane (const True)
+          (Tmux.defaultPaneStateWait {Tmux.stateRpcTimeout = 11})) >>= \case
+            Left (ExceptionWithContext _ (Tmux.InvalidConfiguration (Tmux.TimeoutOutOfRange Tmux.WaitRpcTimeout))) -> pure ()
+            other -> assertFailure ("expected WaitRpcTimeout, got " <> show other)
+        Tmux.tryTmux (Tmux.waitForText server pane
+          (Tmux.defaultPaneWait {Tmux.waitTimeout = 15, Tmux.waitRpcTimeout = 0}) "x") >>= \case
+            Left (ExceptionWithContext _ (Tmux.InvalidConfiguration (Tmux.TimeoutOutOfRange Tmux.WaitRpcTimeout))) -> pure ()
+            other -> case other of
+              Left err -> assertFailure ("expected WaitRpcTimeout on waitForText, got " <> show err)
+              Right _ -> assertFailure "expected WaitRpcTimeout on waitForText, got Right"
+
   , testCase "state wait retains its latest snapshot at the deadline" $
       withServer $ \_ server session _ -> do
         (slot, pane) <- stateTarget server session

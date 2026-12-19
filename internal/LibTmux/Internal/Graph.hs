@@ -13,7 +13,7 @@ module LibTmux.Internal.Graph
   , Session (..), Window (..), Pane (..), WindowLink (..), PaneOccurrence (..)
   , EntityGraph, GraphError (..), LookupError (..), assembleEntityGraph
   , graphSessions, graphWindows, graphPanes, graphLinks, graphOccurrences
-  , lookupSession, lookupWindow, lookupPane, lookupPaneOccurrence, linksForSession, panesForWindow
+  , lookupSession, lookupWindow, lookupPane, lookupWindowLink, lookupPaneOccurrence, linksForSession, panesForWindow
   , ServerInfo (..), Client (..), ClientAttachment (..), ClientInput (..)
   , Snapshot, serverInfo, entities, clients, assembleSnapshot
   , CaptureInterval (..), captureInterval, stampSnapshot
@@ -863,6 +863,11 @@ lookupPane :: EntityGraph -> PaneRef -> Either LookupError Pane
 lookupPane graph ref@(PaneRef generation _)
   | generation /= graph.generation = Left ForeignGeneration
   | otherwise = maybe (Left (MissingPane ref)) Right (Map.lookup ref graph.panes)
+
+lookupWindowLink :: EntityGraph -> WindowSlot -> Either LookupError WindowLink
+lookupWindowLink graph slot@(WindowSlot session index) = do
+  _ <- lookupSession graph session
+  maybe (Left (MissingWindowSlot slot)) Right (Map.lookup (session, index) graph.links)
 
 lookupPaneOccurrence :: EntityGraph -> WindowSlot -> PaneRef -> Either LookupError PaneOccurrence
 lookupPaneOccurrence graph slot@(WindowSlot session index) ref = do
