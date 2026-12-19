@@ -1,0 +1,15 @@
+cabal-version: 3.12
+name: libtmux-existing-server
+version: 0.0.0
+build-type: Simple
+license: MIT
+extra-doc-files: README.md
+
+executable existing-server
+  main-is: Main.hs
+  default-language: GHC2024
+  ghc-options: -Wall -Werror
+  build-depends:
+    base >=4.21 && <4.23,
+    libtmux-haskell ^>=0.0.1.0,
+    text >=2.1.2 && <2.2
