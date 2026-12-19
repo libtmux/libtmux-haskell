@@ -114,8 +114,8 @@ Support scripts live in `scripts/<name>/` with a README and `tests/`, as
 PEP 723 inline metadata, run with `uv run`. `scripts/pyproject.toml` and
 `scripts/uv.lock` pin pytest, ruff and ty for these checks only; the Haskell
 package has no Python dependency. They need uv 0.9.17 or newer, which reads
-the relative `exclude-newer` cutoff in `scripts/pyproject.toml`. Only the
-exact ty pin is exempt from the three-day cutoff. CI runs these checks
+the relative `exclude-newer` cutoff in `scripts/pyproject.toml`. Only ty and
+ruff are exempt from the three-day cutoff. CI runs these checks
 on Python 3.12. Provision the tools before timed checks:
 
 ```console
