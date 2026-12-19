@@ -41,8 +41,10 @@ scope and value checking on common built-in and user options, use
 `readTypedOption`, `setTypedOption` and `unsetTypedOption` with `OptionKey`
 tokens (`optMouse`, `optBufferLimit`, `optRemainOnExit`, `userOption`) and
 typed stores (`ServerStore`, `SessionStore`, `WindowStore`, `PaneStore`).
-tmux checks its own value constraints. Option arrays are listed in the
-catalogue. Their mutation APIs remain open.
+tmux checks its own value constraints. For built-in array options, use
+`readOptionArray`, `setOptionArrayIndex`, `appendOptionArray` and
+`unsetOptionArrayIndex` (`Nothing` means no local override; `Just []` means an
+explicitly empty array).
 
 Hooks use session, window or pane stores according to the event's native
 scope. `setHook` replaces one numeric entry. tmux parses its command source

@@ -10,7 +10,10 @@ Reading an oversized buffer raises `BufferTooLarge`.
 exact pane reference. Choose `PreserveLineFeeds` or
 `LineFeedsToCarriageReturns`. The library uses raw paste on the pinned daemon.
 The terminal and application can still process the input. Observe the pane
-when you need to know whether the application responded.
+when you need to know whether the application responded. Use `listBuffers` to
+inspect buffer names, sizes and timestamps, and `deleteBuffer` to remove one.
+`deleteBuffer` requires tmux 3.4 or newer (`ExactBufferDelete`): tmux 3.3a
+falls back to deleting the top buffer when a requested name is absent.
 
 Run from the repository root. The private daemon owns the session and its buffers.
 

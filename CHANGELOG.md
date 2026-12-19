@@ -4,6 +4,16 @@
 
 ### Added
 
+- Parse `TMUX` and `TMUX_PANE` hints purely with `parseTmuxEnv` and
+  `parseTmuxPaneEnv` in `LibTmux.Environment`, adding `TmuxEnvFailure` to
+  `DomainError`. ([#94], [#95])
+- Add `resizePaneRelative`, `togglePaneZoom`, `swapPane`, `swapWindow`,
+  `listBuffers`, `deleteBuffer`, and built-in array option operations
+  (`readOptionArray`, `setOptionArrayIndex`, `appendOptionArray`,
+  `unsetOptionArrayIndex`, plus `*With` variants). ([#94], [#95])
+- Add bounded, handle-liveness-checked raw command execution with `runCommand`,
+  `runCommandWith`, `RawCommandOptions`, `RawCommandTimeout` and
+  `RawCommandTooLarge`. ([#94], [#95])
 - Use typed `OptionKey` tokens (`optBufferLimit`, `optMouse`, `optStatusLeft`,
   `optRemainOnExit`, `userOption`, and peers) with `readTypedOption`,
   `setTypedOption` and `unsetTypedOption` for compile-time scope and value
@@ -174,3 +184,5 @@
 [#91]: https://github.com/libtmux/libtmux-haskell/pull/91
 [#92]: https://github.com/libtmux/libtmux-haskell/issues/92
 [#93]: https://github.com/libtmux/libtmux-haskell/pull/93
+[#94]: https://github.com/libtmux/libtmux-haskell/issues/94
+[#95]: https://github.com/libtmux/libtmux-haskell/pull/95

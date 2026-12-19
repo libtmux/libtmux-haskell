@@ -97,6 +97,7 @@ data OptionValue
 data OptionError
   = UnknownOption !Text
   | ExpectedScalarOption !Text
+  | ExpectedArrayOption !Text
   | UnknownHook !Text
   | WrongSettingScope !Text !OptionScope
   | WrongOptionKind !Text !OptionKind
@@ -104,6 +105,7 @@ data OptionError
   | InvalidUserOptionName !Text
   | UnqualifiedOptionVersion !TmuxVersion
   | HookIndexOutOfRange
+  | ArrayIndexOutOfRange
   deriving stock (Eq, Show)
 
 -- | Phantom scope tag for server-only built-in options.

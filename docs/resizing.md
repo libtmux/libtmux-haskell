@@ -4,6 +4,9 @@
 geometry for a captured physical reference. Choose a width, a height, or both
 with [`Resize`](../src/LibTmux/Value.hs), then capture again for actual cells.
 A successful command can leave dimensions clamped by native layout constraints.
+Use `resizePaneRelative` with `ResizeDirection` (`ResizeUp`, `ResizeDown`,
+`ResizeLeft`, `ResizeRight`) to adjust a pane relative to its current geometry,
+and `togglePaneZoom` to flip its window's zoom flag.
 
 Run from a [provisioned checkout](../.github/CONTRIBUTING.md#toolchain).
 

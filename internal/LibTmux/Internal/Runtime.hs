@@ -25,6 +25,7 @@ module LibTmux.Internal.Runtime
   , mutateWith, programMutationWith, validateKeyWith
   , RelocationJournal, newRelocationJournal, journalRelocation, relocateWith
   , readPaneCaptureWith, readPaneAliveWith, readEnvironmentWith, readSettingWith
+  , readListBuffersWith, readRawCommandWith
   , SessionCreation, CreationJournal, createSessionWith, createWith
   , creationRequest, creationJournal, journalReceipt
   ) where
@@ -40,6 +41,7 @@ import Data.ByteString (ByteString)
 import Data.ByteString qualified as Bytes
 import Data.ByteString.Char8 qualified as Ascii
 import Data.IntMap.Strict qualified as Map
+import Data.List.NonEmpty (NonEmpty)
 import Data.Maybe (catMaybes)
 import Data.Text (Text)
 import Data.Text.Encoding qualified as Utf8
@@ -183,6 +185,8 @@ data NativeCommand value where
     -> NativeCommand Command.ControlDataReply
   ReadSetting :: !Command.OptionDestination -> !ByteString -> !Command.SettingRead
     -> NativeCommand Command.ControlDataReply
+  ReadListBuffers :: NativeCommand Command.ControlDataReply
+  ReadRawCommand :: !(NonEmpty ByteString) -> !Int -> NativeCommand Command.ControlDataReply
   Create :: !N.Spec -> !Command.CreationCommand -> !CreationJournal
     -> NativeCommand Command.SessionCreationReply
 
@@ -682,6 +686,16 @@ readSettingWith :: P.Hooks -> Int -> Runtime -> ServerHandle -> ByteString
 readSettingWith hooks duration runtime client executable destination name request =
   startNative (ReadSetting destination name request) hooks duration runtime client executable ScalarRead
 
+readListBuffersWith :: P.Hooks -> Int -> Runtime -> ServerHandle -> ByteString
+  -> IO (Request Command.ControlDataReply)
+readListBuffersWith hooks duration runtime client executable =
+  startNative ReadListBuffers hooks duration runtime client executable ScalarRead
+
+readRawCommandWith :: P.Hooks -> Int -> Runtime -> ServerHandle -> ByteString
+  -> NonEmpty ByteString -> Int -> IO (Request Command.ControlDataReply)
+readRawCommandWith hooks duration runtime client executable argv limit =
+  startNative (ReadRawCommand argv limit) hooks duration runtime client executable ScalarRead
+
 -- | Create through an existing pin in the serialized mutation lane. The launch
 -- context contributes file, cwd and environment; its argv is replaced by the
 -- closed compiler. Failure before Request handoff retains journal annotations
@@ -911,6 +925,12 @@ compileNative _ (ReadEnvironment scope visibility name) = do
 compileNative _ (ReadSetting destination name request) = do
   arguments <- Command.compileSettingRead destination name request
   pure (ControlDataResult Command.settingReadLimit, "-C" : arguments, P.KeepInputOpen)
+compileNative _ ReadListBuffers = do
+  arguments <- Command.compileListBuffers
+  pure (ControlDataResult Command.settingReadLimit, "-C" : arguments, P.KeepInputOpen)
+compileNative _ (ReadRawCommand argv limit) = do
+  arguments <- Command.compileRawCommand argv
+  pure (ControlDataResult limit, "-C" : arguments, P.KeepInputOpen)
 compileNative nonce (Create _ command journal) = do
   arguments <- Command.compileCreation nonce command
   pure (CreationResult journal, "-C" : arguments, P.KeepInputOpen)

@@ -112,6 +112,38 @@ tests = testGroup "public settings"
           >>= \case
             Left (ExceptionWithContext _ (Tmux.SettingReadHookFailed _)) -> pure ()
             _ -> assertFailure "failed after-hook appeared to be a successful read"
+
+  , testCase "reads, sets, appends and unsets built-in array options with quoting and sparse indices" $
+      withSettings $ \_ server session _ _ -> do
+        let local = Tmux.SessionOptionsAt session
+        Tmux.readOptionArray server Tmux.ServerOptions Tmux.LocalOption "user-keys" >>= (@?= Just [])
+        Tmux.setOptionArrayIndex server Tmux.ServerOptions "user-keys" 0 "plain"
+        Tmux.setOptionArrayIndex server Tmux.ServerOptions "user-keys" 2 "two words"
+        Tmux.setOptionArrayIndex server Tmux.ServerOptions "user-keys" 4 "has \"quote\" and \\slash"
+        Tmux.appendOptionArray server Tmux.ServerOptions "user-keys" "appended"
+        Tmux.readOptionArray server Tmux.ServerOptions Tmux.LocalOption "user-keys"
+          >>= (@?= Just
+            [ (0, "plain")
+            , (1, "appended")
+            , (2, "two words")
+            , (4, "has \"quote\" and \\slash")
+            ])
+        Tmux.unsetOptionArrayIndex server Tmux.ServerOptions "user-keys" 2
+        Tmux.readOptionArray server Tmux.ServerOptions Tmux.LocalOption "user-keys"
+          >>= (@?= Just
+            [ (0, "plain")
+            , (1, "appended")
+            , (4, "has \"quote\" and \\slash")
+            ])
+        Tmux.readOptionArray server local Tmux.LocalOption "status-format" >>= (@?= Nothing)
+        Tmux.setOptionArrayIndex server Tmux.GlobalSessionOptions "status-format" 0 "shared-fmt"
+        Tmux.readOptionArray server local Tmux.LocalOption "status-format" >>= (@?= Nothing)
+        effective <- Tmux.readOptionArray server local Tmux.EffectiveOption "status-format"
+        (effective >>= lookup 0) @?= Just "shared-fmt"
+        Tmux.tryTmux (Tmux.readOptionArray server local Tmux.LocalOption "status-left")
+          >>= refused (Tmux.ExpectedArrayOption "status-left")
+        Tmux.tryTmux (Tmux.setOptionArrayIndex server Tmux.ServerOptions "user-keys" 2147483648 "x")
+          >>= refused Tmux.ArrayIndexOutOfRange
   ]
 
 withSettings :: (Fixture.Fixture -> Tmux.Server -> Tmux.SessionRef -> Tmux.WindowRef -> Tmux.PaneRef -> Assertion)

@@ -11,6 +11,7 @@ module LibTmux.Internal.Command
   , ControlDataReply (..), compilePaneCapture, decodeControlData
   , EnvironmentChange (..), compileEnvironmentRead
   , OptionDestination (..), SettingChange (..), SettingRead (..), compileSettingRead, settingReadLimit
+  , compileListBuffers, compileRawCommand, unescapeTmuxArg
   , MutationReply (..), ReplyError (..), decodeControlReply
   , SessionReceipt (..), SessionCreationReply (..)
   , SessionOptions (..), InitialProcess (..), defaultSessionOptions
@@ -68,7 +69,12 @@ data Mutation
   | SaveBuffer !ByteString !ByteString
   | PasteBuffer !Id.PaneId !ByteString !PasteNewlines !Bool
   | ResizePane !Id.PaneId !Value.Resize
+  | ResizePaneRelative !Id.PaneId !Value.ResizeDirection !Value.Dimension
+  | TogglePaneZoom !Id.PaneId
   | ResizeWindow !Id.WindowId !Value.Resize
+  | SwapPane !Id.PaneId !Id.PaneId
+  | SwapWindow !Id.SessionId !Value.WindowIndex !Id.SessionId !Value.WindowIndex
+  | DeleteBuffer !ByteString
   deriving stock (Eq, Show)
 
 data EnvironmentChange
@@ -94,6 +100,9 @@ data OptionDestination
 data SettingChange
   = SetOptionValue !ByteString
   | UnsetOptionValue
+  | SetOptionArrayElement !Word32 !ByteString
+  | AppendOptionArrayElement !ByteString
+  | UnsetOptionArrayElement !Word32
   | SetHookEntry !Word32 !ByteString
   | UnsetHookEntry
   deriving stock (Eq)
@@ -101,10 +110,13 @@ data SettingChange
 instance Show SettingChange where
   show SetOptionValue {} = "SetOptionValue"
   show UnsetOptionValue = "UnsetOptionValue"
+  show SetOptionArrayElement {} = "SetOptionArrayElement"
+  show AppendOptionArrayElement {} = "AppendOptionArrayElement"
+  show UnsetOptionArrayElement {} = "UnsetOptionArrayElement"
   show SetHookEntry {} = "SetHookEntry"
   show UnsetHookEntry = "UnsetHookEntry"
 
-data SettingRead = ReadScalar !Bool | ReadHookListing
+data SettingRead = ReadScalar !Bool | ReadArrayListing !Bool | ReadHookListing
 
 settingReadLimit :: Int
 settingReadLimit = 65536
@@ -720,12 +732,20 @@ compileMutation = \case
     let (command, flags, operands) = case change of
           SetOptionValue value -> ("set-option", [], [name, value])
           UnsetOptionValue -> ("set-option", ["-u"], [name])
+          SetOptionArrayElement index value ->
+            ("set-option", [], [name <> "[" <> Ascii.pack (show index) <> "]", value])
+          AppendOptionArrayElement value -> ("set-option", ["-a"], [name, value])
+          UnsetOptionArrayElement index ->
+            ("set-option", ["-u"], [name <> "[" <> Ascii.pack (show index) <> "]"])
           SetHookEntry index source ->
             ("set-hook", [], [name <> "[" <> Ascii.pack (show index) <> "]", source])
           UnsetHookEntry -> ("set-hook", ["-u"], [name])
     in literalArguments "setting" ([command] <> optionDestination destination <> flags <> ["--"]) operands
   LoadBuffer name file -> bufferTransfer "load-buffer" name file
   SaveBuffer name file -> bufferTransfer "save-buffer" name file
+  DeleteBuffer name -> do
+    validateBufferName name
+    literalArguments "buffer.name" ["delete-buffer", "-b"] [name]
   PasteBuffer pane name newlines rawFlag -> do
     validateBufferName name
     literalArguments "buffer.name"
@@ -735,9 +755,33 @@ compileMutation = \case
   ResizePane ident size ->
     (target "resize-pane" (Id.renderPaneId ident) <>) <$>
       resizeArguments (Field.fieldKey Field.PaneWidth) (Field.fieldKey Field.PaneHeight) size
+  ResizePaneRelative ident direction amount -> do
+    let (key, flag) = case direction of
+          Value.ResizeUp -> (Field.fieldKey Field.PaneHeight, "-U")
+          Value.ResizeDown -> (Field.fieldKey Field.PaneHeight, "-D")
+          Value.ResizeLeft -> (Field.fieldKey Field.PaneWidth, "-L")
+          Value.ResizeRight -> (Field.fieldKey Field.PaneWidth, "-R")
+    when (Value.dimensionValue amount > 10000)
+      (Left (InvalidOperand key "dimension exceeds 10000 cells"))
+    pure (target "resize-pane" (Id.renderPaneId ident) <> [flag, Ascii.pack (show (Value.dimensionValue amount))])
+  TogglePaneZoom ident ->
+    Right (target "resize-pane" (Id.renderPaneId ident) <> ["-Z"])
   ResizeWindow ident size ->
     (target "resize-window" (Id.renderWindowId ident) <>) <$>
       resizeArguments (Field.fieldKey Field.WindowWidth) (Field.fieldKey Field.WindowHeight) size
+  SwapPane source destination -> do
+    when (source == destination)
+      (Left (InvalidOperand "pane.swap" "source and destination are the same pane"))
+    pure ["swap-pane", "-d", "-s", Utf8.encodeUtf8 (Id.renderPaneId source),
+      "-t", Utf8.encodeUtf8 (Id.renderPaneId destination)]
+  SwapWindow sourceSession sourceIndex destSession destIndex -> do
+    when (sourceSession == destSession && sourceIndex == destIndex)
+      (Left (InvalidOperand "window.swap" "source and destination are the same slot"))
+    from <- slotBytes sourceSession sourceIndex
+    to <- slotBytes destSession destIndex
+    -- Omit -d: in tmux cmd-swap-window.c, -d moves selection with the window
+    -- instead of keeping selection at the slot index.
+    pure ["swap-window", "-s", from, "-t", to]
   SendPaneText ident text ->
     literalArguments "pane.input" (target "send-keys" (Id.renderPaneId ident) <> ["-l", "--"])
       [Utf8.encodeUtf8 text]
@@ -889,8 +933,72 @@ compileSettingRead :: OptionDestination -> ByteString -> SettingRead -> Either A
 compileSettingRead destination name request =
   let (command, flags) = case request of
         ReadScalar effective -> ("show-options", ["-v"] <> ["-A" | effective])
+        ReadArrayListing effective -> ("show-options", ["-A" | effective])
         ReadHookListing -> ("show-hooks", [])
   in literalArguments "setting" ([command] <> optionDestination destination <> flags <> ["--"]) [name]
+
+-- | Compile @list-buffers@ with numeric prefix fields so buffer names can
+-- contain spaces.
+compileListBuffers :: Either ArgumentError [ByteString]
+compileListBuffers =
+  Right ["list-buffers", "-F", "#{buffer_size} #{buffer_created} #{buffer_name}"]
+
+-- | Validate and lower a raw argv vector for control-mode execution.
+-- Reserves 6 fixed native argv slots and 1 environment entry (@LANG@) within
+-- the 4096-entry native vector limit.
+compileRawCommand :: NonEmpty ByteString -> Either ArgumentError [ByteString]
+compileRawCommand argv = do
+  let verb = NonEmpty.head argv
+      args = NonEmpty.toList argv
+  when (Bytes.null verb) (Left (InvalidOperand "command" "empty command name"))
+  when (length (take 4090 args) > 4089) (Left (EncodedCommandTooLarge "command"))
+  literalArguments "command" [] args
+
+-- | Decode a single argument serialized by tmux's @args_escape@ (quoted or
+-- unquoted, with C-style and octal vis escapes). Returns 'Nothing' on empty
+-- input, unescaped spaces when unquoted, unescaped quotes inside double-quoted
+-- input, truncated escapes, or invalid octal escapes.
+unescapeTmuxArg :: ByteString -> Maybe ByteString
+unescapeTmuxArg raw
+  | Bytes.null raw = Nothing
+  | raw == "''" = Just ""
+  | Just inner <- stripQuotes 34 raw = decodeVis (Just 34) inner
+  | Just inner <- stripQuotes 39 raw = decodeVis (Just 39) inner
+  | otherwise = decodeVis Nothing raw
+  where
+    stripQuotes quote bytes = do
+      (first, rest) <- Bytes.uncons bytes
+      (inner, lastByte) <- Bytes.unsnoc rest
+      if first == quote && lastByte == quote then Just inner else Nothing
+    decodeVis :: Maybe Int -> ByteString -> Maybe ByteString
+    decodeVis quote bytes = Bytes.pack . reverse <$> go quote [] bytes
+    go quote acc bytes = case Bytes.uncons bytes of
+      Nothing -> Just acc
+      Just (92, rest) -> case Bytes.uncons rest of
+        Nothing -> Nothing
+        Just (110, tailBytes) -> go quote (10 : acc) tailBytes
+        Just (114, tailBytes) -> go quote (13 : acc) tailBytes
+        Just (116, tailBytes) -> go quote (9 : acc) tailBytes
+        Just (98, tailBytes) -> go quote (8 : acc) tailBytes
+        Just (102, tailBytes) -> go quote (12 : acc) tailBytes
+        Just (118, tailBytes) -> go quote (11 : acc) tailBytes
+        Just (97, tailBytes) -> go quote (7 : acc) tailBytes
+        Just (115, tailBytes) -> go quote (32 : acc) tailBytes
+        Just (101, tailBytes) -> go quote (27 : acc) tailBytes
+        Just (d1, r1) | isOctal d1 -> case Bytes.uncons r1 of
+          Just (d2, r2) | isOctal d2 -> case Bytes.uncons r2 of
+            Just (d3, r3) | isOctal d3 ->
+              let code = (fromIntegral (d1 - 48) :: Int) * 64
+                       + fromIntegral (d2 - 48) * 8
+                       + fromIntegral (d3 - 48)
+              in if code <= 255 then go quote (fromIntegral code : acc) r3 else Nothing
+            _ -> Nothing
+          _ -> Nothing
+        Just (other, tailBytes) -> go quote (other : acc) tailBytes
+      Just (32, _) | Nothing <- quote -> Nothing
+      Just (34, _) | Just 34 <- quote -> Nothing
+      Just (byte, rest) -> go quote (byte : acc) rest
+    isOctal byte = byte >= 48 && byte <= 55
 
 optionDestination :: OptionDestination -> [ByteString]
 optionDestination = \case

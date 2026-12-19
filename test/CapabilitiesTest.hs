@@ -30,6 +30,14 @@ tests = testGroup "daemon capabilities"
         version <- release raw
         supports (capabilitiesFor version) RawBufferPasteFlag @?= True
       (capabilityInfo RawBufferPasteFlag).handling @?= Fallback
+  , testCase "exact buffer deletion requires tmux 3.4" $ do
+      forM_ ["3.3a", "3.4-rc"] $ \raw -> do
+        version <- release raw
+        requireCapability (capabilitiesFor version) ExactBufferDelete @?=
+          Left (CapabilityUnavailable ExactBufferDelete version)
+      forM_ ["3.4", "3.8"] $ \raw -> do
+        version <- release raw
+        requireCapability (capabilitiesFor version) ExactBufferDelete @?= Right ()
   , testCase "control attachment flags first exist in tmux 3.2" $ do
       forM_ ["3.1c", "3.2-rc"] $ \raw -> do
         version <- release raw
