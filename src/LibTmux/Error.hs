@@ -29,6 +29,7 @@ module LibTmux.Error
   , liftDomain
   ) where
 
+import LibTmux.Environment (TmuxEnvError)
 import LibTmux.Id (IdError)
 import LibTmux.Internal.Command (ArgumentError (..))
 import LibTmux.Internal.Scope
@@ -55,6 +56,7 @@ data DomainError
   | CardinalityFailure !CardinalityError
   | OptionFailure !OptionError
   | FixtureFailure !FixtureError
+  | TmuxEnvFailure !TmuxEnvError
   deriving stock (Eq, Show)
 
 -- | Embed a narrow pure library error into t'DomainError'.
@@ -87,6 +89,9 @@ instance ToDomainError OptionError where
 
 instance ToDomainError FixtureError where
   toDomainError = FixtureFailure
+
+instance ToDomainError TmuxEnvError where
+  toDomainError = TmuxEnvFailure
 
 -- | Lift a narrow pure @Either@ result into @Either DomainError@.
 liftDomain :: ToDomainError e => Either e a -> Either DomainError a

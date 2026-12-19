@@ -12,6 +12,7 @@ import Data.List.NonEmpty (NonEmpty ((:|)))
 import Data.Text qualified as Text
 import Fixture qualified
 import LibTmux qualified as Tmux
+import LibTmux.Creation qualified as Creation
 import LibTmux.Recovery qualified as Recovery
 import LibTmux.Snapshot.Fixture qualified as F
 import System.Exit (ExitCode (..))
@@ -589,6 +590,63 @@ tests = testGroup "public mutation API"
                         changed.name @?= "after-public-recovery"
                       _ -> assertFailure "cancelled public call lost its owner"
                   Right () -> assertFailure "cancelled public mutation returned success"
+
+  , testCase "swaps panes and windows without stealing focus" $
+      Fixture.withFixture $ \fixture -> Tmux.withServer (config fixture) $ \server -> do
+        created <- Tmux.createSession server Creation.defaultSessionOptions {Creation.name = Just "swap-test"}
+        let slot0 = Tmux.WindowSlot created.session created.windowIndex
+        split <- Tmux.splitPane server slot0 created.pane Tmux.defaultSplitOptions
+        Tmux.setPaneTitle server created.pane "alpha"
+        Tmux.setPaneTitle server split.pane "beta"
+        Tmux.swapPane server created.pane split.pane
+        afterPaneSwap <- Tmux.capture server
+        panes <- require (Tmux.panesForWindow afterPaneSwap created.window)
+        map (.title) panes @?= ["beta", "alpha"]
+        win2 <- Tmux.createWindow server (Tmux.NextFree created.session)
+          Tmux.defaultWindowOptions {Tmux.windowLabel = Just "second"}
+        Tmux.renameWindow server created.window "first"
+        let slot1 = Tmux.WindowSlot created.session win2.windowIndex
+        Tmux.swapWindow server slot0 slot1
+        afterWinSwap <- Tmux.capture server
+        link0 <- one [l | l <- Tmux.windowLinks afterWinSwap, l.session == created.session, l.index == created.windowIndex]
+        link1 <- one [l | l <- Tmux.windowLinks afterWinSwap, l.session == created.session, l.index == win2.windowIndex]
+        link0.window @?= win2.window
+        link1.window @?= created.window
+
+  , testCase "lists and deletes named paste buffers" $
+      Fixture.withFixture $ \fixture -> Tmux.withServer (config fixture) $ \server -> do
+        Tmux.listBuffers server >>= (@?= [])
+        Tmux.loadBuffer server "buf one" "hello"
+        Tmux.loadBuffer server "buf-two" "world!"
+        buffers <- Tmux.listBuffers server
+        let summary = [(b.bufferName, b.bufferSize) | b <- buffers]
+        assertBool ("unexpected buffer list: " <> show summary)
+          (("buf one", 5) `elem` summary && ("buf-two", 6) `elem` summary)
+        Tmux.deleteBuffer server "buf one"
+        remaining <- Tmux.listBuffers server
+        map (.bufferName) remaining @?= ["buf-two"]
+
+  , testCase "runCommand executes bounded raw commands and preserves error classes" $
+      Fixture.withFixture $ \fixture -> do
+        closed <- Tmux.withServer (config fixture) $ \server -> do
+          out <- Tmux.runCommand server ("display-message" :| ["-p", "raw-ok"])
+          out @?= "raw-ok\n"
+          let tight = Tmux.defaultRawCommandOptions {Tmux.rawByteLimit = 4}
+          Tmux.tryTmux (Tmux.runCommandWith tight server ("display-message" :| ["-p", "too-long"])) >>= \case
+            Left (ExceptionWithContext _ (Tmux.RawCommandTooLarge 4)) -> pure ()
+            other -> assertFailure ("expected RawCommandTooLarge, got " <> show other)
+          Tmux.tryTmux (Tmux.runCommand server ("has-session" :| ["-t", "=missing-raw-session"])) >>= \case
+            Left (ExceptionWithContext _ (Tmux.MutationRejected _)) -> pure ()
+            other -> assertFailure ("expected MutationRejected, got " <> show other)
+          configured fixture ["set-hook", "-g", "after-display-message", "run-shell -C missing-raw-hook"]
+          Tmux.tryTmux (Tmux.runCommand server ("display-message" :| ["-p", "with-hook"])) >>= \case
+            Left (ExceptionWithContext _ (Tmux.MutationAppliedWithErrors _)) -> pure ()
+            other -> assertFailure ("expected MutationAppliedWithErrors, got " <> show other)
+          configured fixture ["set-hook", "-gu", "after-display-message"]
+          pure server
+        Tmux.tryTmux (Tmux.runCommand closed ("list-sessions" :| [])) >>= \case
+          Left (ExceptionWithContext _ Tmux.ServerClosed) -> pure ()
+          other -> assertFailure ("expected ServerClosed, got " <> show other)
   ]
 
 config :: Fixture.Fixture -> Tmux.ServerConfig

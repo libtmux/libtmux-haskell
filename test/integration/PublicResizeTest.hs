@@ -160,6 +160,42 @@ tests = testGroup "public absolute resizing"
                     observed.logical.outcome @?= Just Recovery.OutcomeUnknown
                     Recovery.detachMutationRecovery recovery >>= (@?= True)
                   Right () -> assertFailure "cancelled resize returned success"
+
+  , testCase "relative pane resize adjusts all four directions and togglePaneZoom flips zoom flag" $
+      withLayout $ \fixture server base -> do
+        delta <- dimension 5
+        large <- dimension 10001
+        Tmux.tryTmux (Tmux.resizePaneRelative server base.pane Tmux.ResizeRight large) >>= \case
+          Left (ExceptionWithContext _ (Tmux.InvalidMutationArgument _)) -> pure ()
+          other -> assertFailure ("oversized relative resize was admitted: " <> show other)
+        before <- Tmux.capture server
+        p0 <- require (Tmux.lookupPane before base.pane)
+        let w0 = Tmux.dimensionValue p0.width
+            h0 = Tmux.dimensionValue p0.height
+        Tmux.resizePaneRelative server base.pane Tmux.ResizeLeft delta
+        afterL <- Tmux.capture server
+        pL <- require (Tmux.lookupPane afterL base.pane)
+        Tmux.dimensionValue pL.width @?= w0 - 5
+        Tmux.resizePaneRelative server base.pane Tmux.ResizeRight delta
+        afterR <- Tmux.capture server
+        pR <- require (Tmux.lookupPane afterR base.pane)
+        Tmux.dimensionValue pR.width @?= w0
+        Tmux.resizePaneRelative server base.pane Tmux.ResizeUp delta
+        afterU <- Tmux.capture server
+        pU <- require (Tmux.lookupPane afterU base.pane)
+        Tmux.dimensionValue pU.height @?= h0 - 5
+        Tmux.resizePaneRelative server base.pane Tmux.ResizeDown delta
+        afterD <- Tmux.capture server
+        pD <- require (Tmux.lookupPane afterD base.pane)
+        Tmux.dimensionValue pD.height @?= h0
+        native fixture ["display-message", "-p", "-t", paneTarget base.pane, "-F", "#{window_zoomed_flag}"]
+          >>= (@?= "0\n")
+        Tmux.togglePaneZoom server base.pane
+        native fixture ["display-message", "-p", "-t", paneTarget base.pane, "-F", "#{window_zoomed_flag}"]
+          >>= (@?= "1\n")
+        Tmux.togglePaneZoom server base.pane
+        native fixture ["display-message", "-p", "-t", paneTarget base.pane, "-F", "#{window_zoomed_flag}"]
+          >>= (@?= "0\n")
   ]
 
 withLayout :: (Fixture.Fixture -> Tmux.Server -> Creation.CreatedSession -> IO a) -> IO a

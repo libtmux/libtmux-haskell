@@ -36,6 +36,7 @@ data TmuxException
   | PaneCaptureHookFailed !ByteString -- ^ An after-hook failed following a successful capture.
   | PaneTextTooLarge !Int -- ^ Capture exceeded the requested byte limit.
   | BufferTooLarge !Int -- ^ Named buffer data exceeded the byte limit.
+  | RawCommandTooLarge !Int -- ^ Raw command reply exceeded the requested byte limit.
   | EnvironmentReadRejected !ByteString -- ^ tmux refused the exact environment query.
   | EnvironmentReadHookFailed !ByteString -- ^ A hook failed after a completed environment query.
   | InvalidSetting !OptionError -- ^ An option or hook was refused before admission.
@@ -115,7 +116,7 @@ instance Exception CapabilityError where
     _ -> Nothing
 
 -- | Which public setting supplied an invalid deadline.
-data TimeoutKind = CaptureTimeout | MutationTimeout | PaneWaitTimeout | PaneStateWaitTimeout | OwnedOperationTimeout
+data TimeoutKind = CaptureTimeout | MutationTimeout | RawCommandTimeout | PaneWaitTimeout | PaneStateWaitTimeout | OwnedOperationTimeout
   deriving stock (Eq, Show)
 
 -- | A caller can correct these failures before trying the operation again.
@@ -135,6 +136,7 @@ data ObservationProblem
   | EnvironmentReplyTooLarge !Int
   | EnvironmentEntryMissing
   | OptionReplyTypeMismatch !Text
+  | InvalidBufferListing
   | PaneTextInvalidUtf8
   deriving stock (Eq, Show)
 

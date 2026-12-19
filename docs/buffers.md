@@ -10,7 +10,8 @@ Reading an oversized buffer raises `BufferTooLarge`.
 exact pane reference. Choose `PreserveLineFeeds` or
 `LineFeedsToCarriageReturns`. The library uses raw paste on the pinned daemon.
 The terminal and application can still process the input. Observe the pane
-when you need to know whether the application responded.
+when you need to know whether the application responded. Use `listBuffers` to
+inspect buffer names, sizes and timestamps, and `deleteBuffer` to remove one.
 
 Run from the repository root. The private daemon owns the session and its buffers.
 

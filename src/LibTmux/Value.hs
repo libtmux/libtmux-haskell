@@ -16,8 +16,9 @@ module LibTmux.Value
     Dimension
   , WindowIndex
   , PaneIndex
-    -- * Absolute resize requests
+    -- * Absolute and relative resize requests
   , Resize (..)
+  , ResizeDirection (..)
     -- * Validate input
   , ValueError (..)
   , mkDimension
@@ -47,6 +48,14 @@ data Resize
   = ResizeWidth !Dimension -- ^ Request width; retain the native height.
   | ResizeHeight !Dimension -- ^ Request height; retain the native width.
   | ResizeBoth !Dimension !Dimension -- ^ Request width followed by height.
+  deriving stock (Eq, Show)
+
+-- | Direction for relative pane resizing.
+data ResizeDirection
+  = ResizeUp
+  | ResizeDown
+  | ResizeLeft
+  | ResizeRight
   deriving stock (Eq, Show)
 
 -- | Nonnegative index of a window link within a session, not a physical window ID.

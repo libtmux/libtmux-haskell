@@ -9,6 +9,7 @@ module LibTmux.Internal.Capture
   ( CapturedGraph, CapturedSnapshot, CaptureError (..), captureGraph, captureGraphWith, captureSnapshot, captureSnapshotWith
   , capturePidWith, captureVersionWith, capturePaneWith, waitForPaneText, TextObservation (..)
   , captureEnvironmentWith, captureSettingWith
+  , captureListBuffersWith, captureRawCommandWith
   , CaptureRecovery, captureRecoveries, recoveryReceipt, inspectRecovery, resumeRecovery, detachRecovery
   ) where
 
@@ -23,6 +24,7 @@ import Control.Monad (forM, when)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as Bytes
 import Data.IORef
+import Data.List.NonEmpty (NonEmpty)
 import Data.Maybe (listToMaybe)
 import Data.Text (Text)
 import Data.Text qualified as Text
@@ -183,6 +185,21 @@ captureSettingWith runtime client executable duration destination name request =
   (_, _, value) <- withinDeadline runtime client duration $ \receipt deadline ->
     nextWaitRead runtime receipt deadline $ \left ->
       R.readSettingWith P.defaultHooks left runtime client executable destination name request
+  pure value
+
+captureListBuffersWith :: R.Runtime -> R.ServerHandle -> ByteString -> Int -> IO ControlDataReply
+captureListBuffersWith runtime client executable duration = do
+  (_, _, value) <- withinDeadline runtime client duration $ \receipt deadline ->
+    nextWaitRead runtime receipt deadline $ \left ->
+      R.readListBuffersWith P.defaultHooks left runtime client executable
+  pure value
+
+captureRawCommandWith :: R.Runtime -> R.ServerHandle -> ByteString -> Int
+  -> NonEmpty ByteString -> Int -> IO ControlDataReply
+captureRawCommandWith runtime client executable duration argv limit = do
+  (_, _, value) <- withinDeadline runtime client duration $ \receipt deadline ->
+    nextWaitRead runtime receipt deadline $ \left ->
+      R.readRawCommandWith P.defaultHooks left runtime client executable argv limit
   pure value
 
 captureGraph :: R.Runtime -> R.ServerHandle -> ByteString -> Int -> IO CapturedGraph

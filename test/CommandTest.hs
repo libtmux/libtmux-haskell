@@ -2,6 +2,7 @@ module CommandTest (tests) where
 
 import Control.Monad (forM_)
 import Data.ByteString qualified as Bytes
+import Data.List.NonEmpty (NonEmpty (..))
 import LibTmux.Id qualified as Id
 import LibTmux.Internal.Command qualified as C
 import LibTmux.Internal.Frame qualified as Frame
@@ -201,6 +202,57 @@ tests = testGroup "typed mutation arguments"
           decode 0 (prefix <> printed <> ended) @?=
             Right (C.RelocationCompleted (C.RelocationAccepted (Just receipt)))
         other -> assertFailure ("expected the unclosed printed receipt, got " <> show other)
+  , testCase "relative resize, zoom toggle, swap and delete-buffer compile cleanly" $ do
+      p1 <- require (Id.parsePaneId "%1")
+      p2 <- require (Id.parsePaneId "%2")
+      s1 <- require (Id.parseSessionId "$1")
+      s2 <- require (Id.parseSessionId "$2")
+      i0 <- require (Value.mkWindowIndex 0)
+      i1 <- require (Value.mkWindowIndex 1)
+      amt <- require (Value.mkDimension 5)
+      huge <- require (Value.mkDimension 10001)
+      C.compileMutation (C.ResizePaneRelative p1 Value.ResizeUp amt) @?= Right ["resize-pane", "-t", "%1", "-U", "5"]
+      C.compileMutation (C.ResizePaneRelative p1 Value.ResizeDown amt) @?= Right ["resize-pane", "-t", "%1", "-D", "5"]
+      C.compileMutation (C.ResizePaneRelative p1 Value.ResizeLeft amt) @?= Right ["resize-pane", "-t", "%1", "-L", "5"]
+      C.compileMutation (C.ResizePaneRelative p1 Value.ResizeRight amt) @?= Right ["resize-pane", "-t", "%1", "-R", "5"]
+      C.compileMutation (C.ResizePaneRelative p1 Value.ResizeUp huge)
+        @?= Left (C.InvalidOperand "pane.height" "dimension exceeds 10000 cells")
+      C.compileMutation (C.TogglePaneZoom p1) @?= Right ["resize-pane", "-t", "%1", "-Z"]
+      C.compileMutation (C.SwapPane p1 p2) @?= Right ["swap-pane", "-d", "-s", "%1", "-t", "%2"]
+      C.compileMutation (C.SwapPane p1 p1)
+        @?= Left (C.InvalidOperand "pane.swap" "source and destination are the same pane")
+      C.compileMutation (C.SwapWindow s1 i0 s2 i1) @?= Right ["swap-window", "-d", "-s", "$1:0", "-t", "$2:1"]
+      C.compileMutation (C.SwapWindow s1 i0 s1 i0)
+        @?= Left (C.InvalidOperand "window.swap" "source and destination are the same slot")
+      C.compileMutation (C.DeleteBuffer "buf0") @?= Right ["delete-buffer", "-b", "buf0"]
+      C.compileMutation (C.DeleteBuffer "")
+        @?= Left (C.InvalidOperand "buffer.name" "expected a nonempty buffer name")
+      C.compileMutation (C.ChangeSetting C.GlobalSessionDestination "user-keys" (C.SetOptionArrayElement 2 "k"))
+        @?= Right ["set-option", "-g", "--", "user-keys[2]", "k"]
+      C.compileMutation (C.ChangeSetting C.GlobalSessionDestination "user-keys" (C.AppendOptionArrayElement "k"))
+        @?= Right ["set-option", "-g", "-a", "--", "user-keys", "k"]
+      C.compileMutation (C.ChangeSetting C.GlobalSessionDestination "user-keys" (C.UnsetOptionArrayElement 2))
+        @?= Right ["set-option", "-g", "-u", "--", "user-keys[2]"]
+      C.compileSettingRead C.GlobalSessionDestination "user-keys" (C.ReadArrayListing True)
+        @?= Right ["show-options", "-g", "-A", "--", "user-keys"]
+      C.compileListBuffers @?= Right ["list-buffers", "-F", "#{buffer_size} #{buffer_created} #{buffer_name}"]
+  , testCase "compileRawCommand rejects empty verb, NUL, oversized argv and protects trailing semicolons" $ do
+      C.compileRawCommand ("display-message" :| ["-p", "hi;"]) @?= Right ["display-message", "-p", "hi\\;"]
+      C.compileRawCommand ("" :| []) @?= Left (C.InvalidOperand "command" "empty command name")
+      C.compileRawCommand ("display-message" :| ["bad\NULarg"]) @?= Left (C.NulOperand "command")
+      C.compileRawCommand ("echo" :| replicate 4090 "x") @?= Left (C.EncodedCommandTooLarge "command")
+      C.compileRawCommand (Bytes.replicate 16364 120 :| []) @?= Left (C.EncodedCommandTooLarge "command")
+  , testCase "unescapeTmuxArg decodes every args_escape branch" $ do
+      C.unescapeTmuxArg "''" @?= Just ""
+      C.unescapeTmuxArg "plain" @?= Just "plain"
+      C.unescapeTmuxArg "\"two words\"" @?= Just "two words"
+      C.unescapeTmuxArg "\"has \\\"double\\\"\"" @?= Just "has \"double\""
+      C.unescapeTmuxArg "'has \"single\"'" @?= Just "has \"single\""
+      C.unescapeTmuxArg "a\\\\b" @?= Just "a\\b"
+      C.unescapeTmuxArg "\\~" @?= Just "~"
+      C.unescapeTmuxArg "\"a\\nb\\tc\\141\"" @?= Just "a\nb\tca"
+      C.unescapeTmuxArg "" @?= Nothing
+      C.unescapeTmuxArg "trailing\\" @?= Nothing
   ]
 
 require :: Show e => Either e a -> IO a

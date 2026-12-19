@@ -7,6 +7,7 @@ import Control.Exception
 import Control.Exception.Annotation (ExceptionAnnotation)
 import Control.Exception.Context qualified as Context
 import LibTmux.Capabilities qualified as Cap
+import LibTmux.Environment qualified as Env
 import LibTmux.Error qualified as Error
 import LibTmux.Id qualified as Id
 import LibTmux.Options qualified as Opt
@@ -78,7 +79,7 @@ tests = testGroup "unified error hierarchy"
         Left (ExceptionWithContext _ actual) -> actual @?= AppError "boom"
         Right _ -> assertFailure "tryTmux swallowed AppError"
 
-  , testCase "liftDomain lifts all eight pure error types" $ do
+  , testCase "liftDomain lifts all nine pure error types" $ do
       ver <- either (fail . show) pure (Ver.parseVersion "3.4")
       sid <- either (fail . show) pure (Id.parseSessionId "$0")
       let idErr = Id.InvalidId '$' "bad"
@@ -89,6 +90,7 @@ tests = testGroup "unified error hierarchy"
           cardErr = Q.NoMatches
           optErr = Opt.HookIndexOutOfRange
           fixErr = Fix.InvalidGraph "duplicate"
+          envErr = Env.EmptyTmuxEnv
       Error.liftDomain (Left idErr :: Either Id.IdError ()) @?= Left (Error.IdFailure idErr)
       Error.liftDomain (Left valErr :: Either Val.ValueError ()) @?= Left (Error.ValueFailure valErr)
       Error.liftDomain (Left verErr :: Either Ver.VersionError ()) @?= Left (Error.VersionFailure verErr)
@@ -97,6 +99,7 @@ tests = testGroup "unified error hierarchy"
       Error.liftDomain (Left cardErr :: Either Q.CardinalityError ()) @?= Left (Error.CardinalityFailure cardErr)
       Error.liftDomain (Left optErr :: Either Opt.OptionError ()) @?= Left (Error.OptionFailure optErr)
       Error.liftDomain (Left fixErr :: Either Fix.FixtureError ()) @?= Left (Error.FixtureFailure fixErr)
+      Error.liftDomain (Left envErr :: Either Env.TmuxEnvError ()) @?= Left (Error.TmuxEnvFailure envErr)
       Error.liftDomain (Right (42 :: Int) :: Either Id.IdError Int) @?= Right 42
       Error.liftDomain (Left (Error.IdFailure idErr) :: Either Error.DomainError ()) @?= Left (Error.IdFailure idErr)
   ]
