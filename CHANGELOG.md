@@ -4,6 +4,9 @@
 
 ### Added
 
+- Lower `cabal-version` to `3.12` and widen `base` (`>=4.21 && <4.23`) plus
+  boot-library bounds across the library, workspace package, and examples to
+  support GHC 9.12–9.14 without CPP or warning suppressions. ([#102], [#103])
 - Expand `bench/Capture.hs` and `scripts/capture_benchmark/` to default to 25
   samples per topology with p95 reporting and a 50-operation sequential
   `setPaneTitle` burst workload. ([#100], [#101])
@@ -221,3 +224,5 @@
 [#99]: https://github.com/libtmux/libtmux-haskell/pull/99
 [#100]: https://github.com/libtmux/libtmux-haskell/issues/100
 [#101]: https://github.com/libtmux/libtmux-haskell/pull/101
+[#102]: https://github.com/libtmux/libtmux-haskell/issues/102
+[#103]: https://github.com/libtmux/libtmux-haskell/pull/103

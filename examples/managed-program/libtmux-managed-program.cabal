@@ -1,4 +1,4 @@
-cabal-version: 3.18
+cabal-version: 3.12
 name: libtmux-managed-program
 version: 0.0.0
 build-type: Simple
@@ -11,7 +11,7 @@ executable managed-program
   ghc-options: -Wall -Werror
   build-depends:
     async >=2.2.6 && <2.3,
-    base >=4.22 && <4.23,
+    base >=4.21 && <4.23,
     bytestring >=0.12.2 && <0.13,
     libtmux-haskell ^>=0.0.1.0,
-    os-string >=2.0.8 && <2.1
+    os-string >=2.0.7 && <2.1

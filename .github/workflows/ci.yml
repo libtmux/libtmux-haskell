@@ -510,9 +510,69 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+  ghc-compat:
+    name: GHC compatibility (${{ matrix.ghc }})
+    needs: changed
+    if: needs.changed.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        ghc: ['9.12.2']
+    env:
+      LIBTMUX_CABAL_PROJECT_FILE: cabal.project.ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
+        id: haskell
+        with:
+          ghc-version: ${{ matrix.ghc }}
+          cabal-version: '3.14.2.0'
+          enable-stack: false
+      - name: Restore Haskell dependencies
+        id: dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ steps.haskell.outputs.cabal-store }}
+            ~/.cabal/packages
+          key: haskell-ubuntu24-x64-${{ matrix.ghc }}-3.14.2.0-${{ hashFiles('*.cabal', 'workspace/*.cabal', 'examples/**/*.cabal', 'cabal.project', 'cabal.project.ci') }}
+          restore-keys: haskell-ubuntu24-x64-${{ matrix.ghc }}-3.14.2.0-
+      - name: Use HTTPS for the Cabal index
+        run: >-
+          cabal user-config update
+          --augment $'repository hackage.haskell.org\n  url: https://hackage.haskell.org/\n  secure: True'
+      - name: Update the Cabal package index
+        if: steps.dependencies.outputs.cache-hit != 'true'
+        run: cabal update
+      - name: Build all targets with tests
+        run: >-
+          cabal build all
+          --project-file=cabal.project.ci --enable-tests --disable-documentation
+      - name: Specs and properties
+        run: >-
+          cabal test specs --project-file=cabal.project.ci
+          --disable-documentation --offline --test-show-details=direct
+          --test-options='--strict --fail-on=empty'
+      - name: Unit tests
+        run: >-
+          cabal test unit --project-file=cabal.project.ci
+          --disable-documentation --offline --test-show-details=direct
+      - name: Save Haskell dependencies
+        if: steps.dependencies.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ steps.haskell.outputs.cabal-store }}
+            ~/.cabal/packages
+          key: ${{ steps.dependencies.outputs.cache-primary-key }}
+
   required:
     if: always()
-    needs: [changed, scripts, build, sdist, tmux, floor, release-archives]
+    needs: [changed, scripts, build, ghc-compat, sdist, tmux, floor, release-archives]
     runs-on: ubuntu-slim
     steps:
       - name: Require every planned job
@@ -523,6 +583,7 @@ jobs:
           PREPARE_RELEASE: ${{ inputs.prepare-release == true }}
           SCRIPTS: ${{ needs.scripts.result }}
           BUILD: ${{ needs.build.result }}
+          GHC_COMPAT: ${{ needs.ghc-compat.result }}
           SDIST: ${{ needs.sdist.result }}
           TMUX: ${{ needs.tmux.result }}
           FLOOR: ${{ needs.floor.result }}
@@ -532,12 +593,12 @@ jobs:
           test "$CHANGED" = "success"
           if [ "$NEED_SCRIPTS" = "true" ]; then test "$SCRIPTS" = "success"; else test "$SCRIPTS" = "skipped"; fi
           if [ "$NEED_CODE" = "true" ]; then
-            test "$BUILD $SDIST $TMUX $FLOOR" = "success success success success"
+            test "$BUILD $GHC_COMPAT $SDIST $TMUX $FLOOR" = "success success success success success"
             if [ "$PREPARE_RELEASE" = "true" ]; then
               test "$RELEASE_ARCHIVES" = "success"
             else
               test "$RELEASE_ARCHIVES" = "skipped"
             fi
           else
-            test "$BUILD $SDIST $TMUX $FLOOR $RELEASE_ARCHIVES" = "skipped skipped skipped skipped skipped"
+            test "$BUILD $GHC_COMPAT $SDIST $TMUX $FLOOR $RELEASE_ARCHIVES" = "skipped skipped skipped skipped skipped skipped"
           fi

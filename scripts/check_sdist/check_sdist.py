@@ -316,7 +316,7 @@ def prepare_public_commands_package(
         " [PublicMutationTest.tests, PublicCreationTest.tests])))\n"
     )
     (consumer / "consumer.cabal").write_text(
-        "cabal-version: 3.18\nname: public-mutations-consumer\nversion: 0.0.0\n"
+        "cabal-version: 3.12\nname: public-mutations-consumer\nversion: 0.0.0\n"
         "build-type: Simple\n"
         "executable public-mutations-consumer\n"
         "  main-is: Main.hs\n"
@@ -327,7 +327,7 @@ def prepare_public_commands_package(
         "  ghc-options: -Wall -Werror -threaded\n"
         "  c-sources: fixture-watch.c\n"
         "  cc-options: -std=c11 -Wall -Wextra\n"
-        "  build-depends: base >=4.22 && <4.23, async, bytestring, directory, filepath,\n"
+        "  build-depends: base >=4.21 && <4.23, async, bytestring, directory, filepath,\n"
         f"    libtmux-haskell ^>={version}, os-string, tasty, tasty-hunit, text, unix\n"
     )
 
