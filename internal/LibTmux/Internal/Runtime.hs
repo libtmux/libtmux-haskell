@@ -18,7 +18,8 @@ module LibTmux.Internal.Runtime
   , ReadCommand (ReadPid), decodeRead
   , readServerPid, readServerPidWith, awaitRead, readStatus, readOperation
   , readServerVersion, readServerVersionWith, readLegacyServerVersionWith
-  , EntityField (..), readTopologyWith, readEntityFieldWith, readGraphWith, readSnapshotWith, withCaptureBudget, withReadBudget
+  , EntityField (..), readTopologyWith, readEntityFieldWith, readGraphWith, readSnapshotWith
+  , readServerInfoWith, readSessionsWith, captureReserveBytes, withCaptureBudget, withReadBudget
   , ReadReceipt, ReadRecovery (..), readReceipt, receiptGeneration, receiptOperation, inspectReceipt, resumeReceipt
   , cancelReceipt, detachReceipt
   , cancelRead, detachOperation
@@ -173,6 +174,8 @@ data ReadCommand value where
   ReadEntityField :: !EntityField -> ReadCommand ByteString
   ReadGraph :: !Graph.Generation -> ReadCommand Graph.EntityGraph
   ReadSnapshot :: !Graph.Generation -> ReadCommand Graph.Snapshot
+  ReadServerInfo :: !Graph.Generation -> ReadCommand Graph.ServerInfo
+  ReadSessions :: !Graph.Generation -> ReadCommand (Graph.ServerInfo, [Graph.Session])
 
 data NativeCommand value where
   Observe :: !(ReadCommand value) -> NativeCommand value
@@ -753,10 +756,26 @@ readSnapshotWith :: P.Hooks -> Int -> Runtime -> ServerHandle -> ByteString -> I
 readSnapshotWith hooks duration runtime client executable =
   startRead (ReadSnapshot (pinGeneration (serverPin client))) hooks duration runtime client executable ScalarRead
 
+readServerInfoWith :: P.Hooks -> Int -> Runtime -> ServerHandle -> ByteString -> IO (Request Graph.ServerInfo)
+readServerInfoWith hooks duration runtime client executable =
+  startRead (ReadServerInfo (pinGeneration (serverPin client))) hooks duration runtime client executable ScalarRead
+
+readSessionsWith :: P.Hooks -> Int -> Runtime -> ServerHandle -> ByteString -> IO (Request (Graph.ServerInfo, [Graph.Session]))
+readSessionsWith hooks duration runtime client executable =
+  startRead (ReadSessions (pinGeneration (serverPin client))) hooks duration runtime client executable ScalarRead
+
+-- | Per-capture ordinary byte reservation, sized so three concurrent ordinary
+-- captures fit with their child envelopes inside the ~119.75 MiB ordinary
+-- limit of the 128 MiB t'B.Budget' (~108.75 MiB total, leaving the protected
+-- ~8.25 MiB inspection slot), while a fourth is rejected synchronously at
+-- admission before reserving child credit (4 x ~32.00 MiB > ~119.75 MiB).
+captureReserveBytes :: Word64
+captureReserveBytes = 28 * 1024 * 1024
+
 -- | Retain the complete capture envelope while fields and graphs accumulate.
 -- Native requests keep their independent child/parent reservations.
 withCaptureBudget :: Runtime -> IO a -> IO a
-withCaptureBudget runtime = withReadBudget runtime (64 * 1024 * 1024)
+withCaptureBudget runtime = withReadBudget runtime captureReserveBytes
 
 withReadBudget :: Runtime -> Word64 -> IO a -> IO a
 withReadBudget runtime bytes action = bracket
@@ -777,6 +796,8 @@ commandArguments nonce command = case command of
     framed (receipt <> ":" <> F.escapedFieldFormat value)
   ReadGraph generation -> display (Record.graphFormat generation nonce)
   ReadSnapshot generation -> Record.snapshotCommands generation nonce
+  ReadServerInfo generation -> display (Record.serverInfoFormat generation nonce)
+  ReadSessions generation -> display (Record.sessionsFormat generation nonce)
   where
     framed = display . F.scalarFormat nonce
     display format = ["display-message", "-p"] <> commandTarget command <> ["-F", format]
@@ -866,8 +887,8 @@ startNative selected hooks duration runtime@Runtime {forker} client@(ServerHandl
     operation <- S.admitIn runtime.scheduler entry.group lane
     let parentBytes = case decoder of
           -- Retain graph construction credit with its worker after caller cancellation.
-          ObservationResult (ReadGraph _) -> P.retainedBytes + 64 * 1024 * 1024
-          ObservationResult (ReadSnapshot _) -> P.retainedBytes + 64 * 1024 * 1024
+          ObservationResult (ReadGraph _) -> P.retainedBytes + captureReserveBytes
+          ObservationResult (ReadSnapshot _) -> P.retainedBytes + captureReserveBytes
           MutationResult -> P.retainedBytes + fromIntegral N.vectorLimitBytes
           RelocationResult _ -> P.retainedBytes + fromIntegral N.vectorLimitBytes
           ProgramResult _ -> P.retainedBytes + fromIntegral N.vectorLimitBytes
@@ -1100,6 +1121,8 @@ forceResult (ObservationResult command) value = case command of
   ReadEntityField _ -> void (evaluate (force value))
   ReadGraph _ -> void (evaluate (force value))
   ReadSnapshot _ -> void (evaluate (force value))
+  ReadServerInfo _ -> void (evaluate (force value))
+  ReadSessions _ -> void (evaluate (force value))
 
 completionEvidence :: ResultDecoder value -> value -> S.Completion
 completionEvidence (ObservationResult _) _ = S.Success
@@ -1214,6 +1237,10 @@ decodeRead command nonce completed
         (Record.decodeGraph generation nonce completed.output)
       ReadSnapshot generation -> either (Left . toException . InvalidRecordFrame) Right
         (Record.decodeSnapshot generation nonce completed.output)
+      ReadServerInfo generation -> either (Left . toException . InvalidRecordFrame) Right
+        (Record.decodeServerInfo generation nonce completed.output)
+      ReadSessions generation -> either (Left . toException . InvalidRecordFrame) Right
+        (Record.decodeSessions generation nonce completed.output)
   where
     scalar decoder bound = either (Left . toException . InvalidReadFrame) Right
       (decoder nonce bound completed.output)

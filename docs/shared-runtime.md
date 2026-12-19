@@ -70,6 +70,8 @@ The program checks that:
 - References stay connection-scoped.
 - The inner handle closes.
 - The outer handle still captures.
+- Up to three ordinary captures can run concurrently in the shared 128 MiB
+  budget (28 MiB construction credit plus retained and child envelopes).
 - Detached navigation works after the whole Runtime closes.
 
 <!-- example-output: shared-runtime -->
@@ -128,10 +130,15 @@ executable shared-runtime
 
 Limits belong to the Runtime:
 
-- It admits one complete capture at a time. A concurrent attempt can fail with
-  an operational capacity error.
-- Capture sequentially, or use separate Runtimes for separate capacity. See
-  [performance](performance.md) for the measured workload.
+- It admits up to three concurrent complete captures inside its 128 MiB budget
+  (28 MiB construction credit plus ~4.00 MiB retained and ~4.25 MiB child
+  envelopes, ~36.25 MiB per active capture and ~108.75 MiB for three, inside
+  the ~119.75 MiB ordinary limit). A fourth concurrent attempt is rejected
+  synchronously at admission with an operational capacity error (4 × ~32.00 MiB
+  parent reservations exceed ~119.75 MiB).
+- For wider concurrency, capture sequentially or use separate Runtimes for
+  separate capacity. See [performance](performance.md) for the measured
+  workload.
 
 Recovery:
 

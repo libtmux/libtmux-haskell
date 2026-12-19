@@ -7,6 +7,7 @@
 -- attached-client listing, without promising global atomicity.
 module LibTmux.Internal.Record
   ( RecordError (..), graphFormat, decodeGraph, snapshotCommands, decodeSnapshot
+  , serverInfoFormat, decodeServerInfo, sessionsFormat, decodeSessions
   ) where
 
 import Control.Exception (Exception)
@@ -116,6 +117,53 @@ snapshotCommands generation nonce =
     -- The trusted template contains no quotes. Values expand only after this
     -- command is parsed. list-clients adds the row's final LF itself.
     listing = "list-clients -F '" <> Bytes.take (Bytes.length client - 1) client <> "'"
+
+-- | Acquire only daemon metadata without iterating entities or clients.
+serverInfoFormat :: G.Generation -> Frame.Nonce -> ByteString
+serverInfoFormat generation nonce = marker <> ":I:1\n"
+  <> rowFormat nonce "I" (serverRow generation) <> marker <> ":Z"
+  where marker = Frame.recordMarker nonce
+
+-- | Decode a response produced by 'serverInfoFormat'.
+decodeServerInfo :: G.Generation -> Frame.Nonce -> ByteString -> Either RecordError G.ServerInfo
+decodeServerInfo generation nonce bytes = do
+  when (Bytes.length bytes > 1048576) (Left (RecordWireLimit (Bytes.length bytes)))
+  header <- consume (marker <> ":I:1\n" <> marker <> ":I\n") bytes
+  (info, rest) <- parseRow nonce (serverRow generation) header
+  if rest /= marker <> ":Z\n" then Left MalformedRecord else do
+    graphError (G.validateServerInfo generation info)
+    pure info
+  where marker = Frame.recordMarker nonce
+
+-- | Acquire daemon metadata and sessions without iterating windows, links,
+-- panes, or attached clients.
+sessionsFormat :: G.Generation -> Frame.Nonce -> ByteString
+sessionsFormat generation nonce = marker <> ":S:1\n"
+  <> rowFormat nonce "I" (serverRow generation)
+  <> "#{S:" <> rowFormat nonce "S" (sessionRow generation) <> "}"
+  <> marker <> ":Z"
+  where marker = Frame.recordMarker nonce
+
+-- | Decode a response produced by 'sessionsFormat'.
+decodeSessions :: G.Generation -> Frame.Nonce -> ByteString -> Either RecordError (G.ServerInfo, [G.Session])
+decodeSessions generation nonce bytes = do
+  when (Bytes.length bytes > 1048576) (Left (RecordWireLimit (Bytes.length bytes)))
+  header <- consume (marker <> ":S:1\n" <> marker <> ":I\n") bytes
+  (info, afterInfo) <- parseRow nonce (serverRow generation) header
+  graphError (G.validateServerInfo generation info)
+  rows <- loop 0 Map.empty afterInfo
+  pure (info, Map.elems rows)
+  where
+    marker = Frame.recordMarker nonce
+    loop count seen input
+      | input == marker <> ":Z\n" = Right seen
+      | otherwise = do
+          when (count >= 10000) (Left (RecordEntityLimit (count + 1)))
+          body <- consume (marker <> ":S\n") input
+          (row, rest) <- parseRow nonce (sessionRow generation) body
+          graphError (G.validateSession generation row)
+          when (Map.member row.ref seen) (Left InvalidRecordContext)
+          loop (count + 1) (Map.insert row.ref row seen) rest
 
 -- | Require metadata and an explicitly acquired attached-client section.
 -- The command queue can run hooks between sections; every attachment must

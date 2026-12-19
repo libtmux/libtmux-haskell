@@ -101,6 +101,33 @@ tests = testGroup "tagged graph records"
             <> marker <> ":A\n" <> marker <> ":Z\n"
       R.decodeSnapshot generation nonce invalidPid
         @?= Left (R.InvalidRecordField (Field.FieldError "server.pid" Field.InvalidSyntax))
+  , testCase "decodes selective ServerInfo and Sessions profiles and rejects trailing data" $ withNonce $ \nonce -> do
+      let infoWire = marker <> ":I:1\n" <> server <> marker <> ":Z\n"
+          sessWire = marker <> ":S:1\n" <> server <> session <> marker <> ":Z\n"
+          sess2 = row "S" [("session.id", "$2"), ("session.name", "two"), ("session.attached", "0"), ("session.group", "")]
+          sess10 = row "S" [("session.id", "$10"), ("session.name", "ten"), ("session.attached", "0"), ("session.group", "")]
+          zeroSessWire = marker <> ":S:1\n" <> server <> marker <> ":Z\n"
+          multiSessWire = marker <> ":S:1\n" <> server <> sess10 <> sess2 <> marker <> ":Z\n"
+          badInfo = row "I" [("server.pid", "0"), ("server.startedAt", "0"), ("server.version", "3.3a"), ("server.socketPath", "/tmp/s")]
+      info <- require (R.decodeServerInfo generation nonce infoWire)
+      info.pid @?= 100
+      assertBool "trailing data in ServerInfo accepted"
+        (isLeft (R.decodeServerInfo generation nonce (infoWire <> "extra\n")))
+      assertBool "invalid ServerInfo pid accepted"
+        (isLeft (R.decodeServerInfo generation nonce (marker <> ":I:1\n" <> badInfo <> marker <> ":Z\n")))
+      (sInfo, sessRows) <- require (R.decodeSessions generation nonce sessWire)
+      sInfo.pid @?= 100
+      map (.name) sessRows @?= ["work"]
+      (_, emptyRows) <- require (R.decodeSessions generation nonce zeroSessWire)
+      emptyRows @?= []
+      (_, orderedRows) <- require (R.decodeSessions generation nonce multiSessWire)
+      map (.name) orderedRows @?= ["two", "ten"]
+      assertBool "trailing data in Sessions accepted"
+        (isLeft (R.decodeSessions generation nonce (sessWire <> "extra\n")))
+      assertBool "duplicate session accepted"
+        (isLeft (R.decodeSessions generation nonce (marker <> ":S:1\n" <> server <> session <> session <> marker <> ":Z\n")))
+      assertBool "wrong tag in Sessions accepted"
+        (isLeft (R.decodeSessions generation nonce (marker <> ":S:1\n" <> server <> pane <> marker <> ":Z\n")))
   ]
 
 generation :: G.Generation

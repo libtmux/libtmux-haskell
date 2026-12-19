@@ -671,7 +671,7 @@ cancelledProfile label readProfile verifyValue =
         R.cancelRead runtime request
         expectUnavailable S.OutcomeUnknown request
         atomically (R.usage runtime) >>= (@?= B.Usage True 1 1
-          (64 * 1024 * 1024 + P.childBytes + P.retainedBytes))
+          (R.captureReserveBytes + P.childBytes + P.retainedBytes))
         start runtime client fixture R.InspectionRead >>= expectValue expected
       waitWorkers runtime
       atomically (R.usage runtime) >>= (@?= B.Usage True 1 0 0)

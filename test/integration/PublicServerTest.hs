@@ -1,6 +1,6 @@
 module PublicServerTest (tests) where
 
-import Control.Concurrent.Async (race, wait, waitCatch, withAsync)
+import Control.Concurrent.Async (mapConcurrently, race, wait, waitCatch, withAsync)
 import Control.Concurrent.STM (atomically, newEmptyTMVarIO, putTMVar, readTMVar, tryPutTMVar)
 import Control.Exception (ExceptionWithContext (..), MaskingState (..), finally, fromException, getMaskingState, mask_, throwIO, try)
 import Control.Monad (forM_, when)
@@ -12,6 +12,8 @@ import Data.IORef
 import Data.List (isPrefixOf)
 import Fixture qualified
 import LibTmux qualified as Tmux
+import LibTmux.Query qualified as Q
+import LibTmux.Query.Fields qualified as F
 import LibTmux.Recovery qualified as Recovery
 import LibTmux.Server qualified as Server
 import LibTmux.Snapshot.Fixture qualified as F
@@ -347,5 +349,40 @@ tests = testGroup "public Server API"
                         Tmux.capture healthy >>= \snapshot -> length (Tmux.panes snapshot) @?= 1
                       other -> assertFailure ("selected cleanup owner was lost: " <> show other)
                   _ -> assertFailure "selected cleanup failure was lost"
+
+      , testCase "supports three concurrent captures in one shared Runtime" $
+          Fixture.withFixture $ \fixture -> do
+            let config = (Tmux.serverConfig (Os.fromBytestring (Bytes.pack fixture.socket)))
+                  { Tmux.executable = Os.fromBytestring (Bytes.pack fixture.executable) }
+            Tmux.withRuntime $ \runtime ->
+              Tmux.withServerIn runtime config $ \h1 ->
+                Tmux.withServerIn runtime config $ \h2 ->
+                  Tmux.withServerIn runtime config $ \h3 -> do
+                    snaps <- mapConcurrently Tmux.capture [h1, h2, h3]
+                    map (length . Tmux.panes) snaps @?= [1, 1, 1]
+
+      , testCase "Q.fetch short-circuits limit 0 and uses selective serverInfo/sessions profiles" $
+          Fixture.withFixture $ \fixture -> do
+            let config = (Tmux.serverConfig (Os.fromBytestring (Bytes.pack fixture.socket)))
+                  { Tmux.executable = Os.fromBytestring (Bytes.pack fixture.executable) }
+            closed <- Tmux.withServer config $ \server -> do
+              full <- Tmux.capture server
+              infoRes <- Q.fetch server Q.serverInfo
+              infoRes @?= Q.runQuery full Q.serverInfo
+              let sQuery = Q.matching (Q.eq F.sessionName "fixture") Q.sessions
+              sessRes <- Q.fetch server sQuery
+              sessRes @?= Q.runQuery full sQuery
+              -- Install a failing hook: limit 0 must skip tmux IO completely.
+              (code, _, errs) <- Fixture.command fixture
+                ["set-hook", "-g", "after-display-message", "run-shell -C missing-fetch-hook"]
+              (code, errs) @?= (ExitSuccess, "")
+              emptyRes <- Q.fetch server (Q.limit 0 Q.panes)
+              emptyRes @?= Right []
+              (uCode, _, uErrs) <- Fixture.command fixture ["set-hook", "-gu", "after-display-message"]
+              (uCode, uErrs) @?= (ExitSuccess, "")
+              pure server
+            Tmux.tryTmux (Q.fetch closed (Q.limit 0 Q.panes)) >>= \case
+              Left (ExceptionWithContext _ Tmux.ServerClosed) -> pure ()
+              other -> assertFailure ("closed handle limit 0 did not fail with ServerClosed: " <> show other)
       ]
   ]

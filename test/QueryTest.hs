@@ -13,7 +13,7 @@ import LibTmux.Version qualified as Version
 import QueryFixture qualified as Fixture
 import System.OsString.Posix qualified as Os
 import Test.Tasty (TestTree, testGroup)
-import Test.Tasty.HUnit (testCase, (@?=))
+import Test.Tasty.HUnit (assertFailure, testCase, (@?=))
 
 tests :: TestTree
 tests = testGroup "queries" [cardinalityTests, evaluatorTests]
@@ -176,6 +176,34 @@ evaluatorTests = testGroup "typed query evaluation"
       required.rowLimit @?= Just 1
       nested.fieldNames @?= ["pane.active"]
       nested.relationshipNames @?= ["window.panes"]
+  , testCase "fetchPlan selects empty, serverInfo, sessions, or full profiles" $ do
+      case Q.fetchPlan (Q.limit 0 Q.panes) of
+        Q.FetchEmpty -> pure ()
+        _ -> assertFailure "limit 0 did not select FetchEmpty"
+      case Q.fetchPlan Q.serverInfo of
+        Q.FetchServerInfo -> pure ()
+        _ -> assertFailure "serverInfo did not select FetchServerInfo"
+      case Q.fetchPlan (Q.matching (Q.eq F.SessionName "work") Q.sessions) of
+        Q.FetchSessions -> pure ()
+        _ -> assertFailure "standalone sessions did not select FetchSessions"
+      case Q.fetchPlan (Q.matching (Q.some Q.SessionLinks (Q.eq F.LinkActive True)) Q.sessions) of
+        Q.FetchFull -> pure ()
+        _ -> assertFailure "relationship sessions query did not select FetchFull"
+      case Q.fetchPlan (Q.matching (Q.not_ (Q.allOf [Q.anyOf [Q.some Q.SessionClients (Q.eq F.ClientWidth 120)]])) Q.sessions) of
+        Q.FetchFull -> pure ()
+        _ -> assertFailure "nested relationship sessions query did not select FetchFull"
+      case Q.fetchPlan (Q.matching (Q.related Q.PaneWindow (Q.eq F.WindowZoomed True)) Q.panes) of
+        Q.FetchFull -> pure ()
+        _ -> assertFailure "related panes query did not select FetchFull"
+      case Q.fetchPlan Q.panes of
+        Q.FetchFull -> pure ()
+        _ -> assertFailure "panes did not select FetchFull"
+      snapshot <- checked Fixture.snapshot
+      Q.runStandaloneRows Q.nativeProfile Q.serverInfo [G.serverInfo snapshot]
+        @?= Q.runQuery snapshot Q.serverInfo
+      let sQuery = Q.matching (Q.eq F.SessionName "work") Q.sessions
+      Q.runStandaloneRows Q.nativeProfile sQuery (G.graphSessions (G.entities snapshot))
+        @?= Q.runQuery snapshot sQuery
   ]
 
 paneKey :: G.Pane -> Text

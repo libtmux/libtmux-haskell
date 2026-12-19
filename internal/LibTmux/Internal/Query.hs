@@ -13,6 +13,7 @@ module LibTmux.Internal.Query
   , sessions, windows, panes, windowLinks, paneOccurrences, clients, serverInfo
   , matching, orderBy, ascending, descending, limit
   , requirements, prepare, runQuery, runQueryWith, evaluateExpr
+  , FetchPlan (..), fetchPlan, runStandaloneRows
   ) where
 
 import Control.Monad (filterM, forM_, unless, when)
@@ -307,6 +308,46 @@ runQueryWith profile snapshot query@(Query source condition orders bound) = do
   let ordered = if null orders then rows else sortBy (compareRows orders) rows
   pure (maybe ordered (`takeNatural` ordered) bound)
 
+-- | Selective acquisition strategy for 'LibTmux.Query.fetch', retaining the
+-- row-type witness so callers avoid unsafe coercions.
+data FetchPlan row where
+  FetchEmpty :: FetchPlan row
+  FetchServerInfo :: FetchPlan G.ServerInfo
+  FetchSessions :: FetchPlan G.Session
+  FetchFull :: FetchPlan row
+
+-- | Choose the smallest acquisition profile capable of answering the query.
+fetchPlan :: Query row -> FetchPlan row
+fetchPlan query@(Query source _ _ bound)
+  | bound == Just 0 = FetchEmpty
+  | null (requirements query).relationshipNames = case source of
+      ServerInfo -> FetchServerInfo
+      Sessions -> FetchSessions
+      _ -> FetchFull
+  | otherwise = FetchFull
+
+-- | Validate, filter, order, and limit rows for a relationship-free query
+-- without constructing a full 'G.Snapshot'.
+runStandaloneRows :: EvaluatorProfile -> Query row -> [row] -> Either QueryError [row]
+runStandaloneRows profile query@(Query _ condition orders bound) initial = do
+  prepare profile query
+  rows <- filterM (evaluateStandalone condition) initial
+  let ordered = if null orders then rows else sortBy (compareRows orders) rows
+  pure (maybe ordered (`takeNatural` ordered) bound)
+
+evaluateStandalone :: Expr row -> row -> Either QueryError Bool
+evaluateStandalone expression row = case expression of
+  Equal field value -> Right (F.project field row == value)
+  OneOf field values -> Right (F.project field row `elem` values)
+  Contains field value -> Right (value `Text.isInfixOf` F.project field row)
+  NumberCompare field comparison value -> Right (compareNumber comparison (numberValue field row) value)
+  All values -> allM (`evaluateStandalone` row) values
+  Any values -> anyM (`evaluateStandalone` row) values
+  Not value -> not <$> evaluateStandalone value row
+  Quantified _ relation _ -> Left (RelationshipUnavailable (fst (manyDescriptor relation)))
+  Related relation _ -> Left (RelationshipUnavailable (fst (oneDescriptor relation)))
+  OptionalRelated relation _ -> Left (RelationshipUnavailable (fst (optionalDescriptor relation)))
+
 evaluateExpr :: G.Snapshot -> Expr row -> row -> Either QueryError Bool
 evaluateExpr snapshot expression row = case expression of
   Equal field value -> Right (F.project field row == value)
@@ -419,13 +460,9 @@ sourceRows snapshot = \case
 manyDescriptor :: ToMany parent child -> (Text, G.Snapshot -> parent -> Either G.LookupError [child])
 manyDescriptor = \case
   SessionLinks -> ("session.windowLinks", \snapshot row -> G.linksForSession (G.entities snapshot) row.ref)
-  SessionClients -> ("session.clients", \snapshot row -> Right
-    [ client | client <- G.clients snapshot, Just attachment <- [client.attachment]
-    , attachment.session.ref == row.ref ])
+  SessionClients -> ("session.clients", \snapshot row -> Right (G.clientsForSession snapshot row.ref))
   WindowPanes -> ("window.panes", \snapshot row -> G.panesForWindow (G.entities snapshot) row.ref)
-  WindowLinks -> ("window.windowLinks", \snapshot row -> do
-    _ <- G.lookupWindow (G.entities snapshot) row.ref
-    Right [link | link <- G.graphLinks (G.entities snapshot), link.window == row.ref])
+  WindowLinks -> ("window.windowLinks", \snapshot row -> G.linksForWindow (G.entities snapshot) row.ref)
   LinkPanes -> ("windowLink.panes", \snapshot row -> G.panesForWindow (G.entities snapshot) row.window)
 
 oneDescriptor :: ToOne parent child -> (Text, G.Snapshot -> parent -> Either G.LookupError child)

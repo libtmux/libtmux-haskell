@@ -13,9 +13,11 @@ module LibTmux.Internal.Graph
   , Session (..), Window (..), Pane (..), WindowLink (..), PaneOccurrence (..)
   , EntityGraph, GraphError (..), LookupError (..), assembleEntityGraph
   , graphSessions, graphWindows, graphPanes, graphLinks, graphOccurrences
-  , lookupSession, lookupWindow, lookupPane, lookupWindowLink, lookupPaneOccurrence, linksForSession, panesForWindow
+  , lookupSession, lookupWindow, lookupPane, lookupWindowLink, lookupPaneOccurrence
+  , linksForSession, linksForWindow, panesForWindow
   , ServerInfo (..), Client (..), ClientAttachment (..), ClientInput (..)
-  , Snapshot, serverInfo, entities, clients, assembleSnapshot
+  , Snapshot, serverInfo, entities, clients, clientsForSession, assembleSnapshot
+  , validateServerInfo, validateSession
   , CaptureInterval (..), captureInterval, stampSnapshot
   ) where
 
@@ -680,21 +682,26 @@ data ClientInput = ClientInput
 -- | Validated metadata, physical graph and attached-client observations.
 -- Construction checks every join and forces owned values. List processing
 -- and indexed lookup remain pure after the operational Server closes.
-data Snapshot = Snapshot !ServerInfo !EntityGraph ![Client] !(Maybe CaptureInterval)
+data Snapshot = Snapshot !ServerInfo !EntityGraph ![Client] !(Map SessionRef [Client]) !(Maybe CaptureInterval)
   deriving stock (Eq, Show)
 instance NFData Snapshot where
-  rnf (Snapshot info graph rows interval) = rnf info `seq` rnf graph `seq` rnf rows `seq` rnf interval
+  rnf (Snapshot info graph rows bySession interval) =
+    rnf info `seq` rnf graph `seq` rnf rows `seq` rnf bySession `seq` rnf interval
 
 -- | Daemon metadata captured with this graph.
 serverInfo :: Snapshot -> ServerInfo
-serverInfo (Snapshot info _ _ _) = info
+serverInfo (Snapshot info _ _ _ _) = info
 
 entities :: Snapshot -> EntityGraph
-entities (Snapshot _ graph _ _) = graph
+entities (Snapshot _ graph _ _ _) = graph
 
 -- | Captured attached clients in reported-name and PID order. Names may repeat.
 clients :: Snapshot -> [Client]
-clients (Snapshot _ _ rows _) = rows
+clients (Snapshot _ _ rows _ _) = rows
+
+-- | Captured clients attached to the given session, preserving 'clients' order.
+clientsForSession :: Snapshot -> SessionRef -> [Client]
+clientsForSession (Snapshot _ _ _ bySession _) ref = Map.findWithDefault [] ref bySession
 
 -- | Monotonic process-clock bounds around acquisition. These values describe
 -- an interval and do not promise an atomic observation or a wall-clock epoch.
@@ -709,14 +716,14 @@ instance NFData CaptureInterval where
 -- | Acquisition bounds attached to a live capture. An unstamped decoded
 -- profile stays private; an offline fixture has no external capture interval.
 captureInterval :: Snapshot -> Maybe CaptureInterval
-captureInterval (Snapshot _ _ _ interval) = interval
+captureInterval (Snapshot _ _ _ _ interval) = interval
 
 stampSnapshot :: Word64 -> Word64 -> Snapshot -> Either GraphError Snapshot
-stampSnapshot started finished (Snapshot info graph rows _)
+stampSnapshot started finished (Snapshot info graph rows bySession _)
   | started > finished = Left InvalidCaptureInterval
   | otherwise =
       let !interval = CaptureInterval started finished
-      in Right (Snapshot info graph rows (Just interval))
+      in Right (Snapshot info graph rows bySession (Just interval))
 
 data EntityGraph = EntityGraph
   { generation :: !Generation
@@ -725,13 +732,15 @@ data EntityGraph = EntityGraph
   , panes :: !(Map PaneRef Pane)
   , links :: !(Map (SessionRef, WindowIndex) WindowLink)
   , sessionLinks :: !(Map SessionRef [WindowLink])
+  , windowLinksByWindow :: !(Map WindowRef [WindowLink])
   , windowPanes :: !(Map WindowRef [Pane])
   }
   deriving stock (Eq, Show)
 instance NFData EntityGraph where
   rnf graph = rnf graph.generation `seq` rnf graph.sessions `seq`
     rnf graph.windows `seq` rnf graph.panes `seq` rnf graph.links `seq`
-    rnf graph.sessionLinks `seq` rnf graph.windowPanes
+    rnf graph.sessionLinks `seq` rnf graph.windowLinksByWindow `seq`
+    rnf graph.windowPanes
 
 -- | A reference that cannot resolve in the supplied immutable snapshot.
 -- Missing entities are distinct from a successfully observed empty relation.
@@ -774,7 +783,7 @@ assembleEntityGraph generation sessionRows windowRows paneRows linkRows = do
           device >= 0 && inode >= 0 && Bytes.length token == 32
         FixtureGeneration _ -> True
   unless valid (Left InvalidGeneration)
-  mapM_ checkSession sessionRows
+  mapM_ (validateSession generation) sessionRows
   mapM_ (checkWindowRef . (.ref)) windowRows
   mapM_ checkPane paneRows
   mapM_ checkLink linkRows
@@ -782,14 +791,17 @@ assembleEntityGraph generation sessionRows windowRows paneRows linkRows = do
   windows <- uniqueBy (.ref) ConflictingWindow windowRows
   panes <- uniqueBy (.ref) ConflictingPane paneRows
   links <- foldM insertLink Map.empty linkRows
-  let sessionLinks = Map.map (sortOn (\row -> (row.index, row.window))) $
-        Map.fromListWith (<>) [(row.session, [row]) | row <- Map.elems links]
+  let orderedLinks = Map.elems links
+      sessionLinks = Map.map (sortOn (\row -> (row.index, row.window))) $
+        Map.fromListWith (<>) [(row.session, [row]) | row <- orderedLinks]
+      windowLinksByWindow = Map.map reverse $
+        foldl' (\acc row -> Map.insertWith (<>) row.window [row] acc) Map.empty orderedLinks
       windowPanes = Map.map (sortOn (\row -> (row.index, row.ref))) $
         Map.fromListWith (<>) [(row.window, [row]) | row <- Map.elems panes]
-      graph = EntityGraph {generation, sessions, windows, panes, links, sessionLinks, windowPanes}
-      linkedWindows = Set.fromList [row.window | row <- Map.elems links]
+      graph = EntityGraph {generation, sessions, windows, panes, links, sessionLinks, windowLinksByWindow, windowPanes}
+      linkedWindows = Set.fromList [row.window | row <- orderedLinks]
   mapM_ (\row -> first InvalidReference
-    (lookupSession graph row.session >> lookupWindow graph row.window)) (Map.elems links)
+    (lookupSession graph row.session >> lookupWindow graph row.window)) orderedLinks
   mapM_ (\row -> first InvalidReference (lookupWindow graph row.window)) (Map.elems panes)
   void (foldM checkPaneIndex Set.empty (Map.elems panes))
   mapM_ (checkSessionSelection sessionLinks) (Map.keys sessions)
@@ -799,9 +811,6 @@ assembleEntityGraph generation sessionRows windowRows paneRows linkRows = do
     checkGeneration actual = unless (actual == generation) (Left (InvalidReference ForeignGeneration))
     checkSessionRef (SessionRef actual _) = checkGeneration actual
     checkWindowRef (WindowRef actual _) = checkGeneration actual
-    checkSession row = do
-      checkSessionRef row.ref
-      when (row.attached < 0) (Left (InvalidAttachedCount row.ref row.attached))
     checkPane row = do
       let PaneRef actual _ = row.ref
       checkGeneration actual
@@ -883,10 +892,31 @@ linksForSession graph ref = do
   _ <- lookupSession graph ref
   pure (Map.findWithDefault [] ref graph.sessionLinks)
 
+linksForWindow :: EntityGraph -> WindowRef -> Either LookupError [WindowLink]
+linksForWindow graph ref = do
+  _ <- lookupWindow graph ref
+  pure (Map.findWithDefault [] ref graph.windowLinksByWindow)
+
 panesForWindow :: EntityGraph -> WindowRef -> Either LookupError [Pane]
 panesForWindow graph ref = do
   _ <- lookupWindow graph ref
   pure (Map.findWithDefault [] ref graph.windowPanes)
+
+validateServerInfo :: Generation -> ServerInfo -> Either GraphError ()
+validateServerInfo expected info = do
+  unless (info.generation == expected) (Left (InvalidReference ForeignGeneration))
+  unless (positivePid info.pid && info.startedAt >= 0 && info.startedAt <= 9223372036854775807
+    && validString info.socketPath && not (Os.null info.socketPath)
+    && either (const False) (const True) (Version.requireSupported info.version)) (Left InvalidServerInfo)
+  where
+    positivePid value = value > 0 && value <= toInteger (maxBound @CInt)
+    validString value = Os.length value <= 1048576 && not (any ((== '\NUL') . Os.toChar) (Os.unpack value))
+
+validateSession :: Generation -> Session -> Either GraphError ()
+validateSession expected row = do
+  let SessionRef actual _ = row.ref
+  unless (actual == expected) (Left (InvalidReference ForeignGeneration))
+  when (row.attached < 0) (Left (InvalidAttachedCount row.ref row.attached))
 
 -- | Resolve the attached listing against its captured graph. A detached Client
 -- keeps the resolved observations even after later selection or name reuse.
@@ -894,12 +924,14 @@ panesForWindow graph ref = do
 -- neither is reconstructed from the other.
 assembleSnapshot :: ServerInfo -> EntityGraph -> [ClientInput] -> Either GraphError Snapshot
 assembleSnapshot info graph inputs = do
-  unless (info.generation == graph.generation) (Left (InvalidReference ForeignGeneration))
-  unless (positivePid info.pid && info.startedAt >= 0 && info.startedAt <= 9223372036854775807
-    && validString info.socketPath && not (Os.null info.socketPath)
-    && either (const False) (const True) (Version.requireSupported info.version)) (Left InvalidServerInfo)
+  validateServerInfo graph.generation info
   rows <- mapM hydrate inputs
-  let snapshot = Snapshot info graph (sortOn (\row -> (row.name, row.pid)) rows) Nothing
+  let orderedClients = sortOn (\row -> (row.name, row.pid)) rows
+      bySession = Map.map reverse $
+        foldl' (\acc client -> case client.attachment of
+          Just attachment -> Map.insertWith (<>) attachment.session.ref [client] acc
+          Nothing -> acc) Map.empty orderedClients
+      snapshot = Snapshot info graph orderedClients bySession Nothing
   snapshot `deepseq` Right snapshot
   where
     unsigned value = value >= 0 && value <= 4294967295
