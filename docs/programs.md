@@ -221,7 +221,10 @@ Zombies, uninterruptible members, changed tmux ownership or failed cleanup may
 leave an incomplete owner. Processes that create a new group or session escape
 this contract. A scope does not claim exhaustive process-tree accounting.
 
-Catch exceptions with their `ExceptionContext` when cleanup must be retried.
+`ProgramError` and `CapabilityError` are subtypes of `TmuxException`, so
+`tryTmux` catches both (as `ProgramFailed` and `CapabilityFailed`) while
+narrow handlers continue to work. Catch exceptions with their
+`ExceptionContext` when cleanup must be retried.
 `programRecoveries` retrieves `ProgramRecovery` owners;
 `programCleanupFailure` retains the cleanup cause alongside the original body
 exception. `inspectProgramCleanup` reads local metadata without tmux IO.

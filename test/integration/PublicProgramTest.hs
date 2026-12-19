@@ -45,10 +45,18 @@ discovery = testCase "daemon discovery and refusal precede application effects" 
         if Cap.supports (Tmux.serverCapabilities server) Cap.ManagedPrograms
           then Tmux.runProgram server (options "/bin/true" []) >>= \result ->
             result.programExit @?= Program.ProgramExited 0
-          else try @Cap.CapabilityError (Tmux.runProgram server (options "/bin/true" [])) >>= \case
-            Left (Cap.CapabilityUnavailable Cap.ManagedPrograms version) ->
-              version @?= (Tmux.serverInfo before).version
-            _ -> assertFailure "unsupported daemon admitted an application"
+          else do
+            try @Cap.CapabilityError (Tmux.runProgram server (options "/bin/true" [])) >>= \case
+              Left (Cap.CapabilityUnavailable Cap.ManagedPrograms version) ->
+                version @?= (Tmux.serverInfo before).version
+              _ -> assertFailure "unsupported daemon admitted an application"
+            Tmux.tryTmux (Tmux.runProgram server (options "/bin/true" [])) >>= \case
+              Left (ExceptionWithContext _ (Tmux.CapabilityFailed (Cap.CapabilityUnavailable Cap.ManagedPrograms version))) ->
+                version @?= (Tmux.serverInfo before).version
+              other -> assertFailure ("tryTmux missed CapabilityError: " <> show other)
+        Tmux.tryTmux (Tmux.runProgram server (options "" [])) >>= \case
+          Left (ExceptionWithContext _ (Tmux.ProgramFailed (Program.InvalidProgramOptions _))) -> pure ()
+          other -> assertFailure ("tryTmux missed InvalidProgramOptions: " <> show other)
         borrowedOnly server
 
 applications :: TestTree

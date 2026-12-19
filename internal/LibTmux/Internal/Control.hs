@@ -23,7 +23,7 @@ import LibTmux.Id (WindowId, parseWindowId)
 import LibTmux.Internal.ControlFrames qualified as F
 import LibTmux.Internal.Process qualified as P
 import LibTmux.Internal.Process.Native qualified as N
-import LibTmux.Internal.Scope (operational)
+import LibTmux.Internal.Scope (ControlEnd (..), ControlError (..), operational)
 import System.Timeout (timeout)
 
 -- | Set the maximum number of queued events and whether to receive native
@@ -45,28 +45,6 @@ data ControlEvent
   | ControlNotification !ByteString
   | UnframedOutput !ByteString
   deriving stock (Eq)
-
--- | A terminal result. Pending events are delivered before this result.
-data ControlEnd
-  = ControlClosed
-  | ControlExited !ByteString
-  | ControlOverflow
-  | ControlFramingFailed
-  | ControlClientLost
-  deriving stock (Eq, Show)
-
--- | Opening or retiring the client failed. A cleanup failure can carry a
--- 'ControlRecovery' in its exception context.
-data ControlError
-  = InvalidControlCapacity !Int
-  | ControlAttachRejected
-  | ControlAttachTimedOut
-  | ControlSessionMismatch
-  | ControlAttachEnded !ControlEnd
-  | ControlCleanupIncomplete
-  deriving stock (Eq, Show)
-
-instance Exception ControlError
 
 data Control = Control !(TBQueue ControlEvent) !(TVar (Maybe ControlEnd))
 
@@ -131,7 +109,7 @@ withControlClient = withControlClientUsing P.defaultHooks 1000000
 withControlClientUsing :: P.Hooks -> Int -> P.Pool -> N.Spec -> Int -> ByteString
   -> ControlOptions -> (Control -> IO a) -> IO a
 withControlClientUsing hooks cleanupDuration pool spec duration session options action = mask $ \restore -> do
-  validateControlOptions options
+  operational (validateControlOptions options)
   let capacity = options.eventCapacity
   queue <- newTBQueueIO (fromIntegral capacity)
   ended <- newTVarIO Nothing
@@ -204,7 +182,7 @@ instance Exception StopReader
 
 retire :: ControlRecovery -> Either (ExceptionWithContext SomeException) a -> IO a
 retire owner result = do
-  cleaned <- tryWithContext @SomeException (resumeControlCleanup owner)
+  cleaned <- tryWithContext @SomeException (operational (resumeControlCleanup owner))
   let own context = Context.addExceptionAnnotation owner context
   case (result, cleaned) of
     (Right value, Right True) -> pure value

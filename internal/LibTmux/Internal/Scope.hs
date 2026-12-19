@@ -1,6 +1,7 @@
 -- | Exception and recovery policy for an owned Runtime scope.
 module LibTmux.Internal.Scope
   ( TmuxException (..), CleanupStatus (..), CleanupRecovery
+  , ControlEnd (..), ControlError (..), ProgramError (..), CapabilityError (..)
   , ConfigurationProblem (..), TimeoutKind (..), ObservationProblem (..)
   , CleanupActions (..), customCleanupRecovery, observed
   , runScope, runServerScope, cleanupRecoveries, cleanupFailure, cleanupObservation, inspectCleanup, resumeCleanup
@@ -14,6 +15,7 @@ import Control.Exception.Context qualified as Context
 import Data.ByteString (ByteString)
 import Data.Maybe (catMaybes, isJust)
 import Data.Text (Text)
+import LibTmux.Internal.Capabilities (Capability)
 import LibTmux.Internal.Command (ArgumentError)
 import LibTmux.Internal.Graph (GraphError)
 import LibTmux.Internal.Process qualified as P
@@ -47,10 +49,70 @@ data TmuxException
   | MutationRejected !ByteString -- ^ tmux rejected the primary command; bounded diagnostic bytes.
   | MutationAppliedWithErrors !ByteString -- ^ The primary command ran, then a command hook failed.
   | MutationTimedOut -- ^ The deadline elapsed; a correlated recovery may retain an unknown outcome.
+  | ControlFailed !ControlError -- ^ Control-mode attachment, framing or retirement failed.
+  | ProgramFailed !ProgramError -- ^ Managed program options, execution or retirement failed.
+  | CapabilityFailed !CapabilityError -- ^ Connected daemon lacks a required capability.
   | OperationFailed !SomeException -- ^ Synchronous backend failure with its original cause.
   | CleanupFailed !CleanupStatus !(Maybe SomeException) -- ^ Cleanup remained incomplete or its worker could not start.
   deriving stock (Show)
 instance Exception TmuxException
+
+-- | A terminal control-stream result. Pending events are delivered before this result.
+data ControlEnd
+  = ControlClosed
+  | ControlExited !ByteString
+  | ControlOverflow
+  | ControlFramingFailed
+  | ControlClientLost
+  deriving stock (Eq, Show)
+
+-- | Opening or retiring a control client failed. A cleanup failure can carry a
+-- @ControlRecovery@ in its exception context. Caught by both t'ControlError'
+-- handlers and @tryTmux@ (as 'ControlFailed').
+data ControlError
+  = InvalidControlCapacity !Int
+  | ControlAttachRejected
+  | ControlAttachTimedOut
+  | ControlSessionMismatch
+  | ControlAttachEnded !ControlEnd
+  | ControlCleanupIncomplete
+  deriving stock (Eq, Show)
+
+instance Exception ControlError where
+  toException = toException . ControlFailed
+  fromException problem = case fromException problem of
+    Just (ControlFailed err) -> Just err
+    _ -> Nothing
+
+-- | Program-specific failures. Existing native command failures also retain
+-- their ordinary correlated recovery. Async exceptions keep their class.
+-- Caught by both t'ProgramError' handlers and @tryTmux@ (as 'ProgramFailed').
+data ProgramError
+  = InvalidProgramOptions !Text -- ^ Invalid argv, environment, host-shell selection or bounds; no application was created.
+  | ProgramClosed -- ^ The interactive owning scope has begun cleanup.
+  | ProgramObservationLost !Text -- ^ Daemon, pane generation or required exit evidence was lost.
+  | ProgramCleanupIncomplete -- ^ Cleanup has not proved all owned obligations retired.
+  | ProgramHostUnsupported !Int -- ^ Host pidfd process-group support probe failed, with its errno.
+  | ProgramBootstrapUnavailable -- ^ The selected Bash path cannot provide dynamic descriptors, timed reads and descriptor closure.
+  | ProgramTimedOut -- ^ The owning execution deadline elapsed; cleanup was initiated.
+  deriving stock (Eq, Show)
+
+instance Exception ProgramError where
+  toException = toException . ProgramFailed
+  fromException problem = case fromException problem of
+    Just (ProgramFailed err) -> Just err
+    _ -> Nothing
+
+-- | An unavailable operation and the actual daemon release.
+-- Caught by both t'CapabilityError' handlers and @tryTmux@ (as 'CapabilityFailed').
+data CapabilityError = CapabilityUnavailable !Capability !Version.TmuxVersion
+  deriving stock (Eq, Show)
+
+instance Exception CapabilityError where
+  toException = toException . CapabilityFailed
+  fromException problem = case fromException problem of
+    Just (CapabilityFailed err) -> Just err
+    _ -> Nothing
 
 -- | Which public setting supplied an invalid deadline.
 data TimeoutKind = CaptureTimeout | MutationTimeout | PaneWaitTimeout | PaneStateWaitTimeout | OwnedOperationTimeout
