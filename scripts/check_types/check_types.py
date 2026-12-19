@@ -53,6 +53,7 @@ ACCEPTED = (
     "test/compile-pass/MutationApi.hs",
     "test/compile-pass/CreationApi.hs",
     "test/compile-pass/ErrorApi.hs",
+    "test/compile-pass/OptionsApi.hs",
 )
 REJECTED = (
     Rejection("test/compile-fail/QueryFieldConstructor.hs", 76037, "PaneActive"),
@@ -81,6 +82,13 @@ REJECTED = (
     Rejection("test/compile-fail/CreationEmptyArgv.hs", 83865, "NonEmpty"),
     Rejection("test/compile-fail/CreationConstructor.hs", 1928, "CreatedSession"),
     Rejection("test/compile-fail/CreationEmptyPane.hs", 76037, "EmptyPane"),
+    Rejection(
+        "test/compile-fail/OptionWrongScope.hs",
+        39999,
+        "OptionTargetFor",
+    ),
+    Rejection("test/compile-fail/OptionWrongValue.hs", 83865, "Bool"),
+    Rejection("test/compile-fail/OptionKeyCoercion.hs", 18872, "coerce"),
 )
 
 

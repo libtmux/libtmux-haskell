@@ -97,6 +97,24 @@ tests = testGroup "public control notifications"
           Left ThreadKilled -> pure ()
           other -> assertFailure ("operational altered async exception: " <> show other)
 
+  , testCase "emits typed window, session and layout events from real tmux actions" $
+      withServer $ \_ server session _ ->
+        Tmux.withControl server session Tmux.defaultControlOptions $ \stream -> do
+          Tmux.renameSession server session "typed-events"
+          created <- Tmux.createWindow server (Creation.NextFree session) Creation.defaultWindowOptions
+          Tmux.killWindow server created.window
+          let sid = Tmux.sessionId session
+              wid = Tmux.windowId created.window
+              waitFor seen@(r, a, c) = if r && a && c then pure () else
+                bounded (atomically (Tmux.readControlEvent stream)) >>= \case
+                  Right (Tmux.SessionRenamed got "typed-events") | got == sid -> waitFor (True, a, c)
+                  Right (Tmux.WindowAdd w) | w == wid -> waitFor (r, True, c)
+                  Right (Tmux.WindowClose w) | w == wid -> waitFor (r, a, True)
+                  Right (Tmux.UnlinkedWindowClose w) | w == wid -> waitFor (r, a, True)
+                  Right _ -> waitFor seen
+                  Left reason -> fail ("stream ended before typed events: " <> show reason)
+          waitFor (False, False, False)
+
   , testCase "daemon exit ends the stream and retires its reader" $
       withServer $ \fixture server session _ -> withWitness $ \remember ->
         Tmux.withControl server session Tmux.defaultControlOptions $ \stream -> do
@@ -481,10 +499,9 @@ awaitEnd stream = atomically (Tmux.readControlEvent stream) >>= \case
 awaitPaneOutput :: Tmux.Control -> Tmux.PaneId -> IO ()
 awaitPaneOutput stream pane = loop ""
   where
-    prefix = "%output " <> Utf8.encodeUtf8 (Tmux.renderPaneId pane) <> " "
     needle = "pane-stream"
     loop carried = atomically (Tmux.readControlEvent stream) >>= \case
-      Right (Tmux.ControlNotification line) | Just fragment <- Bytes.stripPrefix prefix line -> do
+      Right (Tmux.PaneOutput observed fragment) | observed == pane -> do
         let combined = carried <> fragment
         if needle `Bytes.isInfixOf` combined then pure ()
         else loop (Bytes.drop (max 0 (Bytes.length combined + 1 - Bytes.length needle)) combined)

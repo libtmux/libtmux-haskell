@@ -9,7 +9,7 @@ module LibTmux.Capabilities
   ( Capability (..), CapabilityInfo (..), CapabilityHandling (..)
   , Capabilities, CapabilityError (..)
   , capabilitiesFor, daemonVersion, capabilityInfo, capabilityRegistry
-  , supports, requireCapability, capabilityManifest
+  , supports, requireCapability, breakPaneDefaultNameQuirk, capabilityManifest
   ) where
 
 import LibTmux.Internal.Capabilities

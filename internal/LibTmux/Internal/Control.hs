@@ -18,8 +18,8 @@ import Control.Monad (unless, void, when)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as Bytes
 import Data.IORef (newIORef, readIORef, writeIORef)
-import Data.Text.Encoding qualified as Utf8
-import LibTmux.Id (WindowId, parseWindowId)
+import LibTmux.Internal.ControlEvent
+  ( ControlEvent (..), parseControlNotification )
 import LibTmux.Internal.ControlFrames qualified as F
 import LibTmux.Internal.Process qualified as P
 import LibTmux.Internal.Process.Native qualified as N
@@ -37,14 +37,6 @@ data ControlOptions = ControlOptions
 -- | Observe structural notifications with a 32-event queue.
 defaultControlOptions :: ControlOptions
 defaultControlOptions = ControlOptions 32 False
-
--- | Rename events identify the physical window and carry tmux's serialized
--- name. Other notifications and unsolicited text retain their native bytes.
-data ControlEvent
-  = WindowRenamed !WindowId !ByteString
-  | ControlNotification !ByteString
-  | UnframedOutput !ByteString
-  deriving stock (Eq)
 
 data Control = Control !(TBQueue ControlEvent) !(TVar (Maybe ControlEnd))
 
@@ -200,10 +192,4 @@ enqueue queue event terminal = do
   else writeTBQueue queue event >> pure True
 
 notification :: ByteString -> ControlEvent
-notification line = case Bytes.stripPrefix "%window-renamed " line of
-  Just arguments
-    | let (nativeId, label) = Bytes.break (== 32) arguments
-    , not (Bytes.null label)
-    , Right text <- Utf8.decodeUtf8' nativeId
-    , Right ident <- parseWindowId text -> WindowRenamed ident (Bytes.drop 1 label)
-  _ -> ControlNotification line
+notification = parseControlNotification

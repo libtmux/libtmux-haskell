@@ -75,6 +75,29 @@ tests = testGroup "public settings"
         Tmux.unsetHook server local event
         Tmux.readHook server local event >>= (@?= Nothing)
 
+  , testCase "typed OptionKey operations round-trip across server, session, window, pane and user stores" $
+      withSettings $ \_ server session window pane -> do
+        let sessionStore = Tmux.SessionStoreAt session
+            windowStore = Tmux.WindowStoreAt window
+            paneStore = Tmux.PaneStoreAt pane
+        Tmux.setTypedOption server Tmux.ServerStore Tmux.optBufferLimit 30
+        Tmux.readTypedOption server Tmux.ServerStore Tmux.LocalOption Tmux.optBufferLimit >>= (@?= Just 30)
+        Tmux.setTypedOption server sessionStore Tmux.optMouse True
+        Tmux.readTypedOption server sessionStore Tmux.LocalOption Tmux.optMouse >>= (@?= Just True)
+        Tmux.setTypedOption server sessionStore Tmux.optStatusLeft "typed #{pid}"
+        Tmux.readTypedOption server sessionStore Tmux.LocalOption Tmux.optStatusLeft >>= (@?= Just "typed #{pid}")
+        Tmux.unsetTypedOption server sessionStore Tmux.optStatusLeft
+        Tmux.readTypedOption server sessionStore Tmux.LocalOption Tmux.optStatusLeft >>= (@?= Nothing)
+        Tmux.setTypedOption server windowStore Tmux.optRemainOnExit (Tmux.OptionChoice "off")
+        Tmux.setTypedOption server paneStore Tmux.optRemainOnExit (Tmux.OptionChoice "on")
+        Tmux.readTypedOption server windowStore Tmux.LocalOption Tmux.optRemainOnExit >>= (@?= Just (Tmux.OptionChoice "off"))
+        Tmux.readTypedOption server paneStore Tmux.LocalOption Tmux.optRemainOnExit >>= (@?= Just (Tmux.OptionChoice "on"))
+        key <- either (assertFailure . show) pure (Tmux.userOption "@typed-roundtrip")
+        Tmux.setTypedOption server paneStore key "bytes"
+        Tmux.readTypedOption server paneStore Tmux.LocalOption key >>= (@?= Just "bytes")
+        Tmux.unsetTypedOption server paneStore key
+        Tmux.readTypedOption server paneStore Tmux.LocalOption key >>= (@?= Nothing)
+
   , testCase "a missing local scope and a failed after-hook are distinct failures" $
       withSettings $ \fixture server _ _ _ -> do
         created <- Tmux.createSession server (Creation.defaultSessionOptions {Creation.name = Just "short-settings"})

@@ -24,6 +24,8 @@ claim arrays are empty. Query the Haskell registry for those operations.
 [Control notifications](control.md) use the attach flags introduced in
 [tmux 3.2](https://github.com/tmux/tmux/blob/bc4681c83d612a3d9609dd609e7d89b035b25dd5/cmd-attach-session.c).
 The library's daemon admission floor remains 3.3a.
+`breakPaneDefaultNameQuirk` records the tmux 3.7 `break-pane` receipt quirk
+in `LibTmux.Capabilities`.
 
 The unit suite compares the generated manifest byte for byte. The integration
 suite checks daemon-bound discovery and Program refusal before effects.

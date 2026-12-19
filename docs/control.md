@@ -40,9 +40,16 @@ The default queue holds 32 events. Set `eventCapacity` from 1 through 128.
 Inspect an available result with `pollControlEvent` or combine a blocking
 read with other STM actions.
 
-A rename names the physical window and carries the serialized name from tmux.
-Other native notifications retain their bytes. Set `includePaneOutput` to
-receive pane output records as well. The stream exposes only observations.
+`ControlEvent` parses tmux 3.3a through 3.8 notifications into typed
+constructors (`WindowRenamed`, `WindowAdd`, `WindowClose`,
+`WindowPaneChanged`, `LayoutChange`, `SessionChanged`, `SessionRenamed`,
+`SessionWindowChanged`, `SessionsChanged`, `ClientSessionChanged`,
+`ClientDetached`, `PaneModeChanged`, `PasteBufferChanged`,
+`PasteBufferDeleted`, `PanePaused`, `PaneContinued`). Set `includePaneOutput`
+to receive octal-unescaped `PaneOutput` and `ExtendedPaneOutput` payloads.
+Unrecognized or malformed `%` notifications keep their exact bytes in
+`UnknownNotification`, and non-`%` lines keep theirs in `UnframedOutput`.
+The stream exposes only observations.
 The attached client does not count toward layout sizing or update the session
 environment. tmux counts the attachment and can run attach hooks.
 

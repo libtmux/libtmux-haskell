@@ -1,5 +1,6 @@
 module OptionCatalogueTest (tests) where
 
+import Control.Monad (forM_)
 import Data.Text (Text)
 import LibTmux.Capabilities (Capabilities, capabilitiesFor)
 import LibTmux.Options
@@ -36,6 +37,49 @@ tests = testGroup "tmux option and hook catalogue"
       length (knownHooks old) @?= 65
       length (knownOptions latest) @?= 183
       length (knownHooks latest) @?= 89
+  , testCase "releases newer than 3.8 reuse the latest catalogued table" $ do
+      latest <- capabilities "3.8"
+      forM_ ["3.9", "next-3.9", "4.0"] $ \raw -> do
+        newer <- capabilities raw
+        length (knownOptions newer) @?= length (knownOptions latest)
+        length (knownHooks newer) @?= length (knownHooks latest)
+        lookupOption newer "remain-on-exit" @?= lookupOption latest "remain-on-exit"
+        lookupHook newer "pane-created" @?= lookupHook latest "pane-created"
+  , testCase "typed built-in OptionKey tokens match OptionTable across 3.3a and 3.8" $ do
+      old <- capabilities "3.3a"
+      latest <- capabilities "3.8"
+      let checks =
+            [ (optionKeyName optBufferLimit, NumberKind, [ServerScope])
+            , (optionKeyName optDefaultTerminal, StringKind, [ServerScope])
+            , (optionKeyName optEscapeTime, NumberKind, [ServerScope])
+            , (optionKeyName optFocusEvents, FlagKind, [ServerScope])
+            , (optionKeyName optBaseIndex, NumberKind, [SessionScope])
+            , (optionKeyName optHistoryLimit, NumberKind, [SessionScope])
+            , (optionKeyName optMouse, FlagKind, [SessionScope])
+            , (optionKeyName optRenumberWindows, FlagKind, [SessionScope])
+            , (optionKeyName optStatusLeft, StringKind, [SessionScope])
+            , (optionKeyName optStatusRight, StringKind, [SessionScope])
+            , (optionKeyName optStatusPosition, ChoiceKind, [SessionScope])
+            , (optionKeyName optStatus, ChoiceKind, [SessionScope])
+            , (optionKeyName optDetachOnDestroy, ChoiceKind, [SessionScope])
+            , (optionKeyName optAggressiveResize, FlagKind, [WindowScope])
+            , (optionKeyName optAutomaticRename, FlagKind, [WindowScope])
+            , (optionKeyName optModeKeys, ChoiceKind, [WindowScope])
+            , (optionKeyName optPaneBaseIndex, NumberKind, [WindowScope])
+            , (optionKeyName optAllowRename, FlagKind, [WindowScope, PaneScope])
+            , (optionKeyName optRemainOnExit, ChoiceKind, [WindowScope, PaneScope])
+            , (optionKeyName optSynchronizePanes, FlagKind, [WindowScope, PaneScope])
+            ]
+      forM_ [old, latest] $ \caps ->
+        forM_ checks $ \(name, kind, scopes) -> do
+          info <- require (lookupOption caps name)
+          info.optionShape @?= Scalar
+          info.optionKind @?= kind
+          info.optionScopes @?= scopes
+      optionKeyName <$> userOption "@typed_key-1.a" @?= Right "@typed_key-1.a"
+      optionKeyName <$> userOption "plain" @?= Left (InvalidUserOptionName "plain")
+      optionKeyName <$> userOption "@" @?= Left (InvalidUserOptionName "@")
+      optionKeyName <$> userOption "@bad name" @?= Left (InvalidUserOptionName "@bad name")
   ]
 
 checkKind :: Maybe OptionInfo -> OptionKind -> Assertion
