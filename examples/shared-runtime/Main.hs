@@ -14,7 +14,7 @@ main :: IO ()
 main = do
   snapshot <- Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \owned -> do
     _ <- Tmux.createSession owned Creation.defaultSessionOptions
-      {Creation.process = Creation.ShellCommand "exec /bin/cat -"}
+      {Creation.process = Creation.shellCommand "exec /bin/cat -"}
     initial <- Tmux.capture owned
     let config = Tmux.serverConfig (Tmux.serverInfo initial).socketPath
     Tmux.withRuntime $ \runtime ->

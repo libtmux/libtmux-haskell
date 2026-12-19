@@ -14,7 +14,8 @@ For Hackage account setup, candidate uploads and version-tag publication, read
 ## Package and dependency policy
 
 This repository develops a native core. Keep the existing `libtmux-haskell`
-core package at the repository root. Register any additional package explicitly in the root `cabal.project`.
+core package at the repository root. Register any additional package explicitly
+in the root `cabal.project`.
 [Multi-package Cabal projects](https://cabal.readthedocs.io/en/stable/cabal-project-description-file.html#specifying-the-local-packages)
 resolve local package dependencies together. An additional package depends on
 the core's public API; the core must not depend on it. Add another package only
@@ -40,7 +41,8 @@ actually exercised compilers in `tested-with`; Cabal treats that field as test
 metadata, not a solver constraint. Keep reproducibility pins in the toolchain
 file and project configuration.
 
-Use a current GHC and Cabal that satisfy the [package bounds](../libtmux-haskell.cabal).
+Use a current GHC and Cabal that satisfy the
+[package bounds](../libtmux-haskell.cabal).
 The package declares its language edition and dependency minimums there.
 [.tool-versions](../.tool-versions) records the exact configuration exercised
 by CI; it does not restrict users to those patch versions.
@@ -298,7 +300,8 @@ The integration and archive runners establish `withSandbox` before starting
 workers. It clears `TMUX`, `TMUX_PANE`, `LIBTMUX_SOCKET` and
 `LIBTMUX_SOCKET_PATH`, and exports the same private, owner-only directory as
 `TMUX_TMPDIR` and `LIBTMUX_TEST_SANDBOX`. The fixture refuses a missing marker
-and keeps every socket path under 100 bytes. Address the owned socket explicitly.
+and keeps every socket path under 100 bytes. Address the owned socket
+explicitly.
 
 Clean up only the server, clients, processes, and files owned by that run,
 including after failure or cancellation. Verify that the owned server exits.
@@ -316,7 +319,8 @@ API contract.
   the pidfd the kernel creates with each child, signals and collects only
   through that pidfd, and waits on private duplicates. No signal reaches a
   recycled PID, no wait uses a recycled descriptor number and no other child
-  is reaped. Nothing else in the test process may reap children it did not start.
+  is reaped. Nothing else in the test process may reap children it did not
+  start.
 - Retirement: the fixture sends SIGTERM, then SIGKILL, waiting at most two
   seconds after each. A daemon or client that survives both stays owned, with
   its pidfd open and its fixture's directory in place.
@@ -336,7 +340,8 @@ drained concurrently by readers that are joined before retirement closes the
 pipes, and a client's failure, cancellation and refused start keep the
 caller's exception. Earlier daemon
 acquisition, cancellation before creation or its first output, and additional
-descendants remain separate qualification work. No numeric PID is used to signal a pane.
+descendants remain separate qualification work. No numeric PID is used to
+signal a pane.
 
 Private socket-pin cases also require writable `/dev/shm` on a different
 filesystem from `/tmp` for the cross-device refusal check. They create and

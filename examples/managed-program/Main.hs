@@ -22,7 +22,7 @@ main = Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \server -> do
     (die "This example requires connected tmux 3.8 or newer")
   _ <- Tmux.createSession server Creation.defaultSessionOptions
     { Creation.name = Just "bystander"
-    , Creation.process = Creation.ShellCommand "exec /bin/cat -"
+    , Creation.process = Creation.shellCommand "exec /bin/cat -"
     }
   before <- Tmux.capture server
   result <- Tmux.runProgram server (settings "/bin/sh"

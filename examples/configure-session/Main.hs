@@ -12,7 +12,7 @@ import System.Exit (die)
 main :: IO ()
 main = do
   let options = Creation.defaultSessionOptions
-        { Creation.process = Creation.ShellCommand "exec /bin/cat"
+        { Creation.process = Creation.shellCommand "exec /bin/cat"
         }
   Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \server ->
     bracket
