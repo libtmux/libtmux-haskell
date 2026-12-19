@@ -14,6 +14,7 @@ import Data.Text.Encoding qualified as Utf8
 import Data.Word (Word64, Word8)
 import LibTmux.Id
   ( PaneId, SessionId, WindowId, parsePaneId, parseSessionId, parseWindowId )
+import LibTmux.Value (WindowIndex, mkWindowIndex)
 
 -- | Typed control-mode event covering tmux 3.3a through 3.8 notifications.
 -- Pane output payloads are octal-unescaped to native bytes. Unknown or
@@ -41,6 +42,9 @@ data ControlEvent
   | PasteBufferDeleted !ByteString
   | PanePaused !PaneId
   | PaneContinued !PaneId
+  | SubscriptionChanged !ByteString !SessionId !(Maybe WindowId) !(Maybe WindowIndex) !(Maybe PaneId) !ByteString
+  | ServerMessage !ByteString
+  | ConfigError !ByteString
   | UnknownNotification !ByteString
   | UnframedOutput !ByteString
   deriving stock (Eq)
@@ -61,9 +65,26 @@ parseControlNotification line
   , Just pane <- parsePane rawPane
   , Just (rawAge, afterAge) <- splitOnce afterPane
   , Just age <- parseWord64 rawAge
-  , Just payload <- Bytes.stripPrefix ": " afterAge
+  , Just payload <- stripExtendedHeader afterAge
   , Just bytes <- unescapeControlOutput payload =
       ExtendedPaneOutput pane age bytes
+  | Just rest <- Bytes.stripPrefix "%subscription-changed " line
+  , Just (name, afterName) <- splitOnce rest
+  , not (Bytes.null name)
+  , Just (rawSession, afterSession) <- splitOnce afterName
+  , Just session <- parseSession rawSession
+  , Just (rawWindow, afterWindow) <- splitOnce afterSession
+  , Just mWindow <- parseOptionalWindow rawWindow
+  , Just (rawIndex, afterIndex) <- splitOnce afterWindow
+  , Just mIndex <- parseOptionalWindowIndex rawIndex
+  , Just (rawPane, afterPane) <- splitOnce afterIndex
+  , Just mPane <- parseOptionalPane rawPane
+  , Just value <- Bytes.stripPrefix ": " afterPane =
+      SubscriptionChanged name session mWindow mIndex mPane value
+  | Just msg <- Bytes.stripPrefix "%message " line =
+      ServerMessage msg
+  | Just err <- Bytes.stripPrefix "%config-error " line =
+      ConfigError err
   | Just rawWindow <- Bytes.stripPrefix "%window-add " line
   , Just window <- parseWindow rawWindow =
       WindowAdd window
@@ -189,6 +210,27 @@ parsePane :: ByteString -> Maybe PaneId
 parsePane bytes = case Utf8.decodeUtf8' bytes of
   Right text -> either (const Nothing) Just (parsePaneId text)
   Left _ -> Nothing
+
+stripExtendedHeader :: ByteString -> Maybe ByteString
+stripExtendedHeader input = case Bytes.stripPrefix ": " input of
+  Just payload -> Just payload
+  Nothing -> case splitOnce input of
+    Just (token, rest) | not (Bytes.null token) -> stripExtendedHeader rest
+    _ -> Nothing
+
+parseOptionalWindow :: ByteString -> Maybe (Maybe WindowId)
+parseOptionalWindow "-" = Just Nothing
+parseOptionalWindow raw = Just <$> parseWindow raw
+
+parseOptionalWindowIndex :: ByteString -> Maybe (Maybe WindowIndex)
+parseOptionalWindowIndex "-" = Just Nothing
+parseOptionalWindowIndex raw = do
+  num <- parseWord64 raw
+  either (const Nothing) (Just . Just) (mkWindowIndex (toInteger num))
+
+parseOptionalPane :: ByteString -> Maybe (Maybe PaneId)
+parseOptionalPane "-" = Just Nothing
+parseOptionalPane raw = Just <$> parsePane raw
 
 parseWord64 :: ByteString -> Maybe Word64
 parseWord64 bytes

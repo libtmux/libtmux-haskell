@@ -70,6 +70,31 @@ def collect(
     return stream_output(process.stdout, out), stream_output(process.stderr, err)
 
 
+def popen(
+    args: Command,
+    *,
+    stdin: int | None = None,
+    stdout: int | None = None,
+    stderr: int | None = None,
+    text: bool = False,
+    cwd: Path | None = None,
+    env: Mapping[str, str] | None = None,
+    pass_fds: Sequence[int] = (),
+) -> subprocess.Popen[Any]:
+    """Start ``args`` in its own process group so callers can stop the group."""
+    return subprocess.Popen(
+        args,
+        start_new_session=True,
+        stdin=stdin,
+        stdout=stdout,
+        stderr=stderr,
+        text=text,
+        cwd=cwd,
+        env=env,
+        pass_fds=pass_fds,
+    )
+
+
 def run(
     args: Command,
     *,
@@ -79,6 +104,7 @@ def run(
     text: bool = False,
     cwd: Path | None = None,
     env: Mapping[str, str] | None = None,
+    stdin: int | None = None,
     stdout: int | None = None,
     stderr: int | None = None,
     pass_fds: Sequence[int] = (),
@@ -90,12 +116,12 @@ def run(
     """
     if capture_output:
         stdout = stderr = subprocess.PIPE
-    with subprocess.Popen(
+    with popen(
         args,
-        start_new_session=True,
         text=text,
         cwd=cwd,
         env=env,
+        stdin=stdin,
         stdout=stdout,
         stderr=stderr,
         pass_fds=pass_fds,

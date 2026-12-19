@@ -33,6 +33,9 @@ classifyEvent = \case
   Control.PasteBufferDeleted _ -> "buf-del"
   Control.PanePaused _ -> "paused"
   Control.PaneContinued _ -> "continued"
+  Control.SubscriptionChanged {} -> "sub-chg"
+  Control.ServerMessage _ -> "msg"
+  Control.ConfigError _ -> "cfg-err"
   Control.UnknownNotification _ -> "unknown"
   Control.UnframedOutput _ -> "unframed"
 

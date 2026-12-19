@@ -39,7 +39,7 @@ Point Cabal at the Git source in `cabal.project`:
 source-repository-package
   type: git
   location: https://github.com/libtmux/libtmux-haskell
-  tag: 4f60b832f5303f9221251b199e86b5d928757943
+  tag: b41d5f26f434c49d27bdee09cc3964a992876387
 ```
 
 Update the package index:
@@ -74,7 +74,7 @@ import LibTmux.Creation qualified as C
 main :: IO ()
 main = Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \owned -> do
   _ <- Tmux.createSession owned $ C.defaultSessionOptions
-    { C.process = C.ShellCommand "exec /bin/cat -" }
+    { C.process = C.shellCommand "exec /bin/cat -" }
   snap <- Tmux.capture owned
   let cfg = Tmux.serverConfig (Tmux.serverInfo snap).socketPath
   Tmux.withServer cfg $ \server -> do
@@ -109,7 +109,7 @@ import LibTmux.Creation qualified as C
 main :: IO ()
 main = Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \server -> do
   created <- Tmux.createSession server $ C.defaultSessionOptions
-    { C.process = C.ShellCommand "exec /bin/sh" }
+    { C.process = C.shellCommand "exec /bin/sh" }
   Tmux.sendKeys server created.pane (Tmux.LiteralText "printf 'ready-%s\\n' ok")
   Tmux.sendKeys server created.pane (Tmux.NamedKeys (pure "Enter"))
   result <- Tmux.waitForText server created.pane Tmux.defaultPaneWait "ready-ok"
@@ -535,6 +535,7 @@ waits for the daemon generation admitted by this handle to exit.
 | Inspect a Haskell application’s tmux daemon from an agent | [MCP setup and discovery](docs/agents.md) |
 | Reproduce capture measurements | [Performance](https://libtmux.org/en/haskell/latest/guides/performance/) |
 | Read architecture decisions | [ADRs](docs/decisions/README.md) |
+| Exercise typed options, `runCommand`, `waitForPane`, swaps | [Modern workflows](examples/modern-workflows/README.md) |
 | Browse connection and mutation operations | [`LibTmux.Server`](https://libtmux.org/en/haskell/latest/reference/libtmux-server/) |
 | Preview tmuxp YAML and apply it to a new session | [Workspace loader](docs/workspaces.md) |
 | Browse declarations and module documentation | [API reference](https://libtmux.org/en/haskell/latest/reference/) |

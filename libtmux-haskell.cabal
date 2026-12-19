@@ -132,10 +132,13 @@ extra-source-files:
   scripts/prepare_haddock/tests/test_prepare_haddock.py
   scripts/capture_benchmark/README.md
   scripts/capture_benchmark/capture_benchmark.py
+  scripts/capture_benchmark/transport_probe.py
   scripts/capture_benchmark/tests/test_capture_benchmark.py
+  scripts/capture_benchmark/tests/test_transport_probe.py
   bench/results/capture-2026-11-08.json
   bench/results/capture-2026-11-19.json
   bench/results/capture-2026-12-19.json
+  bench/results/transport-2026-12-19.json
   examples/catalogue.json
   examples/existing-server/Main.hs
   examples/existing-server/README.md
@@ -149,6 +152,12 @@ extra-source-files:
   examples/quick-start/libtmux-quick-start.cabal
   examples/quick-start/cabal.project
   examples/quick-start/cabal.project.vcs
+  examples/modern-workflows/Main.hs
+  examples/modern-workflows/README.md
+  examples/modern-workflows/expected.stdout
+  examples/modern-workflows/libtmux-modern-workflows.cabal
+  examples/modern-workflows/cabal.project
+  examples/modern-workflows/cabal.project.vcs
   examples/typed-values/Main.hs
   examples/typed-values/README.md
   examples/typed-values/expected.stdout
@@ -242,7 +251,7 @@ library
   hs-source-dirs: src internal
   exposed-modules: LibTmux LibTmux.Capabilities LibTmux.Control LibTmux.Creation LibTmux.Environment LibTmux.Error LibTmux.Options LibTmux.Pane LibTmux.Program LibTmux.Recovery LibTmux.Server LibTmux.Snapshot LibTmux.Snapshot.Fixture LibTmux.Id LibTmux.Value LibTmux.Version
     LibTmux.Query LibTmux.Query.Fields
-  other-modules: LibTmux.Internal.Capabilities LibTmux.Internal.Relocation LibTmux.Internal.Control LibTmux.Internal.ControlEvent LibTmux.Internal.ControlFrames LibTmux.Internal.Buffer LibTmux.Internal.OptionTable LibTmux.Internal.Program LibTmux.Internal.Creation LibTmux.Internal.Mutation LibTmux.Internal.Command LibTmux.Internal.Query LibTmux.Internal.Scope LibTmux.Internal.Capture LibTmux.Internal.Topology LibTmux.Internal.Entropy LibTmux.Internal.Runtime LibTmux.Internal.VersionProbe LibTmux.Internal.Budget LibTmux.Internal.Scheduler LibTmux.Internal.Frame LibTmux.Internal.TmuxText LibTmux.Internal.Field LibTmux.Internal.Record LibTmux.Internal.Graph LibTmux.Internal.SocketPin LibTmux.Internal.Process LibTmux.Internal.Process.Backend LibTmux.Internal.Process.Native LibTmux.Internal.Process.Guardian LibTmux.Internal.OwnedServer LibTmux.Internal.Server.Core LibTmux.Internal.Server.Settings LibTmux.Internal.Server.PaneOps LibTmux.Internal.Server.Wait
+  other-modules: LibTmux.Internal.Version LibTmux.Internal.Capabilities LibTmux.Internal.Relocation LibTmux.Internal.Control LibTmux.Internal.ControlEvent LibTmux.Internal.ControlFrames LibTmux.Internal.Buffer LibTmux.Internal.OptionTable LibTmux.Internal.Program LibTmux.Internal.Creation LibTmux.Internal.Mutation LibTmux.Internal.Command LibTmux.Internal.Query LibTmux.Internal.Scope LibTmux.Internal.Capture LibTmux.Internal.Topology LibTmux.Internal.Entropy LibTmux.Internal.Runtime LibTmux.Internal.VersionProbe LibTmux.Internal.Budget LibTmux.Internal.Scheduler LibTmux.Internal.Frame LibTmux.Internal.TmuxText LibTmux.Internal.Field LibTmux.Internal.Record LibTmux.Internal.Graph LibTmux.Internal.SocketPin LibTmux.Internal.Process LibTmux.Internal.Process.Backend LibTmux.Internal.Process.Native LibTmux.Internal.Process.Guardian LibTmux.Internal.OwnedServer LibTmux.Internal.Server.Core LibTmux.Internal.Server.Settings LibTmux.Internal.Server.PaneOps LibTmux.Internal.Server.Wait
   c-sources: cbits/process.c cbits/guardian.c cbits/guardian-client.c cbits/owned-socket.c
   include-dirs: cbits
   cc-options: -std=c11 -Wall -Wextra
@@ -280,7 +289,7 @@ test-suite unit
   type: exitcode-stdio-1.0
   hs-source-dirs: test internal
   main-is: Main.hs
-  other-modules: ErgonomicsTest EnvironmentTest ErrorTest ControlEventTest LibTmux.Internal.ControlEvent ControlFramesTest LibTmux.Internal.Capabilities LibTmux.Internal.ControlFrames CapabilitiesTest OptionCatalogueTest VersionProbeTest LibTmux.Internal.VersionProbe CreationTest CommandTest LibTmux.Internal.Command QueryTest QueryFixture QueryProperties LibTmux.Internal.Query RecordTest FieldTest SchedulerTest BudgetTest FrameTest GraphTest GraphProperties TopologyTest LibTmux.Internal.Topology LibTmux.Internal.Scheduler LibTmux.Internal.Budget LibTmux.Internal.Frame LibTmux.Internal.TmuxText LibTmux.Internal.Field LibTmux.Internal.Record LibTmux.Internal.Graph
+  other-modules: ErgonomicsTest EnvironmentTest ErrorTest ControlEventTest LibTmux.Internal.ControlEvent ControlFramesTest LibTmux.Internal.Version LibTmux.Internal.Capabilities LibTmux.Internal.ControlFrames CapabilitiesTest OptionCatalogueTest VersionProbeTest LibTmux.Internal.VersionProbe CreationTest CommandTest LibTmux.Internal.Command QueryTest QueryFixture QueryProperties LibTmux.Internal.Query RecordTest FieldTest SchedulerTest BudgetTest FrameTest GraphTest GraphProperties TopologyTest LibTmux.Internal.Topology LibTmux.Internal.Scheduler LibTmux.Internal.Budget LibTmux.Internal.Frame LibTmux.Internal.TmuxText LibTmux.Internal.Field LibTmux.Internal.Record LibTmux.Internal.Graph
   ghc-options: -threaded -rtsopts
   build-depends:
     libtmux-haskell,
@@ -316,7 +325,7 @@ test-suite integration
   type: exitcode-stdio-1.0
   hs-source-dirs: test/integration test-support internal
   main-is: Main.hs
-  other-modules: PublicControlTest LibTmux.Internal.Capabilities LibTmux.Internal.Control LibTmux.Internal.ControlEvent LibTmux.Internal.ControlFrames PublicSettingsTest PublicResizeTest PublicWindowCreationTest PublicProgramTest LibTmux.Internal.Creation LibTmux.Internal.Relocation PublicCreationTest RuntimeCreationTest PublicMutationTest RuntimeMutationTest CommandIntegrationTest LibTmux.Internal.Mutation LibTmux.Internal.Command PublicServerTest ScopeTest LibTmux.Internal.Scope EntityCaptureTest LibTmux.Internal.Capture LibTmux.Internal.Topology LibTmux.Internal.Entropy RuntimeTest RuntimeReadTest LibTmux.Internal.Runtime LibTmux.Internal.VersionProbe Fixture FixtureTest FrameIntegrationTest SocketPinTest ProcessTest OwnedGuardianTest GenerationKillTest GuardianWitness ProcessGate LibTmux.Internal.Budget LibTmux.Internal.Scheduler LibTmux.Internal.Frame LibTmux.Internal.TmuxText LibTmux.Internal.Field LibTmux.Internal.Record LibTmux.Internal.Graph LibTmux.Internal.SocketPin LibTmux.Internal.Process LibTmux.Internal.Process.Backend LibTmux.Internal.Process.Native LibTmux.Internal.Process.Guardian LibTmux.Internal.OwnedServer
+  other-modules: PublicControlTest LibTmux.Internal.Version LibTmux.Internal.Capabilities LibTmux.Internal.Control LibTmux.Internal.ControlEvent LibTmux.Internal.ControlFrames PublicSettingsTest PublicResizeTest PublicWindowCreationTest PublicProgramTest LibTmux.Internal.Creation LibTmux.Internal.Relocation PublicCreationTest RuntimeCreationTest PublicMutationTest RuntimeMutationTest CommandIntegrationTest LibTmux.Internal.Mutation LibTmux.Internal.Command PublicServerTest ScopeTest LibTmux.Internal.Scope EntityCaptureTest LibTmux.Internal.Capture LibTmux.Internal.Topology LibTmux.Internal.Entropy RuntimeTest RuntimeReadTest LibTmux.Internal.Runtime LibTmux.Internal.VersionProbe Fixture FixtureTest FrameIntegrationTest SocketPinTest ProcessTest OwnedGuardianTest GenerationKillTest GuardianWitness ProcessGate LibTmux.Internal.Budget LibTmux.Internal.Scheduler LibTmux.Internal.Frame LibTmux.Internal.TmuxText LibTmux.Internal.Field LibTmux.Internal.Record LibTmux.Internal.Graph LibTmux.Internal.SocketPin LibTmux.Internal.Process LibTmux.Internal.Process.Backend LibTmux.Internal.Process.Native LibTmux.Internal.Process.Guardian LibTmux.Internal.OwnedServer
   c-sources: test-support/fixture-watch.c test-support/process-gate.c test-support/guardian-witness.c cbits/process.c cbits/guardian.c cbits/guardian-client.c cbits/owned-socket.c
   include-dirs: cbits
   cc-options: -std=c11 -Wall -Wextra

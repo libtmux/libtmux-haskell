@@ -144,6 +144,15 @@ tests = testGroup "public settings"
           >>= refused (Tmux.ExpectedArrayOption "status-left")
         Tmux.tryTmux (Tmux.setOptionArrayIndex server Tmux.ServerOptions "user-keys" 2147483648 "x")
           >>= refused Tmux.ArrayIndexOutOfRange
+  , testCase "closed handle raises ServerClosed before setting name validation" $
+      Fixture.withFixture $ \fixture -> do
+        let cfg = (Tmux.serverConfig (Os.fromBytestring (Ascii.pack fixture.socket)))
+              {Tmux.executable = Os.fromBytestring (Ascii.pack fixture.executable)}
+        closed <- Tmux.withServer cfg pure
+        Tmux.tryTmux (Tmux.readOption closed Tmux.ServerOptions Tmux.LocalOption "no-such-option") >>= \case
+          Left (ExceptionWithContext _ Tmux.ServerClosed) -> pure ()
+          Left other -> assertFailure ("expected ServerClosed, got " <> show other)
+          Right _ -> assertFailure "expected ServerClosed, got Right"
   ]
 
 withSettings :: (Fixture.Fixture -> Tmux.Server -> Tmux.SessionRef -> Tmux.WindowRef -> Tmux.PaneRef -> Assertion)

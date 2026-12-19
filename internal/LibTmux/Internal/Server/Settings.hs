@@ -113,6 +113,7 @@ environmentTarget _ (SessionEnvironment (G.SessionRef generation session)) = (ge
 readOption :: Server -> OptionTarget -> OptionLookup -> Text.Text -> IO (Maybe OptionValue)
 readOption server target lookupMode name = do
   let (generation, destination, scope) = optionTarget server target
+  checkTarget server generation
   (kind, choices) <- validateOption server scope name
   value <- readSetting server generation destination name (Command.ReadScalar (lookupMode == EffectiveOption))
   traverse (\bytes -> case Bytes.stripSuffix "\n" bytes >>= decodeOption kind choices of
@@ -132,6 +133,7 @@ setOptionWith :: MutationOptions -> Server -> OptionTarget -> Text.Text -> Optio
 setOptionWith options server target name value = do
   let (generation, destination, scope) = optionTarget server target
       (actual, operand) = encodeOption value
+  checkTarget server generation
   (expected, choices) <- validateOption server scope name
   unless (actual == expected) (throwIO (InvalidSetting (WrongOptionKind name expected)))
   case value of
@@ -148,6 +150,7 @@ unsetOption = unsetOptionWith defaultMutationOptions
 unsetOptionWith :: MutationOptions -> Server -> OptionTarget -> Text.Text -> IO ()
 unsetOptionWith options server target name = do
   let (generation, destination, scope) = optionTarget server target
+  checkTarget server generation
   _ <- validateOption server scope name
   mutate options server generation (Command.ChangeSetting destination (Utf8.encodeUtf8 name) Command.UnsetOptionValue)
 
@@ -157,6 +160,7 @@ unsetOptionWith options server target name = do
 readOptionArray :: Server -> OptionTarget -> OptionLookup -> Text.Text -> IO (Maybe [(Word32, ByteString)])
 readOptionArray server target lookupMode name = do
   let (generation, destination, scope) = optionTarget server target
+  checkTarget server generation
   validateArrayOption server scope name
   value <- readSetting server generation destination name (Command.ReadArrayListing (lookupMode == EffectiveOption))
   traverse (either (throwIO . InvalidObservation) pure . parseArrayListing name) value
@@ -170,6 +174,7 @@ setOptionArrayIndex = setOptionArrayIndexWith defaultMutationOptions
 setOptionArrayIndexWith :: MutationOptions -> Server -> OptionTarget -> Text.Text -> Word32 -> ByteString -> IO ()
 setOptionArrayIndexWith options server target name index value = do
   let (generation, destination, scope) = optionTarget server target
+  checkTarget server generation
   validateArrayOption server scope name
   when (index > 2147483647) (throwIO (InvalidSetting ArrayIndexOutOfRange))
   mutate options server generation
@@ -184,6 +189,7 @@ appendOptionArray = appendOptionArrayWith defaultMutationOptions
 appendOptionArrayWith :: MutationOptions -> Server -> OptionTarget -> Text.Text -> ByteString -> IO ()
 appendOptionArrayWith options server target name value = do
   let (generation, destination, scope) = optionTarget server target
+  checkTarget server generation
   validateArrayOption server scope name
   mutate options server generation
     (Command.ChangeSetting destination (Utf8.encodeUtf8 name) (Command.AppendOptionArrayElement value))
@@ -197,6 +203,7 @@ unsetOptionArrayIndex = unsetOptionArrayIndexWith defaultMutationOptions
 unsetOptionArrayIndexWith :: MutationOptions -> Server -> OptionTarget -> Text.Text -> Word32 -> IO ()
 unsetOptionArrayIndexWith options server target name index = do
   let (generation, destination, scope) = optionTarget server target
+  checkTarget server generation
   validateArrayOption server scope name
   when (index > 2147483647) (throwIO (InvalidSetting ArrayIndexOutOfRange))
   mutate options server generation
@@ -209,6 +216,7 @@ unsetOptionArrayIndexWith options server target name index = do
 readHook :: Server -> OptionTarget -> Text.Text -> IO (Maybe ByteString)
 readHook server target name = do
   let (generation, destination, scope) = optionTarget server target
+  checkTarget server generation
   validateHook server scope name
   readSetting server generation destination name Command.ReadHookListing
 
@@ -222,6 +230,7 @@ setHook = setHookWith defaultMutationOptions
 setHookWith :: MutationOptions -> Server -> OptionTarget -> Text.Text -> Word32 -> ByteString -> IO ()
 setHookWith options server target name index source = do
   let (generation, destination, scope) = optionTarget server target
+  checkTarget server generation
   validateHook server scope name
   when (index > 2147483647) (throwIO (InvalidSetting HookIndexOutOfRange))
   mutate options server generation (Command.ChangeSetting destination (Utf8.encodeUtf8 name) (Command.SetHookEntry index source))
@@ -235,6 +244,7 @@ unsetHook = unsetHookWith defaultMutationOptions
 unsetHookWith :: MutationOptions -> Server -> OptionTarget -> Text.Text -> IO ()
 unsetHookWith options server target name = do
   let (generation, destination, scope) = optionTarget server target
+  checkTarget server generation
   validateHook server scope name
   mutate options server generation (Command.ChangeSetting destination (Utf8.encodeUtf8 name) Command.UnsetHookEntry)
 

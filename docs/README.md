@@ -30,8 +30,12 @@ For maintainers:
 
 - Planned native behavior and implementation evidence live in the repository's
   [behavior contracts](https://github.com/libtmux/libtmux-haskell/tree/master/docs/contracts).
-- [Native domain model ADR](decisions/0001-native-domain-model.md): physical
-  graph, naming, lifecycle and public API decisions.
+- [Architecture decisions](decisions/README.md): native domain model,
+  transport evaluation, unified exceptions, Linux `aarch64` seam, query
+  indexing, and GHC 9.12–9.14 floor.
+- [Modern workflows example](../examples/modern-workflows/README.md):
+  `liftDomain`, typed options, `runCommand`, `waitForPane`, resizing/swaps,
+  and buffers.
 - [Contributing](../.github/CONTRIBUTING.md) and
   [testing](../.github/TESTING.md): setup and test authoring.
 - [Logo assets](../assets/README.md): SVG and PNG marks and kit provenance.

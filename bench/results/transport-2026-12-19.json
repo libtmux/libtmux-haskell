@@ -1,0 +1,134 @@
+{
+  "schema": "libtmux.transport-probe/1",
+  "tmuxVersion": "tmux 3.4",
+  "loadAverage": [
+    35.818359375,
+    37.1640625,
+    48.49560546875
+  ],
+  "latency": {
+    "small": {
+      "sessions": 1,
+      "windows": 3,
+      "panes": 6,
+      "samples": 25,
+      "singleShotMs": {
+        "min": 3.128,
+        "median": 6.444,
+        "p95": 11.592,
+        "max": 11.684,
+        "total": 170.153
+      },
+      "controlModeMs": {
+        "min": 0.033,
+        "median": 0.035,
+        "p95": 0.053,
+        "max": 0.134,
+        "total": 0.995
+      },
+      "medianRatio": 185.7
+    },
+    "burst-50": {
+      "ops": 50,
+      "samples": 25,
+      "singleShotMs": {
+        "min": 2.609,
+        "median": 8.982,
+        "p95": 15.592,
+        "max": 23.235,
+        "total": 438.012
+      },
+      "batchedSingleClientMs": {
+        "min": 3.81,
+        "median": 10.225,
+        "p95": 16.856,
+        "max": 17.165,
+        "total": 261.232
+      },
+      "controlModeMs": {
+        "min": 0.024,
+        "median": 0.027,
+        "p95": 0.056,
+        "max": 0.1,
+        "total": 1.567
+      },
+      "controlMedianRatio": 335.2,
+      "batchedTotalVsSingleRatio": 42.8
+    },
+    "medium": {
+      "sessions": 5,
+      "windows": 25,
+      "panes": 75,
+      "samples": 25,
+      "singleShotMs": {
+        "min": 3.775,
+        "median": 8.975,
+        "p95": 14.009,
+        "max": 24.093,
+        "total": 221.217
+      },
+      "controlModeMs": {
+        "min": 0.068,
+        "median": 0.073,
+        "p95": 0.32,
+        "max": 4.211,
+        "total": 6.735
+      },
+      "medianRatio": 123.8
+    },
+    "large": {
+      "sessions": 15,
+      "windows": 80,
+      "panes": 250,
+      "samples": 25,
+      "singleShotMs": {
+        "min": 4.944,
+        "median": 8.293,
+        "p95": 19.422,
+        "max": 26.487,
+        "total": 255.161
+      },
+      "controlModeMs": {
+        "min": 0.414,
+        "median": 0.65,
+        "p95": 0.855,
+        "max": 0.977,
+        "total": 15.906
+      },
+      "medianRatio": 12.8
+    }
+  },
+  "contracts": {
+    "clientPollution": {
+      "duringControl": {
+        "clients": "1:s0",
+        "sessionAttached": "1"
+      },
+      "afterDetach": {
+        "clients": "",
+        "sessionAttached": "0"
+      }
+    },
+    "afterDisplayMessageHookLines": [
+      "%begin 1797655780 341 1",
+      "CLEAN_REPLY",
+      "%end 1797655780 341 1",
+      "%begin 1797655780 342 0",
+      "EXTRA_HOOK_LINE",
+      "%end 1797655780 342 0"
+    ],
+    "afterRenameWindowHookLines": [
+      "%begin 1797655780 347 1",
+      "%end 1797655780 347 1",
+      "%begin 1797655780 348 0",
+      "%end 1797655780 348 0",
+      "%window-renamed @0 RENAMED_OK",
+      "unknown command: missing-hook-cmd"
+    ],
+    "windowNameAfterFailingHook": "RENAMED_OK",
+    "zeroSessionAttach": {
+      "exitCode": 1,
+      "stderrHasNoServer": true
+    }
+  }
+}
