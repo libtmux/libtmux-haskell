@@ -257,7 +257,7 @@ captureGraphWith checkpoint runtime client executable duration =
       let charge amount = do
             old <- readIORef retained
             let total = old + amount
-            when (total > 64 * 1024 * 1024) (throwIO (CaptureByteLimit total))
+            when (total > toInteger R.captureReserveBytes) (throwIO (CaptureByteLimit total))
             writeIORef retained total
           topology = do
             left <- remaining deadline

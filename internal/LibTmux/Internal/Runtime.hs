@@ -764,11 +764,13 @@ readSessionsWith :: P.Hooks -> Int -> Runtime -> ServerHandle -> ByteString -> I
 readSessionsWith hooks duration runtime client executable =
   startRead (ReadSessions (pinGeneration (serverPin client))) hooks duration runtime client executable ScalarRead
 
--- | Per-capture ordinary byte reservation, sized so up to three concurrent
--- ordinary captures fit alongside the protected inspection slot in the 128 MiB
--- 'B.Budget'.
+-- | Per-capture ordinary byte reservation, sized so three concurrent ordinary
+-- captures fit with their child envelopes inside the ~119.75 MiB ordinary
+-- limit of the 128 MiB t'B.Budget' (~108.75 MiB total, leaving the protected
+-- ~8.25 MiB inspection slot), while a fourth is rejected synchronously at
+-- admission before reserving child credit (4 x ~32.00 MiB > ~119.75 MiB).
 captureReserveBytes :: Word64
-captureReserveBytes = 24 * 1024 * 1024
+captureReserveBytes = 28 * 1024 * 1024
 
 -- | Retain the complete capture envelope while fields and graphs accumulate.
 -- Native requests keep their independent child/parent reservations.

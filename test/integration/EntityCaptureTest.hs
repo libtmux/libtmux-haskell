@@ -197,6 +197,38 @@ tests = testGroup "entity capture"
             atomically (R.usage runtime) >>= (@?= B.Usage True 1 0 R.captureReserveBytes)
             cancel worker
             atomically (R.usage runtime) >>= (@?= B.Usage True 1 0 0)
+  , testCase "three concurrent snapshot captures fit while a fourth is rejected at admission" $
+      withRuntime $ \runtime client fixture -> do
+        let ordinaryLimit = 128 * 1024 * 1024 - P.inspectionBytes
+            parentReserve = R.captureReserveBytes + P.retainedBytes
+        assertBool "three full captures must fit ordinary limit"
+          (3 * (parentReserve + P.childBytes) <= ordinaryLimit)
+        assertBool "four parent reservations must exceed ordinary limit"
+          (4 * parentReserve > ordinaryLimit)
+        let exe = Bytes.pack fixture.executable
+        started <- newTVarIO (0 :: Int)
+        release <- newEmptyTMVarIO
+        let hooks = P.defaultHooks
+              { P.afterStart = atomically (modifyTVar' started (+ 1)) >> atomically (readTMVar release) }
+        c2 <- R.adopt runtime (Bytes.pack fixture.socket) (Bytes.pack fixture.directory)
+        c3 <- R.adopt runtime (Bytes.pack fixture.socket) (Bytes.pack fixture.directory)
+        c4 <- R.adopt runtime (Bytes.pack fixture.socket) (Bytes.pack fixture.directory)
+        r1 <- R.readSnapshotWith hooks 2000000 runtime client exe
+        r2 <- R.readSnapshotWith hooks 2000000 runtime c2 exe
+        r3 <- R.readSnapshotWith hooks 2000000 runtime c3 exe
+        let cleanup = atomically (tryPutTMVar release ()) >> mapM_ (try @SomeException . R.awaitRead) [r1, r2, r3]
+        (`finally` cleanup) $ do
+          atomically (readTVar started >>= \n -> check (n == 3))
+          fourth <- try @B.LimitError (R.readSnapshotWith P.defaultHooks 2000000 runtime c4 exe)
+          case fourth of
+            Left (B.Exhausted B.OrdinaryPendingBytes _ _ _) -> pure ()
+            Left other -> assertFailure ("expected synchronous OrdinaryPendingBytes rejection, got " <> show other)
+            Right unexpected -> do
+              atomically (tryPutTMVar release ()) >> pure ()
+              _ <- try @SomeException (R.awaitRead unexpected)
+              assertFailure "expected synchronous OrdinaryPendingBytes rejection, got admitted request"
+          atomically (putTMVar release ())
+          forM_ [r1, r2, r3] R.awaitRead
   , testCase "capture receipts recover repeated malformed responses in the same Runtime" $
       withRuntime $ \runtime client fixture -> do
         bracket_ (command fixture ["set-hook", "-g", "after-display-message", "display-message -p extra"])

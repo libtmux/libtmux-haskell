@@ -75,7 +75,7 @@ runQuery = Q.runQuery
 -- 'LibTmux.Server.ServerClosed'.
 --
 -- A query with @limit 0@ returns @Right []@ without contacting tmux.
--- Relationship-free @serverInfo@ and @sessions@ queries acquire only daemon
+-- Relationship-free 'serverInfo' and 'sessions' queries acquire only daemon
 -- metadata (and sessions, respectively). All other queries capture the full
 -- snapshot once per call. Use 'runQuery' to reuse an existing t'Snapshot'.
 fetch :: Server -> Query row -> IO (Either QueryError [row])

@@ -189,6 +189,12 @@ evaluatorTests = testGroup "typed query evaluation"
       case Q.fetchPlan (Q.matching (Q.some Q.SessionLinks (Q.eq F.LinkActive True)) Q.sessions) of
         Q.FetchFull -> pure ()
         _ -> assertFailure "relationship sessions query did not select FetchFull"
+      case Q.fetchPlan (Q.matching (Q.not_ (Q.allOf [Q.anyOf [Q.some Q.SessionClients (Q.eq F.ClientWidth 120)]])) Q.sessions) of
+        Q.FetchFull -> pure ()
+        _ -> assertFailure "nested relationship sessions query did not select FetchFull"
+      case Q.fetchPlan (Q.matching (Q.related Q.PaneWindow (Q.eq F.WindowZoomed True)) Q.panes) of
+        Q.FetchFull -> pure ()
+        _ -> assertFailure "related panes query did not select FetchFull"
       case Q.fetchPlan Q.panes of
         Q.FetchFull -> pure ()
         _ -> assertFailure "panes did not select FetchFull"

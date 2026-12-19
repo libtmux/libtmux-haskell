@@ -283,7 +283,7 @@ before reservation. A worker claims only its own oldest eligible operation;
 STM rollback leaves other operations unchanged.
 
 Tagged graph and Snapshot reads always use ordinary admission. Their registered read
-owner retains the 64 MiB graph construction allowance together with the
+owner retains the 28 MiB graph construction allowance together with the
 process-result envelope. Caller cancellation cannot release that allowance
 while a worker still constructs or forces the graph. The default graph capture
 does not acquire a second copy of it. Scalar comparison capture retains its

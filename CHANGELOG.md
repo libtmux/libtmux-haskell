@@ -4,14 +4,16 @@
 
 ### Added
 
-- Pre-index `windowLinksByWindow` and `sessionClients` in `EntityGraph` and
-  `Snapshot` for O(log n) `window.windowLinks` and `session.clients` query
-  traversal, verified with QuickCheck equivalence properties. ([#98])
+- Pre-index window links by window and attached clients by session on
+  `EntityGraph` and `Snapshot` (`linksForWindow`, `clientsForSession`) for
+  O(log n + k) traversal in `window.windowLinks` and `session.clients` queries.
+  ([#98], [#99])
 - Add selective `ServerInfo` and `Sessions` capture profiles in `Q.fetch` and
   short-circuit `limit 0` queries without tmux IO after validation and
-  handle-liveness checks. ([#98])
-- Size per-capture budget reservations to 24 MiB (`captureReserveBytes`) so up
-  to three concurrent ordinary captures run in a shared `Runtime`. ([#98])
+  handle-liveness checks. ([#98], [#99])
+- Size per-capture construction reservations to 28 MiB (`captureReserveBytes`)
+  so three concurrent ordinary captures fit in a shared `Runtime` while a
+  fourth is rejected synchronously at admission. ([#98], [#99])
 - Add contextual and UTF-8 helpers in `LibTmux.Snapshot` (`linkSlot`,
   `occurrenceSlot`, `lookupWindowLink`, `activeWindowLink`, `activePane`,
   `activePaneInSession`), `LibTmux.Creation` (`createdSlot`, `posixFromText`,
@@ -210,3 +212,4 @@
 [#96]: https://github.com/libtmux/libtmux-haskell/issues/96
 [#97]: https://github.com/libtmux/libtmux-haskell/pull/97
 [#98]: https://github.com/libtmux/libtmux-haskell/issues/98
+[#99]: https://github.com/libtmux/libtmux-haskell/pull/99

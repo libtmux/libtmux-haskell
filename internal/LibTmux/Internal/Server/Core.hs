@@ -250,7 +250,7 @@ killServer (Server _ handle _ _ _ retire) = operational $ do
 
 -- | Reject operations on a closed handle without contacting tmux.
 checkServerOpen :: Server -> IO ()
-checkServerOpen (Server _ handle _ _ _ _) = do
+checkServerOpen (Server _ handle _ _ _ _) = operational $ do
   closed <- atomically (readTVar (R.serverPool handle).closing)
   when closed (throwIO ServerClosed)
 

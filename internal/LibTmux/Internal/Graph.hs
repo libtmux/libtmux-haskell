@@ -783,7 +783,7 @@ assembleEntityGraph generation sessionRows windowRows paneRows linkRows = do
           device >= 0 && inode >= 0 && Bytes.length token == 32
         FixtureGeneration _ -> True
   unless valid (Left InvalidGeneration)
-  mapM_ checkSession sessionRows
+  mapM_ (validateSession generation) sessionRows
   mapM_ (checkWindowRef . (.ref)) windowRows
   mapM_ checkPane paneRows
   mapM_ checkLink linkRows
@@ -801,7 +801,7 @@ assembleEntityGraph generation sessionRows windowRows paneRows linkRows = do
       graph = EntityGraph {generation, sessions, windows, panes, links, sessionLinks, windowLinksByWindow, windowPanes}
       linkedWindows = Set.fromList [row.window | row <- orderedLinks]
   mapM_ (\row -> first InvalidReference
-    (lookupSession graph row.session >> lookupWindow graph row.window)) (Map.elems links)
+    (lookupSession graph row.session >> lookupWindow graph row.window)) orderedLinks
   mapM_ (\row -> first InvalidReference (lookupWindow graph row.window)) (Map.elems panes)
   void (foldM checkPaneIndex Set.empty (Map.elems panes))
   mapM_ (checkSessionSelection sessionLinks) (Map.keys sessions)
@@ -811,9 +811,6 @@ assembleEntityGraph generation sessionRows windowRows paneRows linkRows = do
     checkGeneration actual = unless (actual == generation) (Left (InvalidReference ForeignGeneration))
     checkSessionRef (SessionRef actual _) = checkGeneration actual
     checkWindowRef (WindowRef actual _) = checkGeneration actual
-    checkSession row = do
-      checkSessionRef row.ref
-      when (row.attached < 0) (Left (InvalidAttachedCount row.ref row.attached))
     checkPane row = do
       let PaneRef actual _ = row.ref
       checkGeneration actual
