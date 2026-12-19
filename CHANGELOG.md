@@ -4,6 +4,9 @@
 
 ### Added
 
+- Run `withOwnedServer` on Linux `aarch64` as well as `x86_64`. Other
+  architectures keep the early `HostUnsupported [GuardianHelper]` refusal.
+  ([#88], [#89])
 - Start an empty private daemon with `withOwnedServer`. Scope exit waits for
   its descendants and retires its directory. Use `killServer` for explicit
   retirement of the admitted daemon, including through a borrowed handle with
@@ -146,3 +149,5 @@
 [#84]: https://github.com/libtmux/libtmux-haskell/pull/84
 [#86]: https://github.com/libtmux/libtmux-haskell/issues/86
 [#87]: https://github.com/libtmux/libtmux-haskell/pull/87
+[#88]: https://github.com/libtmux/libtmux-haskell/issues/88
+[#89]: https://github.com/libtmux/libtmux-haskell/pull/89

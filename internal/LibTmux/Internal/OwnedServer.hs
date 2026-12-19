@@ -25,12 +25,12 @@ import Data.IntMap.Strict qualified as IntMap
 import Data.IntSet qualified as IntSet
 import Data.Maybe (isJust, isNothing, listToMaybe)
 import Foreign.C.Error (eAGAIN, eBADF, eCONNREFUSED, eNOENT, eSRCH)
-import Foreign.C.String (CString)
 import Foreign.C.Types (CInt (..))
 import GHC.Conc (labelThread, threadWaitRead)
 import LibTmux.Internal.Budget qualified as B
 import LibTmux.Internal.Capture qualified as C
 import LibTmux.Internal.Process qualified as P
+import LibTmux.Internal.Process.Backend qualified as Backend
 import LibTmux.Internal.Process.Native qualified as N
 import LibTmux.Internal.Process.Guardian qualified as Guardian
 import LibTmux.Internal.Runtime qualified as R
@@ -47,18 +47,8 @@ import System.Posix.Temp.ByteString (mkdtemp)
 import System.Posix.Types (DeviceID, FileID, Fd (..))
 import System.Timeout (timeout)
 
--- No call here blocks: the connect is nonblocking, the lock probe is a try-lock, poll
--- only classifies with a zero timeout, and every wait is an event registration under
--- a Haskell deadline, which works in the non-threaded RTS too.
-foreign import ccall safe "libtmux_process_peer_pidfd" cPeerPidfd :: CString -> IO CInt
-foreign import ccall safe "libtmux_process_anchor" cAnchor :: CString -> IO CInt
-foreign import ccall unsafe "libtmux_process_daemon_features" cDaemonFeatures :: IO CInt
-foreign import ccall unsafe "libtmux_process_watch_start" cWatchStart :: CString -> IO CInt
-foreign import ccall unsafe "libtmux_process_watch_removals" cWatchRemovals :: CString -> IO CInt
-foreign import ccall unsafe "libtmux_process_watch_drain" cWatchDrain :: CInt -> IO CInt
-foreign import ccall unsafe "libtmux_process_lock_held" cLockHeld :: CString -> IO CInt
-foreign import ccall unsafe "libtmux_process_poll" cPoll :: CInt -> CInt -> IO CInt
-foreign import ccall unsafe "libtmux_process_dup" cDup :: CInt -> IO CInt
+backend :: Backend.DaemonBackend
+backend = Backend.linuxDaemonBackend
 
 -- | The private directory and the socket inside it, both created for this run.
 data Names = Names {directory :: !ByteString, socket :: !ByteString}
@@ -83,7 +73,7 @@ data Retirement = AlreadyGone | Terminated | Killed
   deriving stock (Eq, Show)
 
 -- | A host operation the daemon path needs and the host lacks.
--- 'GuardianHelper' is absent from builds for architectures other than x86_64.
+-- 'GuardianHelper' is absent from builds for architectures other than x86_64 and aarch64.
 data Missing = Spawn !N.Feature | PeerPidfd | PidfdSignal | ProcFdinfo | GuardianHelper
   deriving stock (Eq, Show)
 
@@ -97,7 +87,7 @@ data Probe = Probe
   , root :: !ByteString
     -- ^ Parent of the private directory.
   , features :: !(IO CInt)
-    -- ^ Available 'cDaemonFeatures' bits; a test can model an unsupported host.
+    -- ^ Available 'Backend.daemonFeatures' bits; a test can model an unsupported host.
   , stage :: !(Stage -> Names -> IO ())
   , pinStage :: !(PinCheckpoint -> ByteString -> IO ())
   , phase :: !(Phase -> IO ())
@@ -124,9 +114,9 @@ data Probe = Probe
 
 defaultProbe :: Probe
 defaultProbe = Probe
-  { hooks = P.defaultHooks, spawn = defaultSpawn, root = "/tmp", features = cDaemonFeatures
+  { hooks = P.defaultHooks, spawn = defaultSpawn, root = "/tmp", features = backend.daemonFeatures
   , stage = \_ _ -> pure (), pinStage = \_ _ -> pure (), phase = \_ -> pure ()
-  , signal = N.cSignal, closeFd = N.close, retired = \_ -> pure (), lockBusy = pure (), lockWait = \_ -> pure ()
+  , signal = backend.signalPidfd, closeFd = backend.closeFd, retired = \_ -> pure (), lockBusy = pure (), lockWait = \_ -> pure ()
   , startMs = 5000, graceMs = 250, killMs = 2000, lockMs = 2000, clientMs = 2000, versionMicros = 2000000, occupied = Nothing }
 
 -- | A worker nobody throws to. It inherits the caller's masked state.
@@ -396,7 +386,7 @@ startForeground owner names serverOwner = bracket arm N.close $ \watch -> do
       descriptors <- readIORef ticket.descriptors
       case child of
         Just native | IntSet.member (fromIntegral native.pidfd) descriptors -> do
-          copy <- cDup native.pidfd
+          copy <- backend.dupFd native.pidfd
           when (copy < 0) (N.raise (negate copy))
           journal owner (\held -> held {pidfd = Just copy})
           pure (Just copy)
@@ -408,7 +398,7 @@ startForeground owner names serverOwner = bracket arm N.close $ \watch -> do
         Right () -> readIORef owner.held >>= maybe (throwIO NoDaemon) pure . (.pidfd)
   maybe (throwIO StartTimedOut) pure ready
   where
-    arm = Bytes.useAsCString names.directory $ \directory -> cWatchStart directory >>= \fd ->
+    arm = Bytes.useAsCString names.directory $ \directory -> backend.watchStart directory >>= \fd ->
       if fd < 0 then N.raise (negate fd) else pure fd
     listener watch direct = mask_ $ anchoredPeer names.socket >>= \case
       Right (anchor, peer) -> do
@@ -425,7 +415,7 @@ startForeground owner names serverOwner = bracket arm N.close $ \watch -> do
       Left problem
         | problem == N.errno eNOENT || problem == N.errno eCONNREFUSED -> do
             threadWaitRead (Fd watch)
-            rc <- cWatchDrain watch
+            rc <- backend.watchDrain watch
             when (rc < 0) (N.raise (negate rc))
             listener watch direct
         | problem == N.errno eAGAIN -> throwIO ListenerBusy
@@ -435,7 +425,7 @@ startForeground owner names serverOwner = bracket arm N.close $ \watch -> do
 -- | A pidfd for the listener of a socket path, or the errno. Never blocks.
 peerPidfd :: ByteString -> IO (Either CInt CInt)
 peerPidfd path = Bytes.useAsCString path $ \c -> do
-  rc <- cPeerPidfd c
+  rc <- backend.peerPidfd c
   pure (if rc >= 0 then Right rc else Left (negate rc))
 
 -- | An anchor on the socket inode a path names, and the listener pidfd taken through that same
@@ -453,7 +443,7 @@ peerVia anchor = peerPidfd ("/proc/self/fd/" <> Ascii.pack (show anchor))
 
 openAnchor :: ByteString -> IO (Either CInt CInt)
 openAnchor path = Bytes.useAsCString path $ \c -> do
-  rc <- cAnchor c
+  rc <- backend.openAnchor c
   pure (if rc >= 0 then Right rc else Left (negate rc))
 
 -- | True once the pidfd is readable or hung up, which for a process means it has
@@ -466,7 +456,7 @@ awaitExit pidfd milliseconds = do
   when (pidfd < 0) (N.raise (N.errno eBADF))
   readable <- if milliseconds <= 0 then pure True
     else isJust <$> timeout (milliseconds * 1000) (threadWaitRead (Fd pidfd))
-  if not readable then pure False else cPoll pidfd 0 >>= \rc ->
+  if not readable then pure False else backend.pollFd pidfd 0 >>= \rc ->
     if rc < 0 then N.raise (negate rc) else pure (rc > 0)
 
 -- | The process a pidfd names, from its fdinfo; Nothing once it has exited.
@@ -820,4 +810,4 @@ awaitOwned owner = catchNoPropagate (settle owner) $ \problem@(ExceptionWithCont
       settle owner
     _ -> rethrowIO problem
   where
-    duplicate descriptor = cDup descriptor >>= \rc -> if rc < 0 then N.raise (negate rc) else pure rc
+    duplicate descriptor = backend.dupFd descriptor >>= \rc -> if rc < 0 then N.raise (negate rc) else pure rc

@@ -51,7 +51,8 @@ need a concrete requirement. See the
 ## Tested configurations
 
 - CI runs the [recorded toolchain](../.tool-versions) on Linux x86_64, with one
-  and two RTS capabilities.
+  and two RTS capabilities. Linux aarch64 is also supported by the native
+  guardian helper, though not yet exercised in GitHub Actions CI.
 - It runs tmux 3.3a, the minimum, and 3.8, the newest release tested. Other
   releases from 3.3a onward are admitted but not run, and releases after 3.8
   are untested.
