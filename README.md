@@ -74,7 +74,7 @@ import LibTmux.Creation qualified as C
 main :: IO ()
 main = Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \owned -> do
   _ <- Tmux.createSession owned $ C.defaultSessionOptions
-    { C.process = C.shellCommand "exec /bin/cat -" }
+    { C.process = C.ShellCommand "exec /bin/cat -" }
   snap <- Tmux.capture owned
   let cfg = Tmux.serverConfig (Tmux.serverInfo snap).socketPath
   Tmux.withServer cfg $ \server -> do
@@ -109,7 +109,7 @@ import LibTmux.Creation qualified as C
 main :: IO ()
 main = Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \server -> do
   created <- Tmux.createSession server $ C.defaultSessionOptions
-    { C.process = C.shellCommand "exec /bin/sh" }
+    { C.process = C.ShellCommand "exec /bin/sh" }
   Tmux.sendKeys server created.pane (Tmux.LiteralText "printf 'ready-%s\\n' ok")
   Tmux.sendKeys server created.pane (Tmux.NamedKeys (pure "Enter"))
   result <- Tmux.waitForText server created.pane Tmux.defaultPaneWait "ready-ok"
