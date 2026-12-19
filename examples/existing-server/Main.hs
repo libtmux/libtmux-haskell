@@ -4,13 +4,12 @@ module Main (main) where
 
 import Data.Text.IO qualified as Text
 import LibTmux qualified as Tmux
-import LibTmux.Creation qualified as Creation
+import LibTmux.Creation qualified as C
 
 main :: IO ()
 main = Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \owned -> do
-  let opts = Creation.defaultSessionOptions
-        { Creation.process = Creation.shellCommand "exec /bin/cat -" }
-  _ <- Tmux.createSession owned opts
+  _ <- Tmux.createSession owned $ C.defaultSessionOptions
+    { C.process = C.shellCommand "exec /bin/cat -" }
   snap <- Tmux.capture owned
   let cfg = Tmux.serverConfig (Tmux.serverInfo snap).socketPath
   Tmux.withServer cfg $ \server -> do

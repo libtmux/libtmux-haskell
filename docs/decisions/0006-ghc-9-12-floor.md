@@ -11,7 +11,8 @@ shims:
 
 1. `tryWithContext`, `catchNoPropagate`, and `rethrowIO` were introduced in
    `base-4.21.0.0` (GHC 9.12), not `base-4.20.0.0`. They are called across
-   32 files in `internal/`, `workspace/`, `examples/`, and `test/`.
+   31 files in `internal/`, `workspace/`, `examples/`, `test/`, and
+   `test-support/` (plus Haddock mentions in `src/LibTmux/Recovery.hs`).
 2. `System.OsString.Posix.fromBytestring` was introduced in
    `os-string-2.0.6` (GHC 9.10.1 bundles `2.0.2`; GHC 9.12.2 bundles `2.0.7`).
 
@@ -26,12 +27,13 @@ and zero warning suppressions:
   `directory >=1.3.9`, `filepath >=1.5.4`, `os-string >=2.0.7`,
   `process >=1.6.25`, `stm >=2.5.3`, `text >=2.1.2`, `time >=1.14`,
   `unix >=2.8.6`).
-- Verify `cabal build all --enable-tests --disable-documentation` plus
-  `specs` and `unit` on GHC 9.12.2 in CI (`CI/GHC compatibility (9.12.2)`).
+- Verify `cabal build all --project-file=cabal.project.ci --enable-tests
+  --disable-documentation` plus `specs` and `unit` on GHC 9.12.2 in CI
+  (`CI/GHC compatibility (9.12.2)`).
 
 ## Consequences
 
-- Consumers on GHC 9.12 and GHC 9.14 build cleanly from the same source.
+- Consumers on GHC 9.12 and GHC 9.14 build from the same source.
 - Supporting GHC 9.10 would require either CPP exception-context shims and
   `os-string >=2.0.6` or removing `tryWithContext`/`catchNoPropagate`/
   `rethrowIO` calls; that trade-off is rejected.

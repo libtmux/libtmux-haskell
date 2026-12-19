@@ -14,7 +14,7 @@ configuration below.
 | Bounded scope cleanup and correlated recovery | Implemented; keep exception context when catching failures |
 | Validated offline fixtures | Implemented through `LibTmux.Snapshot.Fixture` |
 | Shared Runtime ownership | `withRuntime`, `withServerIn`; up to 3 concurrent complete captures in 128 MiB `Budget` |
-| Typed predicates, relations and selective fetch | `LibTmux.Query`: indexed `linksForWindow`/`clientsForSession`, `limit 0` zero-IO, selective `serverInfo`/`sessions` |
+| Typed predicates, relations and selective fetch | `LibTmux.Query`: indexed window-link and session-client relations, `limit 0` zero-IO, selective `serverInfo`/`sessions` |
 | Session/window rename and pane title | Implemented through `LibTmux.Server`; see [mutations](mutations.md) |
 | Detached session/window/pane creation and removal | `LibTmux.Server` and `LibTmux.Creation`; see [creation](creation.md) |
 | Pane input, bounded capture and text waits | `sendKeys`, `capturePane`, `waitForText` with separate RPC timeout and total deadline |
@@ -33,7 +33,8 @@ configuration below.
 
 The [capture program](../examples/capture-graph/Main.hs) exercises the public
 interface. The repository's [decisions](decisions/README.md) and
-[contract notes](contracts/README.md) record the settled designs and wire invariants.
+[contract notes](https://github.com/libtmux/libtmux-haskell/tree/master/docs/contracts)
+record the settled designs and wire invariants.
 
 ## Package policy
 

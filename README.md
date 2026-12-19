@@ -56,7 +56,7 @@ Linux 6.5 peer pidfds.
 
 ## Quick start
 
-### Connect to an existing server
+### [`withServer`](https://libtmux.org/en/haskell/latest/reference/libtmux-server-v-withserver/): connect to an existing server
 
 Borrow a running daemon with `withServer`, capture it, and read the active pane
 without stopping the daemon:
@@ -69,13 +69,12 @@ module Main (main) where
 
 import Data.Text.IO qualified as Text
 import LibTmux qualified as Tmux
-import LibTmux.Creation qualified as Creation
+import LibTmux.Creation qualified as C
 
 main :: IO ()
 main = Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \owned -> do
-  let opts = Creation.defaultSessionOptions
-        { Creation.process = Creation.shellCommand "exec /bin/cat -" }
-  _ <- Tmux.createSession owned opts
+  _ <- Tmux.createSession owned $ C.defaultSessionOptions
+    { C.process = C.shellCommand "exec /bin/cat -" }
   snap <- Tmux.capture owned
   let cfg = Tmux.serverConfig (Tmux.serverInfo snap).socketPath
   Tmux.withServer cfg $ \server -> do
@@ -93,7 +92,7 @@ It prints:
 Active pane: %0
 ```
 
-### Private server: send keys, wait, capture
+### [`waitForText`](https://libtmux.org/en/haskell/latest/reference/libtmux-server-v-waitfortext/): send keys, wait, and capture
 
 Start an isolated daemon, run a command, wait for output, and clean up:
 
@@ -105,19 +104,21 @@ module Main (main) where
 
 import Data.Text qualified as Text
 import LibTmux qualified as Tmux
-import LibTmux.Creation qualified as Creation
+import LibTmux.Creation qualified as C
 
 main :: IO ()
 main = Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \server -> do
-  let opts = Creation.defaultSessionOptions
-        { Creation.process = Creation.shellCommand "exec /bin/sh" }
-  created <- Tmux.createSession server opts
+  created <- Tmux.createSession server $ C.defaultSessionOptions
+    { C.process = C.shellCommand "exec /bin/sh" }
   Tmux.sendKeys server created.pane (Tmux.LiteralText "printf 'ready-%s\\n' ok")
   Tmux.sendKeys server created.pane (Tmux.NamedKeys (pure "Enter"))
-  _ <- Tmux.waitForText server created.pane Tmux.defaultPaneWait "ready-ok"
-  text <- Tmux.capturePane server created.pane Tmux.defaultPaneCapture
-  let found = Text.isInfixOf "ready-ok" (Tmux.paneText text)
-  putStrLn ("Found ready: " <> show found)
+  result <- Tmux.waitForText server created.pane Tmux.defaultPaneWait "ready-ok"
+  case result of
+    Tmux.PaneTextMatched text -> do
+      let found = Text.isInfixOf "ready-ok" (Tmux.paneText text)
+      putStrLn ("Found ready: " <> show found)
+    Tmux.PaneTextTimedOut _ _ -> fail "timed out waiting for ready-ok"
+    Tmux.PaneTextExited _ -> fail "pane exited before ready-ok"
 ```
 
 It prints:

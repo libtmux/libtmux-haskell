@@ -5,12 +5,13 @@
 ### Added
 
 - Reorder `README.md` with a Quick start section covering existing-server
-  capture, private-server send-keys/wait/capture, and typed queries. ([#104])
+  capture, private-server send-keys/wait/capture, and typed queries.
+  ([#104], [#105])
 - Add ADRs `0003`–`0006` under `docs/decisions/` and refresh `docs/status.md`
-  and `REVIEW.md`. ([#104])
+  and `REVIEW.md`. ([#104], [#105])
 - Add compile-time API contract checks for `ControlEvent`, selective `Q.fetch`,
   `runCommand`, buffers, and `liftDomain` rejection of arbitrary errors.
-  ([#104])
+  ([#104], [#105])
 - Lower `cabal-version` to `3.12` and widen `base` (`>=4.21 && <4.23`) plus
   boot-library bounds across the library, workspace package, and examples to
   support GHC 9.12–9.14 without CPP or warning suppressions. ([#102], [#103])
@@ -234,3 +235,4 @@
 [#102]: https://github.com/libtmux/libtmux-haskell/issues/102
 [#103]: https://github.com/libtmux/libtmux-haskell/pull/103
 [#104]: https://github.com/libtmux/libtmux-haskell/issues/104
+[#105]: https://github.com/libtmux/libtmux-haskell/pull/105

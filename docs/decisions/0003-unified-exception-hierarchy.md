@@ -8,9 +8,9 @@ Callers previously had to install separate handlers for `TmuxException`,
 `ControlError`, `ProgramError`, and `CapabilityError`. For example,
 `tryTmux` did not catch `InvalidControlCapacity 0` from `withControl`. Pure
 APIs also exposed nine distinct `Either` error types (`IdError`, `ValueError`,
-`LookupError`, `QueryError`, `CardinalityError`, `OptionError`,
-`CapabilityError`, `TmuxEnvError`, `TmuxEnvFailure`), forcing boilerplate
-sum types in small applications.
+`VersionError`, `LookupError`, `QueryError`, `CardinalityError`, `OptionError`,
+`FixtureError`, `TmuxEnvError`), forcing boilerplate sum types in small
+applications.
 
 ## Decision
 
