@@ -171,6 +171,11 @@
 
 ### Fixed
 
+- Align `breakPaneDefaultNameQuirk` wording across `Capabilities`,
+  `docs/capabilities-haskell.json`, and `docs/capabilities.md` with
+  `Command.hs`, check `knownEnd` before `evalPredicate` in `waitForPane`'s
+  `observe` loop, wrap long prose lines in `docs/`, and advance pinned tags
+  to `bc44a71`. ([#110])
 - Restore the `### Fixed` / `### Removed` split in `CHANGELOG.md`, sync
   `docs/control.md` with the 26 `ControlEvent` constructors, evaluate the
   fresh snapshot before timing out when `waitForPane` hits its deadline,
@@ -275,3 +280,4 @@
 [#107]: https://github.com/libtmux/libtmux-haskell/pull/107
 [#108]: https://github.com/libtmux/libtmux-haskell/pull/108
 [#109]: https://github.com/libtmux/libtmux-haskell/pull/109
+[#110]: https://github.com/libtmux/libtmux-haskell/pull/110
