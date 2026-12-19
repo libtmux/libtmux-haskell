@@ -1,0 +1,1467 @@
+{
+  "revision": "f33d27a64b17ed7145e108a8087d2acc66c95b6b",
+  "trackedPatchSha256": "b0c356e96ef01a695624e515606a55b28e54edd3e3b7022a477c7e8b88a9e77c",
+  "librarySourceSha256": {
+    "src/LibTmux/Capabilities.hs": "e38b8b25e0e9a114c46b5ca88e68800455dc17ddef741427d87629ff8757544d",
+    "src/LibTmux/Control.hs": "742674c15ee853d553d9d28a76aafb4de27208e5278145214ba215e705f886bc",
+    "src/LibTmux/Creation.hs": "7d983e3c1202c9effc58a2cd31fd0871266201d4ee059e123e817ee60cc8f3b6",
+    "src/LibTmux/Environment.hs": "e81d9ff3b5835cc19f3bac63d65722cf416a0b07b2627ef1eecb8443be77ee50",
+    "src/LibTmux/Error.hs": "94bd7fb69dc249f27d6555ec2035f21b7d918fe83933fba8e0378dae4a658c0d",
+    "src/LibTmux/Id.hs": "3456edf88bf412e8769e5c96cc5d35b7b118ea3bd3786f167c9002f9804fb3b7",
+    "src/LibTmux/Options.hs": "f4f10a3d8b65a5653ac6990e093915c18ce1e141ae1934cf0a980175e596761c",
+    "src/LibTmux/Pane.hs": "95331ae03b4ded188633300720d95e2abe364223ff7d22c2def35d046da174d1",
+    "src/LibTmux/Program.hs": "6e74b722134f7e5e34ebfdf95471ec6a5ac0048cad2472416d1ab0d5c3d151ce",
+    "src/LibTmux/Query/Fields.hs": "1c6e1d2d29b79bfff4574a9cfd02db7dbbf92fd1b3d44f1c3c4d7087973eacf5",
+    "src/LibTmux/Query.hs": "dd11ef487f57928bc56accdb1e55aa20888e1f85f5497eb34027568c83511747",
+    "src/LibTmux/Recovery.hs": "21383f64e28d2d91706986af95b16a57501c966f389c10d9787f0f888c7f2ea0",
+    "src/LibTmux/Server.hs": "cafa36e2702351e6707c4c8c20962ab1e6b583253a04ea2b729a84f0204ee653",
+    "src/LibTmux/Snapshot/Fixture.hs": "2b374e739dc7fbf4c4a4fb0fc1f363c282bbca9ed3319657ceea059120226fe2",
+    "src/LibTmux/Snapshot.hs": "250231852138fa3055999bd78c1c6034e4826ad28237189136be0964f77be833",
+    "src/LibTmux/Value.hs": "549d2e7b00804afd99a03b9118b1b05b2cf8bcd39f31429fdbf5185fd55be143",
+    "src/LibTmux/Version.hs": "8314ada1a5bd8c16a12d8d90df7e834ee253a39afba3699156aabe2c55e9a325",
+    "src/LibTmux.hs": "9882aade67ec4e217d79d5d94a27471e3e1e4d1e9b4e9918a39d6e3f4e136168",
+    "internal/LibTmux/Internal/Budget.hs": "b9d5e202feac125b518f22bb200d695c11afde8c8e0f93eb7043a8076570ba91",
+    "internal/LibTmux/Internal/Buffer.hs": "9edccf9adfbf4edd3bba9ac235a99aefad4a1ebd89a3615ac05db3c5ed65ed20",
+    "internal/LibTmux/Internal/Capabilities.hs": "379195f8a565af7b283126925788f1f6aba69b949b56df4402d4ba9f15d1f28b",
+    "internal/LibTmux/Internal/Capture.hs": "f57a663039cd0154e728d293322534954e96434a961be89ed032f7bbc1395c9c",
+    "internal/LibTmux/Internal/Command.hs": "6ebf1e62f60fab5d9c01ac69fd81dea5000b6fcc77f5c953886c533a5ad9d131",
+    "internal/LibTmux/Internal/Control.hs": "000aa5d95df682b776a691f32517e884844327b2613fc40a6e2a8d5cfdd782bc",
+    "internal/LibTmux/Internal/ControlEvent.hs": "73dbc69ac5bb2f42f6a6d6f1b4796eb2367b6ca7eff97af6fe83ee08278cbcf3",
+    "internal/LibTmux/Internal/ControlFrames.hs": "d538f7a0a845f140b33a00b89027450c82157ae293e2fddf85ace7a09c6a6696",
+    "internal/LibTmux/Internal/Creation.hs": "087f7ab6e5486a069d0900eb211888d03cb2d66875afc2e4b135e2ba638f3aff",
+    "internal/LibTmux/Internal/Entropy.hs": "5fb00be60a26390da3690095214b1f50fa8b9e3cb16ba068c113c4fa32ab998b",
+    "internal/LibTmux/Internal/Field.hs": "91afe52f66690dbc2803f2986734f31fde4b318a5ac4784264f00f096bfffa17",
+    "internal/LibTmux/Internal/Frame.hs": "7c9719c100394a5809d5c15b9f07dfaa8e381098da8e4f896102db8fd71b7bb6",
+    "internal/LibTmux/Internal/Graph.hs": "86aef99b4e7b206f20ca87de267367157388721ac94b31e5e408043bd993313e",
+    "internal/LibTmux/Internal/Mutation.hs": "5dd0b1fccbd9a0c7ab6a556b28cd2fbb58e7d78784e8df397f0deb74fc65db25",
+    "internal/LibTmux/Internal/OptionTable.hs": "0d77fff57d7ea8682a1a0726fc90919fdd767c36f623ead6d8b2cfdab8a93401",
+    "internal/LibTmux/Internal/OwnedServer.hs": "a5ec4daa14ad5a581b1ac816f33fb15fc72813c1e3ab73eb992813d71089350d",
+    "internal/LibTmux/Internal/Process/Backend.hs": "33a0848c0adbccab0289c989778cd183e843a6abced7483bc2f90068a1e6fe4c",
+    "internal/LibTmux/Internal/Process/Guardian.hs": "570b147c539b09f6d6428450adacfeaee1a5782ab2c7a0feb1b05fdd4dff654d",
+    "internal/LibTmux/Internal/Process/Native.hs": "09c85570b2b12d946622ff562f33d952e369def16f55e157e611ae5146551d86",
+    "internal/LibTmux/Internal/Process.hs": "a1d353d710e5327d7f7cf98b19d348863bc47f3f94b203881318399d8f594448",
+    "internal/LibTmux/Internal/Program.hs": "3a042dfe114c5463e379cd8fcd39e891ca367e3facd5826aa0aaf791d3ebca25",
+    "internal/LibTmux/Internal/Query.hs": "226e2ab2eef6abdcf610264fbd77e8052368459dab2d3b0c670162d5f88cbf16",
+    "internal/LibTmux/Internal/Record.hs": "40b992d2a1aa1b35f10a31eb762a45139ee570ef4077cefaeb51f326ae414949",
+    "internal/LibTmux/Internal/Relocation.hs": "1a9bec33a4f4cd16eae78248caf2fd7f5509092db4d680ccd3d52ebb8a4816f0",
+    "internal/LibTmux/Internal/Runtime.hs": "45581bf44536b79213e2834e1f13a8c10d6e12d8a435d7542ff85e08db1e6de2",
+    "internal/LibTmux/Internal/Scheduler.hs": "d97dd8c431a84c41ab947baac096e757cf498ebb0747b0e311fa7a73eee927b1",
+    "internal/LibTmux/Internal/Scope.hs": "7925539580ed7a9e8dada1147a08ecdd0874c858ffd5bf1ffb885c5b0842b19a",
+    "internal/LibTmux/Internal/Server/Core.hs": "1f50e99e46b135390f79e29136f07fe554f797cd2d891b691e24ee901b57be4e",
+    "internal/LibTmux/Internal/Server/PaneOps.hs": "aad180cebe9090339d8bcb02e8cf78fe7caecf0ea107fdfb31bfcb54167c2dc5",
+    "internal/LibTmux/Internal/Server/Settings.hs": "c9c1f066ea8b037b5f4d78ad6c9a973152b538f550c42ac8d074dfe5afc289c7",
+    "internal/LibTmux/Internal/Server/Wait.hs": "329265cd6120b49a74bc855120394bc3804f88113e35a988d299a3e873b00363",
+    "internal/LibTmux/Internal/SocketPin.hs": "e319d7bda5c8b965c3fa4f6862d38b85f38f66ee67ea3afb10130bf364ba20a4",
+    "internal/LibTmux/Internal/TmuxText.hs": "5c58645aa089c306cf68f69c4b209eba78f915320547c0d1b8bdfb003b086dd8",
+    "internal/LibTmux/Internal/Topology.hs": "9ce18906a4b622710aba09e692f893571e2c153ef8d5b54ba13f4928706ef6a3",
+    "internal/LibTmux/Internal/VersionProbe.hs": "d4719989b85601b6902506fc92eee688978156d746da89ee140d8015bc292a46",
+    "cbits/guardian-client.c": "1996a61ad02f9b15ec372013e1b5682a087c7425b3864e651cab340aa29ebf1d",
+    "cbits/guardian.c": "1b1fb775dbd3b64664f74ff87c369c417013c361ca84cc3c8fd073f12e8ac432",
+    "cbits/owned-socket.c": "45da3b706a846dcaf9e96c0649fcfb14f96cdab3f91a310f1f5e86f55d4c438d",
+    "cbits/process.c": "2df383ea41c3bf9b95236486d782ae20501fa6defed8ade29d6fbbee767adadc",
+    "cbits/process.h": "f4237c7427c70b7b756246f96ae5ebc407422ac7799be9034dd877b1195e18d8"
+  },
+  "benchmarkExecutableSha256": "a11f3e5b4ad83b7bebf36af0dcc3925507887911ecb7307d788aecb21c70ba29",
+  "harnessSha256": {
+    "bench/Capture.hs": "9ed676759a358e63fa093192f0c7e75bb178c6d92897aefd95601a3d7d17cb5e",
+    "scripts/capture_benchmark/capture_benchmark.py": "29be341cb17d86825c008e4df82cebba058b4d1f9a5b26b6f8ffa959aac4ba83"
+  },
+  "ghc": "9.14.1",
+  "cabal": "3.18.2.0",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "cases": [
+    {
+      "status": "PASS",
+      "version": "tmux 3.4",
+      "size": "small",
+      "samples": [
+        {
+          "iteration": 1,
+          "elapsed_ns": 13384387,
+          "haskell_cpu_ps": 1770200000,
+          "capture_ns": 13338185,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 2,
+          "elapsed_ns": 14891007,
+          "haskell_cpu_ps": 2011400000,
+          "capture_ns": 14885707,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 3,
+          "elapsed_ns": 9753536,
+          "haskell_cpu_ps": 1224400000,
+          "capture_ns": 9749536,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 4,
+          "elapsed_ns": 14303199,
+          "haskell_cpu_ps": 1363000000,
+          "capture_ns": 14298799,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 5,
+          "elapsed_ns": 9675034,
+          "haskell_cpu_ps": 1014600000,
+          "capture_ns": 9670934,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 6,
+          "elapsed_ns": 5987283,
+          "haskell_cpu_ps": 731300000,
+          "capture_ns": 5984083,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 7,
+          "elapsed_ns": 9302930,
+          "haskell_cpu_ps": 2687400000,
+          "capture_ns": 9299830,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 8,
+          "elapsed_ns": 6322988,
+          "haskell_cpu_ps": 723100000,
+          "capture_ns": 6319388,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 9,
+          "elapsed_ns": 10189542,
+          "haskell_cpu_ps": 852900000,
+          "capture_ns": 10186042,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 10,
+          "elapsed_ns": 10728550,
+          "haskell_cpu_ps": 792500000,
+          "capture_ns": 10725850,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 11,
+          "elapsed_ns": 15260012,
+          "haskell_cpu_ps": 1336600000,
+          "capture_ns": 15257012,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 12,
+          "elapsed_ns": 6552091,
+          "haskell_cpu_ps": 856900000,
+          "capture_ns": 6548891,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 13,
+          "elapsed_ns": 6852795,
+          "haskell_cpu_ps": 712800000,
+          "capture_ns": 6849395,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 14,
+          "elapsed_ns": 4486262,
+          "haskell_cpu_ps": 648600000,
+          "capture_ns": 4483162,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 15,
+          "elapsed_ns": 14824806,
+          "haskell_cpu_ps": 877700000,
+          "capture_ns": 14821706,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 16,
+          "elapsed_ns": 11253756,
+          "haskell_cpu_ps": 823900000,
+          "capture_ns": 11250056,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 17,
+          "elapsed_ns": 14473101,
+          "haskell_cpu_ps": 793100000,
+          "capture_ns": 14470001,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 18,
+          "elapsed_ns": 13549389,
+          "haskell_cpu_ps": 848800000,
+          "capture_ns": 13546289,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 19,
+          "elapsed_ns": 12162569,
+          "haskell_cpu_ps": 850900000,
+          "capture_ns": 12159469,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 20,
+          "elapsed_ns": 10711049,
+          "haskell_cpu_ps": 1041100000,
+          "capture_ns": 10707948,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 21,
+          "elapsed_ns": 8428417,
+          "haskell_cpu_ps": 775200000,
+          "capture_ns": 8425117,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 22,
+          "elapsed_ns": 8036911,
+          "haskell_cpu_ps": 768900000,
+          "capture_ns": 8033011,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 23,
+          "elapsed_ns": 20602086,
+          "haskell_cpu_ps": 1045000000,
+          "capture_ns": 20597786,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 24,
+          "elapsed_ns": 13812292,
+          "haskell_cpu_ps": 1250100000,
+          "capture_ns": 13807892,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        },
+        {
+          "iteration": 25,
+          "elapsed_ns": 19882477,
+          "haskell_cpu_ps": 1215200000,
+          "capture_ns": 19878177,
+          "sessions": 1,
+          "windows": 3,
+          "panes": 6,
+          "window_links": 4,
+          "pane_occurrences": 8,
+          "setup_ns": 178190178
+        }
+      ],
+      "artifactKey": "tmux-3.4-1-b183562d9dd9-small",
+      "tmuxBinarySha256": "b183562d9dd9b8c51bd9b3059e9a1f6f5bcae37a37db3d3042d23d9b75111419",
+      "sessions": 1,
+      "windows": 3,
+      "panes": 6,
+      "setupSeconds": 0.178,
+      "caseSeconds": 0.544,
+      "captureMilliseconds": {
+        "min": 4.486262,
+        "median": 10.72855,
+        "p95": 19.882477,
+        "max": 20.602086
+      },
+      "defaultTimeoutSeconds": 2,
+      "ownedScopeClosed": true,
+      "hostBefore": {
+        "loadAverage": [
+          36.162109375,
+          36.62548828125,
+          35.41845703125
+        ],
+        "memoryKiB": {
+          "MemTotal": 65697100,
+          "MemAvailable": 37185316,
+          "SwapFree": 98693364
+        },
+        "freeDiskBytes": 1912576032768
+      },
+      "hostAfter": {
+        "loadAverage": [
+          36.162109375,
+          36.62548828125,
+          35.41845703125
+        ],
+        "memoryKiB": {
+          "MemTotal": 65697100,
+          "MemAvailable": 37593044,
+          "SwapFree": 98693560
+        },
+        "freeDiskBytes": 1912574369792
+      }
+    },
+    {
+      "status": "PASS",
+      "version": "tmux 3.4",
+      "size": "medium",
+      "samples": [
+        {
+          "iteration": 1,
+          "elapsed_ns": 40722629,
+          "haskell_cpu_ps": 3663700000,
+          "capture_ns": 40712429,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 2,
+          "elapsed_ns": 45490567,
+          "haskell_cpu_ps": 3990200000,
+          "capture_ns": 45481467,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 3,
+          "elapsed_ns": 29791241,
+          "haskell_cpu_ps": 2971900000,
+          "capture_ns": 29782441,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 4,
+          "elapsed_ns": 36722097,
+          "haskell_cpu_ps": 2455900000,
+          "capture_ns": 36716297,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 5,
+          "elapsed_ns": 33612271,
+          "haskell_cpu_ps": 2035600000,
+          "capture_ns": 33607171,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 6,
+          "elapsed_ns": 35152684,
+          "haskell_cpu_ps": 2313900000,
+          "capture_ns": 35145484,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 7,
+          "elapsed_ns": 42040039,
+          "haskell_cpu_ps": 3863700000,
+          "capture_ns": 42031339,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 8,
+          "elapsed_ns": 35417686,
+          "haskell_cpu_ps": 3597200000,
+          "capture_ns": 35408786,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 9,
+          "elapsed_ns": 26212811,
+          "haskell_cpu_ps": 2286200000,
+          "capture_ns": 26206511,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 10,
+          "elapsed_ns": 44137457,
+          "haskell_cpu_ps": 2183000000,
+          "capture_ns": 44132356,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 11,
+          "elapsed_ns": 21568874,
+          "haskell_cpu_ps": 2020400000,
+          "capture_ns": 21563174,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 12,
+          "elapsed_ns": 48974396,
+          "haskell_cpu_ps": 2378900000,
+          "capture_ns": 48969096,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 13,
+          "elapsed_ns": 30576747,
+          "haskell_cpu_ps": 2151100000,
+          "capture_ns": 30571247,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 14,
+          "elapsed_ns": 45015764,
+          "haskell_cpu_ps": 3803000000,
+          "capture_ns": 44995763,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 15,
+          "elapsed_ns": 87893710,
+          "haskell_cpu_ps": 3814000000,
+          "capture_ns": 87876510,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 16,
+          "elapsed_ns": 40193925,
+          "haskell_cpu_ps": 3813500000,
+          "capture_ns": 40183825,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 17,
+          "elapsed_ns": 32510362,
+          "haskell_cpu_ps": 2688000000,
+          "capture_ns": 32503762,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 18,
+          "elapsed_ns": 30170143,
+          "haskell_cpu_ps": 3677400000,
+          "capture_ns": 30162343,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 19,
+          "elapsed_ns": 26457413,
+          "haskell_cpu_ps": 2327100000,
+          "capture_ns": 26451713,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 20,
+          "elapsed_ns": 33155867,
+          "haskell_cpu_ps": 3034500000,
+          "capture_ns": 33151367,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 21,
+          "elapsed_ns": 35822290,
+          "haskell_cpu_ps": 2389800000,
+          "capture_ns": 35814690,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 22,
+          "elapsed_ns": 33817673,
+          "haskell_cpu_ps": 2332100000,
+          "capture_ns": 33810273,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 23,
+          "elapsed_ns": 30811349,
+          "haskell_cpu_ps": 2342700000,
+          "capture_ns": 30806449,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 24,
+          "elapsed_ns": 27385421,
+          "haskell_cpu_ps": 2148000000,
+          "capture_ns": 27380221,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        },
+        {
+          "iteration": 25,
+          "elapsed_ns": 35565887,
+          "haskell_cpu_ps": 3249900000,
+          "capture_ns": 35555787,
+          "sessions": 5,
+          "windows": 25,
+          "panes": 75,
+          "window_links": 29,
+          "pane_occurrences": 87,
+          "setup_ns": 2027499108
+        }
+      ],
+      "artifactKey": "tmux-3.4-1-b183562d9dd9-medium",
+      "tmuxBinarySha256": "b183562d9dd9b8c51bd9b3059e9a1f6f5bcae37a37db3d3042d23d9b75111419",
+      "sessions": 5,
+      "windows": 25,
+      "panes": 75,
+      "setupSeconds": 2.027,
+      "caseSeconds": 3.296,
+      "captureMilliseconds": {
+        "min": 21.568874,
+        "median": 35.152684,
+        "p95": 48.974396,
+        "max": 87.89371
+      },
+      "defaultTimeoutSeconds": 2,
+      "ownedScopeClosed": true,
+      "hostBefore": {
+        "loadAverage": [
+          36.162109375,
+          36.62548828125,
+          35.41845703125
+        ],
+        "memoryKiB": {
+          "MemTotal": 65697100,
+          "MemAvailable": 37593044,
+          "SwapFree": 98693560
+        },
+        "freeDiskBytes": 1912574349312
+      },
+      "hostAfter": {
+        "loadAverage": [
+          36.7099609375,
+          36.7314453125,
+          35.45947265625
+        ],
+        "memoryKiB": {
+          "MemTotal": 65697100,
+          "MemAvailable": 37094656,
+          "SwapFree": 98694244
+        },
+        "freeDiskBytes": 1912567361536
+      }
+    },
+    {
+      "status": "PASS",
+      "version": "tmux 3.4",
+      "size": "large",
+      "samples": [
+        {
+          "iteration": 1,
+          "elapsed_ns": 83882827,
+          "haskell_cpu_ps": 7074300000,
+          "capture_ns": 83872227,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 2,
+          "elapsed_ns": 83881627,
+          "haskell_cpu_ps": 5661500000,
+          "capture_ns": 83857427,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 3,
+          "elapsed_ns": 74846848,
+          "haskell_cpu_ps": 9644400000,
+          "capture_ns": 74834448,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 4,
+          "elapsed_ns": 75249452,
+          "haskell_cpu_ps": 10176600000,
+          "capture_ns": 75237052,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 5,
+          "elapsed_ns": 89509776,
+          "haskell_cpu_ps": 6232800000,
+          "capture_ns": 89500375,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 6,
+          "elapsed_ns": 72986532,
+          "haskell_cpu_ps": 10168300000,
+          "capture_ns": 72967432,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 7,
+          "elapsed_ns": 71287416,
+          "haskell_cpu_ps": 6685600000,
+          "capture_ns": 71276716,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 8,
+          "elapsed_ns": 40487350,
+          "haskell_cpu_ps": 5528000000,
+          "capture_ns": 40478050,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 9,
+          "elapsed_ns": 33942593,
+          "haskell_cpu_ps": 5467700000,
+          "capture_ns": 33931993,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 10,
+          "elapsed_ns": 60431021,
+          "haskell_cpu_ps": 6348400000,
+          "capture_ns": 60407421,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 11,
+          "elapsed_ns": 66719375,
+          "haskell_cpu_ps": 5605100000,
+          "capture_ns": 66710075,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 12,
+          "elapsed_ns": 36956818,
+          "haskell_cpu_ps": 7016800000,
+          "capture_ns": 36937818,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 13,
+          "elapsed_ns": 52253150,
+          "haskell_cpu_ps": 7967400000,
+          "capture_ns": 52242050,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 14,
+          "elapsed_ns": 40094445,
+          "haskell_cpu_ps": 6121400000,
+          "capture_ns": 40080545,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 15,
+          "elapsed_ns": 158290365,
+          "haskell_cpu_ps": 8357500000,
+          "capture_ns": 158269065,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 16,
+          "elapsed_ns": 56079183,
+          "haskell_cpu_ps": 6882600000,
+          "capture_ns": 56068683,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 17,
+          "elapsed_ns": 36959418,
+          "haskell_cpu_ps": 7921000000,
+          "capture_ns": 36934518,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 18,
+          "elapsed_ns": 100237764,
+          "haskell_cpu_ps": 6575000000,
+          "capture_ns": 100215964,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 19,
+          "elapsed_ns": 127468099,
+          "haskell_cpu_ps": 7341600000,
+          "capture_ns": 127445599,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 20,
+          "elapsed_ns": 77495268,
+          "haskell_cpu_ps": 10177600000,
+          "capture_ns": 77474768,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 21,
+          "elapsed_ns": 78694178,
+          "haskell_cpu_ps": 6806500000,
+          "capture_ns": 78676178,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 22,
+          "elapsed_ns": 100380561,
+          "haskell_cpu_ps": 9739600000,
+          "capture_ns": 100356661,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 23,
+          "elapsed_ns": 101095967,
+          "haskell_cpu_ps": 7874100000,
+          "capture_ns": 101085767,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 24,
+          "elapsed_ns": 97165434,
+          "haskell_cpu_ps": 6663000000,
+          "capture_ns": 97147534,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        },
+        {
+          "iteration": 25,
+          "elapsed_ns": 68399787,
+          "haskell_cpu_ps": 7570100000,
+          "capture_ns": 68380286,
+          "sessions": 15,
+          "windows": 80,
+          "panes": 250,
+          "window_links": 84,
+          "pane_occurrences": 266,
+          "setup_ns": 7156123010
+        }
+      ],
+      "artifactKey": "tmux-3.4-1-b183562d9dd9-large",
+      "tmuxBinarySha256": "b183562d9dd9b8c51bd9b3059e9a1f6f5bcae37a37db3d3042d23d9b75111419",
+      "sessions": 15,
+      "windows": 80,
+      "panes": 250,
+      "setupSeconds": 7.156,
+      "caseSeconds": 9.585,
+      "captureMilliseconds": {
+        "min": 33.942593,
+        "median": 74.846848,
+        "p95": 127.468099,
+        "max": 158.290365
+      },
+      "defaultTimeoutSeconds": 2,
+      "ownedScopeClosed": true,
+      "hostBefore": {
+        "loadAverage": [
+          36.7099609375,
+          36.7314453125,
+          35.45947265625
+        ],
+        "memoryKiB": {
+          "MemTotal": 65697100,
+          "MemAvailable": 37092636,
+          "SwapFree": 98694244
+        },
+        "freeDiskBytes": 1912567353344
+      },
+      "hostAfter": {
+        "loadAverage": [
+          36.802734375,
+          36.755859375,
+          35.48095703125
+        ],
+        "memoryKiB": {
+          "MemTotal": 65697100,
+          "MemAvailable": 36713996,
+          "SwapFree": 98694344
+        },
+        "freeDiskBytes": 1912505937920
+      }
+    }
+  ],
+  "burstCases": [
+    {
+      "status": "PASS",
+      "version": "tmux 3.4",
+      "workload": "setPaneTitle-sequential",
+      "operations": 50,
+      "samples": [
+        {
+          "iteration": 1,
+          "elapsed_ns": 9620582,
+          "haskell_cpu_ps": 656900000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 2,
+          "elapsed_ns": 6433555,
+          "haskell_cpu_ps": 695600000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 3,
+          "elapsed_ns": 6033751,
+          "haskell_cpu_ps": 594400000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 4,
+          "elapsed_ns": 9727983,
+          "haskell_cpu_ps": 625500000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 5,
+          "elapsed_ns": 18730760,
+          "haskell_cpu_ps": 678200000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 6,
+          "elapsed_ns": 25753620,
+          "haskell_cpu_ps": 1022600000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 7,
+          "elapsed_ns": 6758258,
+          "haskell_cpu_ps": 774500000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 8,
+          "elapsed_ns": 3613331,
+          "haskell_cpu_ps": 486200000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 9,
+          "elapsed_ns": 9286379,
+          "haskell_cpu_ps": 907700000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 10,
+          "elapsed_ns": 6185953,
+          "haskell_cpu_ps": 638100000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 11,
+          "elapsed_ns": 12170504,
+          "haskell_cpu_ps": 922400000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 12,
+          "elapsed_ns": 7402063,
+          "haskell_cpu_ps": 1141000000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 13,
+          "elapsed_ns": 9458581,
+          "haskell_cpu_ps": 574600000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 14,
+          "elapsed_ns": 9609982,
+          "haskell_cpu_ps": 480600000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 15,
+          "elapsed_ns": 11631400,
+          "haskell_cpu_ps": 648900000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 16,
+          "elapsed_ns": 4739940,
+          "haskell_cpu_ps": 376600000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 17,
+          "elapsed_ns": 9537982,
+          "haskell_cpu_ps": 486400000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 18,
+          "elapsed_ns": 3745332,
+          "haskell_cpu_ps": 394200000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 19,
+          "elapsed_ns": 9412481,
+          "haskell_cpu_ps": 982200000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 20,
+          "elapsed_ns": 13354114,
+          "haskell_cpu_ps": 766500000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 21,
+          "elapsed_ns": 11733500,
+          "haskell_cpu_ps": 822700000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 22,
+          "elapsed_ns": 14666125,
+          "haskell_cpu_ps": 1119500000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 23,
+          "elapsed_ns": 17963453,
+          "haskell_cpu_ps": 976200000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 24,
+          "elapsed_ns": 16911044,
+          "haskell_cpu_ps": 1009300000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 25,
+          "elapsed_ns": 11987303,
+          "haskell_cpu_ps": 822400000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 26,
+          "elapsed_ns": 19002662,
+          "haskell_cpu_ps": 1099100000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 27,
+          "elapsed_ns": 7623165,
+          "haskell_cpu_ps": 357800000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 28,
+          "elapsed_ns": 9649082,
+          "haskell_cpu_ps": 455400000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 29,
+          "elapsed_ns": 20609876,
+          "haskell_cpu_ps": 816800000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 30,
+          "elapsed_ns": 8477973,
+          "haskell_cpu_ps": 567300000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 31,
+          "elapsed_ns": 12276805,
+          "haskell_cpu_ps": 551600000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 32,
+          "elapsed_ns": 15640733,
+          "haskell_cpu_ps": 641700000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 33,
+          "elapsed_ns": 5624248,
+          "haskell_cpu_ps": 473600000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 34,
+          "elapsed_ns": 11259296,
+          "haskell_cpu_ps": 623200000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 35,
+          "elapsed_ns": 14090720,
+          "haskell_cpu_ps": 516600000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 36,
+          "elapsed_ns": 5386446,
+          "haskell_cpu_ps": 456700000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 37,
+          "elapsed_ns": 10801992,
+          "haskell_cpu_ps": 463900000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 38,
+          "elapsed_ns": 16508041,
+          "haskell_cpu_ps": 538200000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 39,
+          "elapsed_ns": 10936294,
+          "haskell_cpu_ps": 432600000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 40,
+          "elapsed_ns": 11060594,
+          "haskell_cpu_ps": 594300000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 41,
+          "elapsed_ns": 6667857,
+          "haskell_cpu_ps": 606900000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 42,
+          "elapsed_ns": 6395555,
+          "haskell_cpu_ps": 892200000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 43,
+          "elapsed_ns": 13192013,
+          "haskell_cpu_ps": 1114800000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 44,
+          "elapsed_ns": 11005694,
+          "haskell_cpu_ps": 915500000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 45,
+          "elapsed_ns": 14936728,
+          "haskell_cpu_ps": 869800000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 46,
+          "elapsed_ns": 7492464,
+          "haskell_cpu_ps": 710600000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 47,
+          "elapsed_ns": 6756458,
+          "haskell_cpu_ps": 511600000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 48,
+          "elapsed_ns": 18392257,
+          "haskell_cpu_ps": 779900000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 49,
+          "elapsed_ns": 9360280,
+          "haskell_cpu_ps": 741300000,
+          "setup_ns": 77275563
+        },
+        {
+          "iteration": 50,
+          "elapsed_ns": 7505464,
+          "haskell_cpu_ps": 365200000,
+          "setup_ns": 77275563
+        }
+      ],
+      "artifactKey": "tmux-3.4-1-b183562d9dd9-burst-50",
+      "tmuxBinarySha256": "b183562d9dd9b8c51bd9b3059e9a1f6f5bcae37a37db3d3042d23d9b75111419",
+      "setupSeconds": 0.077,
+      "caseSeconds": 0.647,
+      "burstMilliseconds": {
+        "min": 3.613331,
+        "median": 9.6885325,
+        "p95": 19.002662,
+        "max": 25.75362,
+        "total": 547.120673
+      },
+      "ownedScopeClosed": true,
+      "hostBefore": {
+        "loadAverage": [
+          36.802734375,
+          36.755859375,
+          35.48095703125
+        ],
+        "memoryKiB": {
+          "MemTotal": 65697100,
+          "MemAvailable": 36713996,
+          "SwapFree": 98694344
+        },
+        "freeDiskBytes": 1912505929728
+      },
+      "hostAfter": {
+        "loadAverage": [
+          36.802734375,
+          36.755859375,
+          35.48095703125
+        ],
+        "memoryKiB": {
+          "MemTotal": 65697100,
+          "MemAvailable": 36964272,
+          "SwapFree": 98694344
+        },
+        "freeDiskBytes": 1912529461248
+      }
+    }
+  ],
+  "limits": "Measured on a single host under local scheduling. CPU time covers the Haskell process."
+}

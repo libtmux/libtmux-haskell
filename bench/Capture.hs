@@ -4,6 +4,7 @@ module Main (main) where
 import Control.Monad (forM, forM_, replicateM, replicateM_, void, when)
 import Data.List (intercalate)
 import Data.List.NonEmpty (NonEmpty (..))
+import Data.String (fromString)
 import GHC.Clock (getMonotonicTimeNSec)
 import LibTmux qualified as Tmux
 import LibTmux.Creation qualified as Creation
@@ -30,7 +31,28 @@ main = getArgs >>= \case
           forM_ [1 .. samples] $ \iteration -> do
             row <- measure server iteration
             putStrLn (intercalate "," (map show (row <> [toInteger setup])))
-  _ -> die "Usage: capture benchmark TMUX SESSIONS WINDOWS PANES SAMPLES"
+  ["burst", executableArgument, opsArgument]
+    | Just ops <- readMaybe @Int opsArgument
+    , ops >= 1, ops <= 200 -> do
+        executable <- Path.encodeFS executableArgument
+        let config = Tmux.defaultOwnedServerConfig {Tmux.tmuxExecutable = executable}
+        started <- getMonotonicTimeNSec
+        Tmux.withOwnedServer config $ \server -> do
+          let idle = Creation.DirectCommand (Os.fromBytestring "/bin/cat") (Os.fromBytestring "-" :| [])
+              sessionOptions = Creation.defaultSessionOptions {Creation.process = idle}
+          created <- Tmux.createSession server sessionOptions
+          setup <- subtract started <$> getMonotonicTimeNSec
+          putStrLn "iteration,elapsed_ns,haskell_cpu_ps,setup_ns"
+          forM_ [1 .. ops] $ \iteration -> do
+            cpuBefore <- getCPUTime
+            before <- getMonotonicTimeNSec
+            Tmux.setPaneTitle server created.pane (fromString ("bench-" <> show iteration))
+            after <- getMonotonicTimeNSec
+            cpuAfter <- getCPUTime
+            putStrLn (intercalate "," (map show
+              [ toInteger iteration, toInteger (after - before)
+              , cpuAfter - cpuBefore, toInteger setup ]))
+  _ -> die "Usage: capture TMUX SESSIONS WINDOWS PANES SAMPLES | capture burst TMUX OPS"
 
 buildGraph :: Tmux.Server -> Int -> Int -> Int -> IO ()
 buildGraph server sessions windows panes = do
