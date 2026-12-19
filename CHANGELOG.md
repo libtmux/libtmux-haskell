@@ -91,6 +91,15 @@
   can terminate the daemon. ([#33])
 - Refuse invalid creation contexts and oversized command operands before
   dispatch. ([#19])
+- Refuse `withOwnedServer` before any startup step on a build for an
+  architecture other than x86_64. `OperationFailed` names the missing
+  guardian helper instead of a later unsupported-operation error. ([#84])
+- Report the client's exit status and up to 512 bytes of its diagnostic
+  when `withServer`, `withServerIn` or `withOwnedServer` selects an
+  executable that does not answer the version check, such as a
+  version-manager shim. ([#84])
+- Load the library component in `cabal repl` on glibc 2.34 or newer. The
+  package no longer links `libdl` separately. ([#84])
 
 ## 0.0.1.0
 
@@ -130,3 +139,4 @@
 [#52]: https://github.com/libtmux/libtmux-haskell/issues/52
 [#55]: https://github.com/libtmux/libtmux-haskell/issues/55
 [#57]: https://github.com/libtmux/libtmux-haskell/pull/57
+[#84]: https://github.com/libtmux/libtmux-haskell/pull/84

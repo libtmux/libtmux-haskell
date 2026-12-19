@@ -41,13 +41,23 @@ tests = testGroup "hook-free version probe"
       P.decodeVersionProbe nonce (Just 1) ""
         "server version is too old for client\n" @?= Left P.IncompatibleClientProtocol
       P.decodeVersionProbe nonce (Just 0) ""
-        "server version is too old for client\n" @?= Left P.UnexpectedProbeReply
+        "server version is too old for client\n"
+        @?= Left (P.UnexpectedProbeReply (Just 0) "server version is too old for client\n")
   , testCase "the decoder neither guesses a release nor accepts a respelled one" $ do
       nonce <- require (F.parseNonce token)
       forM_ ["master", "3.8-dev", "3.8-rc0", "next-3.8a", "openbsd-7.4"] $ \unknown ->
         P.decodeVersionProbe nonce (Just 1) "" (daemonReply nonce unknown)
           @?= Left (P.InvalidProbeVersion (V.MalformedVersion unknown))
-      P.decodeVersionProbe nonce (Just 1) "" (daemonReply nonce "tmux 3.8") @?= Left P.UnexpectedProbeReply
+      P.decodeVersionProbe nonce (Just 1) "" (daemonReply nonce "tmux 3.8")
+        @?= Left (P.UnexpectedProbeReply (Just 1) (daemonReply nonce "tmux 3.8"))
+  , testCase "an unexpected reply keeps its exit status and at most 512 diagnostic bytes" $ do
+      nonce <- require (F.parseNonce token)
+      P.decodeVersionProbe nonce (Just 1) "" "launcher: tmux is not installed\n"
+        @?= Left (P.UnexpectedProbeReply (Just 1) "launcher: tmux is not installed\n")
+      P.decodeVersionProbe nonce (Just 127) "" (Bytes.replicate 600 120)
+        @?= Left (P.UnexpectedProbeReply (Just 127) (Bytes.replicate 512 120))
+      P.decodeVersionProbe nonce (Just 0) "" ("invalid option: " <> F.scalarFormat nonce "3.1c" <> "\n")
+        @?= Left (P.UnexpectedProbeReply (Just 0) ("invalid option: " <> F.scalarFormat nonce "3.1c" <> "\n"))
   , testCase "unrelated status, stdout and diagnostic data cannot become version evidence" $ do
       nonce <- require (F.parseNonce token)
       let reply = "unknown command: " <> F.scalarFormat nonce "3.8" <> "\n"

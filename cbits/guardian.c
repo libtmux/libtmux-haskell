@@ -392,6 +392,15 @@ static __attribute__((noinline, no_stack_protector)) long h_clone(int *pidfd) {
    birth. The surrounding host owner journals intent before calling this. */
 #endif
 
+/* The helper's raw syscalls are compiled for x86_64 only. */
+int libtmux_guardian_supported(void) {
+#if defined(GUARDIAN_UNSUPPORTED)
+    return 0;
+#else
+    return 1;
+#endif
+}
+
 __attribute__((no_stack_protector)) int libtmux_guardian_start(int *result) {
 #if defined(GUARDIAN_UNSUPPORTED)
     (void)result;

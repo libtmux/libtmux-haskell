@@ -6,12 +6,16 @@ module LibTmux.Internal.VersionProbe
 
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as Bytes
+import Data.Maybe (listToMaybe, mapMaybe)
 import Data.Text.Encoding qualified as Utf8
 import LibTmux.Internal.Frame qualified as F
 import LibTmux.Version qualified as V
 
+-- | 'UnexpectedProbeReply' keeps the client's exit status and at most 512
+-- bytes of stderr when a probe reply does not match the expected error form
+-- (for example, when a version-manager shim or non-tmux binary is selected).
 data ProbeError
-  = UnexpectedProbeReply | InvalidProbeFrame !F.FrameError
+  = UnexpectedProbeReply !(Maybe Int) !ByteString | InvalidProbeFrame !F.FrameError
   | InvalidProbeEncoding | InvalidProbeVersion !V.VersionError
   | LegacyProbeRequired | IncompatibleClientProtocol
   deriving stock (Eq, Show)
@@ -21,11 +25,19 @@ formatArguments nonce target format =
   ["run-shell", "-C"] <> target <> [F.scalarFormat nonce format]
 
 decodeFormatProbe :: F.Nonce -> Maybe Int -> ByteString -> ByteString -> Either ProbeError ByteString
-decodeFormatProbe nonce status output diagnostic
-  | status /= Just 1 || not (Bytes.null output) || Bytes.length diagnostic > 512 = Left UnexpectedProbeReply
+decodeFormatProbe = decodeProbe ["unknown command: "]
+
+decodeProbe :: [ByteString] -> F.Nonce -> Maybe Int -> ByteString -> ByteString -> Either ProbeError ByteString
+decodeProbe prefixes nonce status output diagnostic
+  | status /= Just 1 || not (Bytes.null output) || Bytes.length diagnostic > 512 = unexpected
   | otherwise = do
-      framed <- maybe (Left UnexpectedProbeReply) Right (Bytes.stripPrefix "unknown command: " diagnostic)
+      framed <- maybe unexpected Right (listToMaybe (mapMaybe (`Bytes.stripPrefix` diagnostic) prefixes))
       either (Left . InvalidProbeFrame) Right (F.decodeScalar nonce 64 framed)
+  where
+    unexpected = Left (unexpectedReply status diagnostic)
+
+unexpectedReply :: Maybe Int -> ByteString -> ProbeError
+unexpectedReply status diagnostic = UnexpectedProbeReply status (Bytes.copy (Bytes.take 512 diagnostic))
 
 versionArguments :: F.Nonce -> [ByteString]
 versionArguments nonce = formatArguments nonce [] "#{version}"
@@ -43,12 +55,9 @@ decodeVersionProbe nonce status output diagnostic
   | otherwise = decode
   where
     decode = do
-      let reply = case Bytes.stripPrefix "invalid option: " diagnostic of
-            Just framed -> "unknown command: " <> framed
-            Nothing -> diagnostic
-      payload <- decodeFormatProbe nonce status output reply
+      payload <- decodeProbe ["invalid option: ", "unknown command: "] nonce status output diagnostic
       text <- either (const (Left InvalidProbeEncoding)) Right (Utf8.decodeUtf8' payload)
       version <- either (Left . InvalidProbeVersion) Right (V.parseVersion text)
       if Utf8.encodeUtf8 (V.renderVersion version) == payload
         then Right version
-        else Left UnexpectedProbeReply
+        else Left (unexpectedReply status diagnostic)

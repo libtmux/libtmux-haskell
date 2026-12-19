@@ -14,10 +14,12 @@
 #define SO_PEERPIDFD 77
 #endif
 
-/* Feature bits: 1=SO_PEERPIDFD, 2=pidfd_send_signal, 4=fdinfo.
- * Probe without creating a daemon. */
+int libtmux_guardian_supported(void);
+
+/* Feature bits: 1=SO_PEERPIDFD, 2=pidfd_send_signal, 4=fdinfo,
+ * 8=guardian helper. Probe without creating a daemon. */
 int libtmux_process_daemon_features(void) {
-    int bits = 0;
+    int bits = libtmux_guardian_supported() ? 8 : 0;
     int pair[2];
     if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, pair) == 0) {
         int pidfd = -1;

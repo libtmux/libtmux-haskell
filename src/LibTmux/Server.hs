@@ -186,6 +186,9 @@ withServerIn (Runtime runtime) config action = mask $ \restore -> do
 
 -- | Pure configuration, checked when 'withServer' or 'withServerIn' opens the handle.
 -- Paths retain POSIX bytes; no text decoding or shell interpretation occurs.
+-- Opening the handle runs 'executable' from @\/@ with only @LANG@ set. Select the
+-- tmux binary itself: a version-manager shim that needs @HOME@ or @PATH@ fails
+-- the version check.
 data ServerConfig = ServerConfig
   { socketPath :: !PosixPath -- ^ Existing tmux socket, with an absolute trusted path.
   , executable :: !PosixPath -- ^ Executable path or a program resolved once through PATH.
@@ -221,6 +224,8 @@ withServer config action = do
 
 -- | Start an empty daemon in a fresh private directory. The executable is
 -- resolved once; the scope chooses and owns its endpoint.
+-- It runs from @\/@ with only @LANG@ set, so select the tmux binary itself
+-- rather than a version-manager shim.
 data OwnedServerConfig = OwnedServerConfig
   { tmuxExecutable :: !PosixPath -- ^ Absolute executable or program to resolve on PATH.
   , operationTimeout :: !NominalDiffTime -- ^ Default operation deadline in seconds, positive and at most ten.
