@@ -39,7 +39,7 @@ Point Cabal at the Git source in `cabal.project`:
 source-repository-package
   type: git
   location: https://github.com/libtmux/libtmux-haskell
-  tag: 1af4c01077055edf5104995e9eb06c5f66a8d589
+  tag: bc44a710f4ffba71cb69d83b4645cca019b4dd87
 ```
 
 Update the package index:
