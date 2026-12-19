@@ -84,7 +84,8 @@ data Retirement = AlreadyGone | Terminated | Killed
   deriving stock (Eq, Show)
 
 -- | A host operation the daemon path needs and the host lacks.
-data Missing = Spawn !N.Feature | PeerPidfd | PidfdSignal | ProcFdinfo
+-- 'GuardianHelper' is absent from builds for architectures other than x86_64.
+data Missing = Spawn !N.Feature | PeerPidfd | PidfdSignal | ProcFdinfo | GuardianHelper
   deriving stock (Eq, Show)
 
 -- | Test seams. 'signal' defaults to pidfd_send_signal, so a replacement can model
@@ -253,6 +254,7 @@ requireHost probe spawning = do
   bits <- probe.features
   spawnMissing <- if spawning then N.missingFeatures else pure []
   let missing = map Spawn spawnMissing
+        <> [GuardianHelper | spawning, bits .&. 8 == 0]
         <> [feature | (bit, feature) <- [(1, PeerPidfd), (2, PidfdSignal), (4, ProcFdinfo)], bits .&. bit == 0]
   unless (null missing) (throwIO (HostUnsupported missing))
 

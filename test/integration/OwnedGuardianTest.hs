@@ -319,7 +319,15 @@ startupCancellation = do
 
 tests :: TestTree
 tests = testGroup "private guardian scope"
-  [ testCase "empty native startup retires the exact daemon and closes its generation" $ do
+  [ testCase "a build without the guardian helper refuses before any startup stage" $ do
+      executable <- selectedExecutable
+      staged <- newIORef False
+      let probe = OS.defaultProbe {OS.features=pure 7, OS.stage= \_ _ -> writeIORef staged True}
+      try (OS.withOwnedServerWith probe executable (\_ -> pure ())) >>= \case
+        Left (OS.HostUnsupported missing) -> missing @?= [OS.GuardianHelper]
+        other -> assertFailure ("expected a host refusal, got " <> show other)
+      readIORef staged >>= (@?= False)
+  , testCase "empty native startup retires the exact daemon and closes its generation" $ do
       config <- configuration
       retained <- newIORef Nothing
       witness <- Server.withOwnedServer config $ \server -> do
