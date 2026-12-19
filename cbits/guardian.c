@@ -37,7 +37,7 @@ struct context {
 #define HF __attribute__((no_stack_protector))
 #define HENTRY __attribute__((noinline, no_stack_protector, noreturn))
 #if defined(__x86_64__)
-static inline long h_raw(long n, long a, long b, long c, long d, long e, long f) {
+static inline HF long h_raw(long n, long a, long b, long c, long d, long e, long f) {
     long result;
     register long r10 __asm__("r10") = d;
     register long r8 __asm__("r8") = e;
@@ -48,7 +48,7 @@ static inline long h_raw(long n, long a, long b, long c, long d, long e, long f)
     return result;
 }
 #elif defined(__aarch64__)
-static inline long h_raw(long n, long a, long b, long c, long d, long e, long f) {
+static inline HF long h_raw(long n, long a, long b, long c, long d, long e, long f) {
     register long x8 __asm__("x8") = n;
     register long x0 __asm__("x0") = a;
     register long x1 __asm__("x1") = b;
@@ -71,7 +71,10 @@ static inline long h_raw(long n, long a, long b, long c, long d, long e, long f)
 #define R5(n,a,b,c,d,e) h_raw((n), (long)(a), (long)(b), (long)(c), (long)(d), (long)(e), 0)
 
 static HF long h_dup2(int oldfd, int newfd) {
-    if (oldfd == newfd) return R3(SYS_fcntl, newfd, F_SETFD, 0);
+    if (oldfd == newfd) {
+        long rc = R3(SYS_fcntl, newfd, F_SETFD, 0);
+        return rc < 0 ? rc : newfd;
+    }
     return R3(SYS_dup3, oldfd, newfd, 0);
 }
 

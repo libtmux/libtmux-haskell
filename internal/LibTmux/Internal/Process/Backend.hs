@@ -8,15 +8,6 @@
 module LibTmux.Internal.Process.Backend
   ( DaemonBackend (..)
   , linuxDaemonBackend
-  , cPeerPidfd
-  , cAnchor
-  , cDaemonFeatures
-  , cWatchStart
-  , cWatchRemovals
-  , cWatchDrain
-  , cLockHeld
-  , cPoll
-  , cDup
   ) where
 
 import Foreign.C.String (CString)

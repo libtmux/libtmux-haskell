@@ -48,8 +48,9 @@ Update the package index:
 $ cabal update
 ```
 
-Requires Linux x86_64 or aarch64 with glibc 2.39 or newer, GHC 9.14, Cabal 3.18 or
-newer, and tmux 3.3a or newer. The first example uses Linux 6.5 peer pidfds.
+Requires Linux x86_64 or aarch64 with glibc 2.39 or newer, GHC 9.14,
+Cabal 3.18 or newer, and tmux 3.3a or newer. The first example uses
+Linux 6.5 peer pidfds.
 [Installation](https://libtmux.org/en/haskell/latest/guides/installation/) ·
 [Host requirements](docs/installation.md#native-backend-host-requirements)
 
@@ -478,7 +479,8 @@ waits for the daemon generation admitted by this handle to exit.
 - **Experimental.** The API may change.
 - **Works today.** Private daemon scopes, typed graph queries, pane input,
   bounded capture and control notifications.
-- **Platform.** Linux x86_64 and aarch64. [Host requirements](docs/installation.md).
+- **Platform.** Linux x86_64 and aarch64.
+  [Host requirements](docs/installation.md).
 - **More.** [Status](https://libtmux.org/en/haskell/latest/guides/status/) ·
   [source guides](docs/README.md).
 
