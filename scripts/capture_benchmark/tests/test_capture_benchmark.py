@@ -138,7 +138,12 @@ def test_measure_validates_workload_output_and_records_the_case(tmp_path: Path) 
         3,
         4,
     )
-    assert report["captureMilliseconds"] == {"min": 0.002, "median": 0.002, "max": 0.002}
+    assert report["captureMilliseconds"] == {
+        "min": 0.002,
+        "median": 0.002,
+        "p95": 0.002,
+        "max": 0.002,
+    }
     assert report["setupSeconds"] == 0.09
     assert report["ownedScopeClosed"] is True
     assert sorted(path.name for path in output.iterdir()) == [
@@ -164,6 +169,81 @@ def test_timed_out_workload_keeps_partial_output(
         bench.run_workload("program", "tmux", MEDIUM, 1, "case", tmp_path)
     assert (tmp_path / "case.stdout").read_bytes() == b"partial csv\n"
     assert (tmp_path / "case.stderr").read_bytes() == b"partial error\n"
+
+
+@pytest.mark.parametrize("ops", ["-1", "201"])
+def test_burst_ops_is_validated_before_any_output_exists(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ops: str
+) -> None:
+    """An out-of-range burst count exits before creating the output directory."""
+    output = tmp_path / "results"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["capture_benchmark", "--tmux", "tmux", "--burst-ops", ops, "--output", str(output)],
+    )
+    with pytest.raises(SystemExit) as exit_status:
+        bench.main()
+    assert exit_status.value.code == 2
+    assert not output.exists()
+
+
+FAKE_BURST_PROGRAM = """#!{python}
+from pathlib import Path
+import sys
+assert sys.argv[1] == "burst", sys.argv
+assert Path(sys.argv[2]).name == "tmux", sys.argv
+ops = int(sys.argv[3])
+assert sys.argv[4:] == ["+RTS", "-N1", "-RTS"], sys.argv
+print("iteration,elapsed_ns,haskell_cpu_ps,setup_ns")
+for index in range(1, ops + 1):
+    print(index, index * 1_000_000, 80000, 90000000, sep=",")
+"""
+
+
+def test_measure_burst_records_percentiles_and_total(tmp_path: Path) -> None:
+    """Burst mode records min, median, p95, max and total elapsed milliseconds."""
+    binary = tmp_path / "tmux"
+    binary.write_text(FAKE_TMUX.format(python=sys.executable))
+    binary.chmod(0o700)
+    program = tmp_path / "program"
+    program.write_text(FAKE_BURST_PROGRAM.format(python=sys.executable))
+    program.chmod(0o700)
+    output = tmp_path / "out"
+    output.mkdir()
+    report = bench.measure_burst(str(binary), 1, "cd" * 32, str(program), 5, output)
+    key = "tmux-9.9-1-" + "cd" * 6 + "-burst-5"
+    assert report["artifactKey"] == key
+    assert report["workload"] == "setPaneTitle-sequential"
+    assert report["operations"] == 5
+    assert report["burstMilliseconds"] == {
+        "min": 1.0,
+        "median": 3.0,
+        "p95": 5.0,
+        "max": 5.0,
+        "total": 15.0,
+    }
+
+
+def test_burst_samples_reject_gaps_or_bad_timing() -> None:
+    """A missing iteration, negative CPU or inconsistent timing fails burst validation."""
+    good = {"iteration": 1, "elapsed_ns": 100, "haskell_cpu_ps": 0, "setup_ns": 50}
+    second = {"iteration": 2, "elapsed_ns": 120, "haskell_cpu_ps": 0, "setup_ns": 50}
+    bench.check_burst_samples([good, second])
+    with pytest.raises(RuntimeError, match="inconsistent row"):
+        bench.check_burst_samples([{**good, "iteration": 2}])
+    with pytest.raises(RuntimeError, match="inconsistent row"):
+        bench.check_burst_samples([{**good, "elapsed_ns": 0}])
+    with pytest.raises(RuntimeError, match="inconsistent row"):
+        bench.check_burst_samples([{**good, "haskell_cpu_ps": -1}])
+    with pytest.raises(RuntimeError, match="inconsistent row"):
+        bench.check_burst_samples([good, {**second, "setup_ns": 51}])
+
+
+def test_percentile_handles_unsorted_twenty_five_samples() -> None:
+    """Nearest-rank p95 on 25 unsorted samples picks the 24th smallest value."""
+    values = [float(i) for i in reversed(range(1, 26))]
+    assert bench.percentile(values, 0.95) == 24.0
 
 
 def test_the_driver_prepares_the_benchmark_before_looking_for_its_executable(

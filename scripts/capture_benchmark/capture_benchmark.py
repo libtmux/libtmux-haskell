@@ -9,6 +9,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import os
 import platform
 import shutil
@@ -28,9 +29,22 @@ from bounded import BUILD, QUICK
 type Size = tuple[str, int, int, int]
 type Sample = dict[str, int]
 
-CASE_BUDGET = 120
+CASE_BUDGET = 180
 SIZES: list[Size] = [("small", 1, 3, 6), ("medium", 5, 25, 75), ("large", 15, 80, 250)]
 HARNESS = ["bench/Capture.hs", "scripts/capture_benchmark/capture_benchmark.py"]
+
+
+def percentile(values: list[float], fraction: float) -> float:
+    """Return the nearest-rank percentile for a non-empty list of floats.
+
+    >>> percentile([1.0, 2.0, 3.0, 4.0, 5.0], 0.95)
+    5.0
+    >>> percentile([10.0], 0.95)
+    10.0
+    """
+    ordered = sorted(values)
+    index = max(0, min(len(ordered) - 1, math.ceil(fraction * len(ordered)) - 1))
+    return ordered[index]
 
 
 def spread(total: int, parts: int) -> list[int]:
@@ -179,6 +193,7 @@ def measure(
         "captureMilliseconds": {
             "min": min(elapsed),
             "median": statistics.median(elapsed),
+            "p95": percentile(elapsed, 0.95),
             "max": max(elapsed),
         },
         "defaultTimeoutSeconds": 2,
@@ -191,7 +206,86 @@ def measure(
     return report
 
 
-def source_identity(program: str, reports: list[dict[str, Any]]) -> dict[str, Any]:
+def check_burst_samples(rows: list[Sample]) -> None:
+    """Require contiguous 1-based burst rows with consistent timing."""
+    for index, row in enumerate(rows, 1):
+        if (
+            row["iteration"] != index
+            or row["elapsed_ns"] <= 0
+            or row["haskell_cpu_ps"] < 0
+            or not 0 < row["setup_ns"] == rows[0]["setup_ns"]
+        ):
+            raise RuntimeError(f"burst benchmark returned inconsistent row: {row}")
+
+
+def run_burst(program: str, binary: str, ops: int, key: str, output: Path) -> list[Sample]:
+    """Run one sequential mutation burst against an owned tmux server."""
+    stdout, stderr = output / f"{key}.stdout", output / f"{key}.stderr"
+    try:
+        result = bounded.run(
+            [program, "burst", binary, str(ops), "+RTS", "-N1", "-RTS"],
+            capture_output=True,
+            check=True,
+            timeout=CASE_BUDGET,
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as failure:
+        stdout.write_bytes(failure.output or b"")
+        stderr.write_bytes(failure.stderr or b"")
+        raise
+    stdout.write_bytes(result.stdout)
+    stderr.write_bytes(result.stderr)
+    if result.stderr:
+        raise RuntimeError("burst benchmark wrote stderr")
+    return parse_samples(result.stdout, ops)
+
+
+def measure_burst(
+    binary: str,
+    binary_index: int,
+    binary_hash: str,
+    program: str,
+    ops: int,
+    output: Path,
+) -> dict[str, Any]:
+    """Time ``ops`` sequential ``setPaneTitle`` calls on an owned tmux server."""
+    version = bounded.output([binary, "-V"], timeout=QUICK).strip()
+    key = f"{version.replace(' ', '-')}-{binary_index}-{binary_hash[:12]}-burst-{ops}"
+    started = time.monotonic()
+    before = host_state()
+    rows = run_burst(program, binary, ops, key, output)
+    check_burst_samples(rows)
+    elapsed = [row["elapsed_ns"] / 1_000_000 for row in rows]
+    report = {
+        "status": "PASS",
+        "version": version,
+        "workload": "setPaneTitle-sequential",
+        "operations": ops,
+        "samples": rows,
+        "artifactKey": key,
+        "tmuxBinarySha256": binary_hash,
+        "setupSeconds": round(rows[0]["setup_ns"] / 1_000_000_000, 3),
+        "caseSeconds": round(time.monotonic() - started, 3),
+        "burstMilliseconds": {
+            "min": min(elapsed),
+            "median": statistics.median(elapsed),
+            "p95": percentile(elapsed, 0.95),
+            "max": max(elapsed),
+            "total": sum(elapsed),
+        },
+        "ownedScopeClosed": True,
+        "hostBefore": before,
+        "hostAfter": host_state(),
+    }
+    (output / f"{key}.json").write_text(json.dumps(report, indent=2) + "\n")
+    print(json.dumps({key: report["burstMilliseconds"]}), flush=True)
+    return report
+
+
+def source_identity(
+    program: str,
+    reports: list[dict[str, Any]],
+    burst_reports: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Identify the sources, executable and toolchain a sweep measured."""
     git = shutil.which("git")
     owner = (
@@ -251,8 +345,9 @@ def source_identity(program: str, reports: list[dict[str, Any]]) -> dict[str, An
         "cabal": bounded.output(["cabal", "--numeric-version"], timeout=QUICK).strip(),
         "platform": platform.platform(),
         "cases": reports,
+        "burstCases": burst_reports or [],
         "limits": (
-            "Small fixed sample count on a shared host. CPU time covers the Haskell process."
+            "Measured on a single host under local scheduling. CPU time covers the Haskell process."
         ),
     }
 
@@ -266,7 +361,13 @@ def main() -> None:
         required=True,
         help="select a binary; repeat for a release sweep",
     )
-    parser.add_argument("--samples", type=int, default=5)
+    parser.add_argument("--samples", type=int, default=25)
+    parser.add_argument(
+        "--burst-ops",
+        type=int,
+        default=50,
+        help="sequential setPaneTitle burst length (0 to skip, 1..200)",
+    )
     parser.add_argument(
         "--output",
         type=Path,
@@ -276,6 +377,8 @@ def main() -> None:
     args = parser.parse_args()
     if not 1 <= args.samples <= 50:
         parser.error("samples must be between 1 and 50")
+    if args.burst_ops != 0 and not 1 <= args.burst_ops <= 200:
+        parser.error("burst-ops must be 0 or between 1 and 200")
     args.output.mkdir(parents=True, exist_ok=False)
     bounded.run(
         ["cabal", "build", "bench:capture", "--offline"], cwd=ROOT, check=True, timeout=BUILD
@@ -289,6 +392,7 @@ def main() -> None:
         args.output.rmdir()
         parser.exit(1, "Cabal returned no capture benchmark executable\n")
     reports = []
+    burst_reports = []
     for binary_index, candidate in enumerate(args.tmux, 1):
         binary = shutil.which(candidate)
         if binary is None:
@@ -306,7 +410,18 @@ def main() -> None:
                     args.output,
                 )
             )
-    identity = source_identity(program, reports)
+        if args.burst_ops > 0:
+            burst_reports.append(
+                measure_burst(
+                    binary,
+                    binary_index,
+                    binary_hash,
+                    program,
+                    args.burst_ops,
+                    args.output,
+                )
+            )
+    identity = source_identity(program, reports, burst_reports)
     (args.output / "result.json").write_text(json.dumps(identity, indent=2) + "\n")
 
 
