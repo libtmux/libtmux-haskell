@@ -446,13 +446,17 @@ parseBufferListing raw
       , value >= 0 = Right value
       | otherwise = Left InvalidBufferListing
 
--- | Delete an exact named paste buffer.
+-- | Delete an exact named paste buffer. Requires tmux 3.4 or newer
+-- ('LibTmux.Capabilities.ExactBufferDelete'); older releases fall back to
+-- deleting the top buffer when the requested name is absent.
 deleteBuffer :: Server -> ByteString -> IO ()
 deleteBuffer = deleteBufferWith defaultMutationOptions
 
 -- | 'deleteBuffer' with an explicit deadline.
 deleteBufferWith :: MutationOptions -> Server -> ByteString -> IO ()
-deleteBufferWith options server name =
+deleteBufferWith options server name = operational $ do
+  checkTarget server (serverGeneration server)
+  either throwIO pure (Capabilities.requireCapability (serverCapabilities server) Capabilities.ExactBufferDelete)
   mutate options server (serverGeneration server) (Command.DeleteBuffer name)
 
 -- | Paste the current bytes of a named buffer into the exact pane. The

@@ -626,12 +626,24 @@ tests = testGroup "public mutation API"
         let summary = [(b.bufferName, b.bufferSize) | b <- buffers]
         assertBool ("unexpected buffer list: " <> show summary)
           (("buf one", 5) `elem` summary && ("buf-two", 6) `elem` summary)
-        Tmux.deleteBuffer server "buf one"
-        remaining <- Tmux.listBuffers server
-        map (.bufferName) remaining @?= ["buf-two"]
-        Tmux.tryTmux (Tmux.deleteBuffer server "missing-buffer") >>= \case
-          Left (ExceptionWithContext _ (Tmux.MutationRejected _)) -> pure ()
-          other -> assertFailure ("expected MutationRejected for missing buffer, got " <> show other)
+        if Tmux.supports (Tmux.serverCapabilities server) Tmux.ExactBufferDelete
+          then do
+            Tmux.deleteBuffer server "buf one"
+            remaining <- Tmux.listBuffers server
+            map (.bufferName) remaining @?= ["buf-two"]
+            Tmux.tryTmux (Tmux.deleteBuffer server "missing-buffer") >>= \case
+              Left (ExceptionWithContext _ (Tmux.MutationRejected _)) -> pure ()
+              other -> assertFailure ("expected MutationRejected for missing buffer, got " <> show other)
+            stillThere <- Tmux.listBuffers server
+            map (.bufferName) stillThere @?= ["buf-two"]
+          else do
+            Tmux.tryTmux (Tmux.deleteBuffer server "buf one") >>= \case
+              Left (ExceptionWithContext _ (Tmux.CapabilityFailed (Tmux.CapabilityUnavailable Tmux.ExactBufferDelete _))) -> pure ()
+              other -> assertFailure ("expected ExactBufferDelete refusal, got " <> show other)
+            intact <- Tmux.listBuffers server
+            let names = map (.bufferName) intact
+            assertBool ("expected both buffers intact: " <> show names)
+              ("buf one" `elem` names && "buf-two" `elem` names)
 
   , testCase "runCommand executes bounded raw commands and preserves error classes" $
       Fixture.withFixture $ \fixture -> do
