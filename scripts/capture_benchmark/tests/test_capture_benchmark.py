@@ -226,13 +226,24 @@ def test_measure_burst_records_percentiles_and_total(tmp_path: Path) -> None:
 
 
 def test_burst_samples_reject_gaps_or_bad_timing() -> None:
-    """A missing iteration or non-positive timing fails burst validation."""
+    """A missing iteration, negative CPU or inconsistent timing fails burst validation."""
     good = {"iteration": 1, "elapsed_ns": 100, "haskell_cpu_ps": 0, "setup_ns": 50}
-    bench.check_burst_samples([good])
+    second = {"iteration": 2, "elapsed_ns": 120, "haskell_cpu_ps": 0, "setup_ns": 50}
+    bench.check_burst_samples([good, second])
     with pytest.raises(RuntimeError, match="inconsistent row"):
         bench.check_burst_samples([{**good, "iteration": 2}])
     with pytest.raises(RuntimeError, match="inconsistent row"):
         bench.check_burst_samples([{**good, "elapsed_ns": 0}])
+    with pytest.raises(RuntimeError, match="inconsistent row"):
+        bench.check_burst_samples([{**good, "haskell_cpu_ps": -1}])
+    with pytest.raises(RuntimeError, match="inconsistent row"):
+        bench.check_burst_samples([good, {**second, "setup_ns": 51}])
+
+
+def test_percentile_handles_unsorted_twenty_five_samples() -> None:
+    """Nearest-rank p95 on 25 unsorted samples picks the 24th smallest value."""
+    values = [float(i) for i in reversed(range(1, 26))]
+    assert bench.percentile(values, 0.95) == 24.0
 
 
 def test_the_driver_prepares_the_benchmark_before_looking_for_its_executable(

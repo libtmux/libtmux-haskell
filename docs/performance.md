@@ -28,11 +28,13 @@ the mutation burst. Benchmarks stay out of routine tests.
 - Medium and large cases link three physical windows across sessions. Every
   case keeps two appearances of the initial window.
 
-## Expanded run (December 2026, aarch64 Linux)
+## Expanded run (December 2026, WSL2 aarch64 Linux)
 
 The December 19 run used an `-O1` build, one RTS capability, 25 samples per
 capture workload and 50 sequential `setPaneTitle` mutations on tmux 3.4
-(aarch64 Linux). Every case completed with its private daemon retired.
+under WSL2 aarch64 Linux (host load average ~36; do not compare raw numbers
+directly to the November x86-64 run). Every case completed with its private
+daemon retired.
 [Raw samples and source hashes](../bench/results/capture-2026-12-19.json)
 
 | Workload | Sessions | Physical windows | Physical panes | Min | Median | p95 | Max |

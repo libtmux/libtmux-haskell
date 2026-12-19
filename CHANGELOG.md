@@ -6,10 +6,10 @@
 
 - Expand `bench/Capture.hs` and `scripts/capture_benchmark/` to default to 25
   samples per topology with p95 reporting and a 50-operation sequential
-  `setPaneTitle` burst workload. ([#100])
-- Record the December 2026 aarch64 benchmark receipt and document the empirical
+  `setPaneTitle` burst workload. ([#100], [#101])
+- Record the December 2026 aarch64 benchmark receipt and document the
   `pidfd_spawn` vs `tmux -C` transport evaluation in
-  `docs/decisions/0002-transport-evaluation.md`. ([#100])
+  `docs/decisions/0002-transport-evaluation.md`. ([#100], [#101])
 - Pre-index window links by window and attached clients by session on
   `EntityGraph` and `Snapshot` (`linksForWindow`, `clientsForSession`) for
   O(log n + k) traversal in `window.windowLinks` and `session.clients` queries.
@@ -220,3 +220,4 @@
 [#98]: https://github.com/libtmux/libtmux-haskell/issues/98
 [#99]: https://github.com/libtmux/libtmux-haskell/pull/99
 [#100]: https://github.com/libtmux/libtmux-haskell/issues/100
+[#101]: https://github.com/libtmux/libtmux-haskell/pull/101

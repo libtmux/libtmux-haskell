@@ -13,12 +13,16 @@ the scope closes. Use a new output directory.
 ```console
 $ uv run scripts/capture_benchmark/capture_benchmark.py \
     --tmux "$(command -v tmux)" \
+    --samples 25 \
+    --burst-ops 50 \
     --output .cache/capture-benchmark
 ```
 
-Each case has 120 seconds for setup, samples and teardown. After a timeout
-or nonzero exit, the driver saves the bytes captured from both streams.
-Cabal and tool probes have their own [subprocess bounds](../bounded/README.md).
+Defaults run 25 samples per capture topology and 50 sequential `setPaneTitle`
+mutations. Pass `--burst-ops 0` to skip the burst workload. Each case has
+180 seconds for setup, samples and teardown. After a timeout or nonzero exit,
+the driver saves the bytes captured from both streams. Cabal and tool probes
+have their own [subprocess bounds](../bounded/README.md).
 
 Read setup and case durations from the output:
 
