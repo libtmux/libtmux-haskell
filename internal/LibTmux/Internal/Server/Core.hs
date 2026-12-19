@@ -5,7 +5,8 @@ module LibTmux.Internal.Server.Core
   , ServerConfig (..), serverConfig, serverConfigFromText, serverConfigFromEnv, withServer
   , OwnedServerConfig (..), defaultOwnedServerConfig, withOwnedServer
   , withRuntime, withServerIn
-  , killServer, capture, captureFor, serverGeneration, serverCapabilities
+  , killServer, checkServerOpen, capture, captureFor, captureServerInfo, captureSessions
+  , serverGeneration, serverCapabilities
   , withControl, withControlFor, withProgram, runProgram
   , MutationOptions (..), defaultMutationOptions
   , RawCommandOptions (..), defaultRawCommandOptions, runCommand, runCommandWith
@@ -246,6 +247,29 @@ killServer (Server _ handle _ _ _ retire) = operational $ do
   closed <- atomically (readTVar (R.serverPool handle).closing)
   when closed (throwIO ServerClosed)
   catchNoPropagate retire (\problem -> Owned.promoteRecoveries problem >>= rethrowIO)
+
+-- | Reject operations on a closed handle without contacting tmux.
+checkServerOpen :: Server -> IO ()
+checkServerOpen (Server _ handle _ _ _ _) = do
+  closed <- atomically (readTVar (R.serverPool handle).closing)
+  when closed (throwIO ServerClosed)
+
+-- | Acquire only daemon metadata without iterating entities or clients.
+captureServerInfo :: Server -> IO G.ServerInfo
+captureServerInfo (Server runtime handle executable duration _ _) = operational $ do
+  closed <- atomically (readTVar (R.serverPool handle).closing)
+  when closed (throwIO ServerClosed)
+  (_, _, info) <- C.captureServerInfoWith P.defaultHooks runtime handle executable duration
+  evaluate (force info)
+
+-- | Acquire daemon metadata and sessions without iterating windows, links,
+-- panes, or attached clients.
+captureSessions :: Server -> IO (G.ServerInfo, [G.Session])
+captureSessions (Server runtime handle executable duration _ _) = operational $ do
+  closed <- atomically (readTVar (R.serverPool handle).closing)
+  when closed (throwIO ServerClosed)
+  (_, _, pair) <- C.captureSessionsWith P.defaultHooks runtime handle executable duration
+  evaluate (force pair)
 
 -- | Acquire the complete baseline graph, metadata and attached clients.
 -- Returned values own their data and remain usable after 'withServer' exits.

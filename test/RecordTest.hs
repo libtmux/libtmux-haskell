@@ -101,6 +101,20 @@ tests = testGroup "tagged graph records"
             <> marker <> ":A\n" <> marker <> ":Z\n"
       R.decodeSnapshot generation nonce invalidPid
         @?= Left (R.InvalidRecordField (Field.FieldError "server.pid" Field.InvalidSyntax))
+  , testCase "decodes selective ServerInfo and Sessions profiles and rejects trailing data" $ withNonce $ \nonce -> do
+      let infoWire = marker <> ":I:1\n" <> server <> marker <> ":Z\n"
+          sessWire = marker <> ":S:1\n" <> server <> session <> marker <> ":Z\n"
+      info <- require (R.decodeServerInfo generation nonce infoWire)
+      info.pid @?= 100
+      assertBool "trailing data in ServerInfo accepted"
+        (isLeft (R.decodeServerInfo generation nonce (infoWire <> "extra\n")))
+      (sInfo, sessRows) <- require (R.decodeSessions generation nonce sessWire)
+      sInfo.pid @?= 100
+      map (.name) sessRows @?= ["work"]
+      assertBool "duplicate session accepted"
+        (isLeft (R.decodeSessions generation nonce (marker <> ":S:1\n" <> server <> session <> session <> marker <> ":Z\n")))
+      assertBool "wrong tag in Sessions accepted"
+        (isLeft (R.decodeSessions generation nonce (marker <> ":S:1\n" <> server <> pane <> marker <> ":Z\n")))
   ]
 
 generation :: G.Generation

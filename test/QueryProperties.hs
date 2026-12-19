@@ -7,7 +7,7 @@ import LibTmux.Internal.Graph qualified as G
 import LibTmux.Internal.Query qualified as Query
 import LibTmux.Value qualified as V
 import QueryFixture qualified as Fixture
-import Test.Tasty (TestTree)
+import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.QuickCheck qualified as Q
 
 data Predicate
@@ -16,14 +16,35 @@ data Predicate
   deriving stock Show
 
 tests :: TestTree
-tests = Q.testProperty "typed query agrees with independent native predicates" $
-  Q.checkCoverage $ Q.forAllShrink (generatePredicate 4) shrinkPredicate $ \predicate ->
-    Q.cover 20 (compound predicate) "compound" $
-    case Fixture.snapshot of
-      Left problem -> Q.counterexample problem False
-      Right snapshot ->
-        Query.runQuery snapshot (Query.matching (typed predicate) Query.panes)
-          Q.=== Right (filter (native predicate) (G.graphPanes (G.entities snapshot)))
+tests = testGroup "query properties"
+  [ Q.testProperty "typed query agrees with independent native predicates" $
+      Q.checkCoverage $ Q.forAllShrink (generatePredicate 4) shrinkPredicate $ \predicate ->
+        Q.cover 20 (compound predicate) "compound" $
+        case Fixture.snapshot of
+          Left problem -> Q.counterexample problem False
+          Right snapshot ->
+            Query.runQuery snapshot (Query.matching (typed predicate) Query.panes)
+              Q.=== Right (filter (native predicate) (G.graphPanes (G.entities snapshot)))
+
+  , Q.testProperty "linksForWindow index matches linear scan in order and multiplicity" $
+      case Fixture.snapshot of
+        Left problem -> Q.property (Q.counterexample problem False)
+        Right snapshot ->
+          let graph = G.entities snapshot
+              wins = G.graphWindows graph
+          in Q.forAll (Q.elements wins) $ \win ->
+            G.linksForWindow graph win.ref
+              Q.=== Right [link | link <- G.graphLinks graph, link.window == win.ref]
+
+  , Q.testProperty "clientsForSession index matches linear scan in order and multiplicity" $
+      case Fixture.snapshot of
+        Left problem -> Q.property (Q.counterexample problem False)
+        Right snapshot ->
+          let sess = G.graphSessions (G.entities snapshot)
+          in Q.forAll (Q.elements sess) $ \s ->
+            G.clientsForSession snapshot s.ref
+              Q.=== [c | c <- G.clients snapshot, Just a <- [c.attachment], a.session.ref == s.ref]
+  ]
 
 generatePredicate :: Int -> Q.Gen Predicate
 generatePredicate depth

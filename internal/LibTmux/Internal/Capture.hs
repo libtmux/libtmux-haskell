@@ -7,6 +7,7 @@
 -- "LibTmux.Server" owns the public scope and cleanup policy.
 module LibTmux.Internal.Capture
   ( CapturedGraph, CapturedSnapshot, CaptureError (..), captureGraph, captureGraphWith, captureSnapshot, captureSnapshotWith
+  , captureServerInfoWith, captureSessionsWith
   , capturePidWith, captureVersionWith, capturePaneWith, waitForPaneText, TextObservation (..)
   , captureEnvironmentWith, captureSettingWith
   , captureListBuffersWith, captureRawCommandWith
@@ -218,6 +219,16 @@ captureSnapshotWith :: P.Hooks -> R.Runtime -> R.ServerHandle -> ByteString -> I
 captureSnapshotWith hooks runtime client executable duration = withinDeadline runtime client duration $ \receipt deadline -> do
   left <- remaining deadline
   owned runtime receipt (R.readSnapshotWith hooks left runtime client executable)
+
+captureServerInfoWith :: P.Hooks -> R.Runtime -> R.ServerHandle -> ByteString -> Int -> IO (Word64, Word64, G.ServerInfo)
+captureServerInfoWith hooks runtime client executable duration = withinDeadline runtime client duration $ \receipt deadline -> do
+  left <- remaining deadline
+  owned runtime receipt (R.readServerInfoWith hooks left runtime client executable)
+
+captureSessionsWith :: P.Hooks -> R.Runtime -> R.ServerHandle -> ByteString -> Int -> IO (Word64, Word64, (G.ServerInfo, [G.Session]))
+captureSessionsWith hooks runtime client executable duration = withinDeadline runtime client duration $ \receipt deadline -> do
+  left <- remaining deadline
+  owned runtime receipt (R.readSessionsWith hooks left runtime client executable)
 
 -- | Serial comparison path with a checkpoint before its final topology read.
 -- The production capture path uses one tagged envelope instead.

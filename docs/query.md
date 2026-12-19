@@ -191,11 +191,14 @@ Building a query:
 
 ## Keep acquisition and failures explicit
 
-- [`fetch`](../src/LibTmux/Query.hs) captures a new complete snapshot on every
-  call. It checks evaluator support before acquiring, then validates version
-  requirements against the captured metadata.
-- It does no backend filtering. To share observations across selections, reuse
-  `runQuery` on one snapshot; see [capture costs](performance.md).
+- [`fetch`](../src/LibTmux/Query.hs) validates evaluator support and
+  daemon-version requirements, checks handle liveness, and acquires the
+  smallest profile needed: `limit 0` returns `Right []` without tmux IO, and
+  relationship-free `serverInfo` and `sessions` queries skip windows, panes,
+  links, and clients.
+- All other queries capture one complete snapshot per call. To share
+  observations across selections, reuse `runQuery` on one snapshot; see
+  [capture costs](performance.md).
 
 Errors:
 

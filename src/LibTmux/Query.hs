@@ -43,6 +43,7 @@ module LibTmux.Query
   , CardinalityError (..), exactlyOne, atMostOne
   ) where
 
+import LibTmux.Capabilities qualified as Capabilities
 import LibTmux.Internal.Field (Field)
 import LibTmux.Internal.Query
   ( Expr, Query, Order, ToMany, ToOne, ToOptional
@@ -56,6 +57,7 @@ import LibTmux.Internal.Query
   , CardinalityError (..), exactlyOne, atMostOne
   )
 import LibTmux.Internal.Query qualified as Q
+import LibTmux.Internal.Server.Core qualified as Core
 import LibTmux.Server (Server)
 import LibTmux.Server qualified as Server
 import LibTmux.Snapshot (Snapshot)
@@ -67,16 +69,29 @@ import LibTmux.Snapshot (Snapshot)
 runQuery :: Snapshot -> Query row -> Either QueryError [row]
 runQuery = Q.runQuery
 
--- | Acquire a complete fresh snapshot and evaluate the query against it.
--- Compiled evaluator support is checked before IO; version requirements are
--- checked against acquired server metadata. Operational failures propagate
--- as exceptions from 'LibTmux.Server.capture'; use 'LibTmux.Server.tryTmux' to retain their
--- context and recovery owners. Cancellation propagates unchanged.
+-- | Acquire the smallest snapshot profile required to answer the query and
+-- evaluate it. Compiled evaluator support and daemon-version requirements are
+-- checked before IO, and closed handles still fail with
+-- 'LibTmux.Server.ServerClosed'.
 --
--- This performs one acquisition per call, even when the query is reused or
--- has a zero limit. Use 'runQuery' to reuse an existing t'Snapshot'. No filter
--- is pushed into tmux in this implementation.
+-- A query with @limit 0@ returns @Right []@ without contacting tmux.
+-- Relationship-free @serverInfo@ and @sessions@ queries acquire only daemon
+-- metadata (and sessions, respectively). All other queries capture the full
+-- snapshot once per call. Use 'runQuery' to reuse an existing t'Snapshot'.
 fetch :: Server -> Query row -> IO (Either QueryError [row])
-fetch server query = case Q.prepare Q.nativeProfile query of
-  Left problem -> pure (Left problem)
-  Right () -> (`runQuery` query) <$> Server.capture server
+fetch server query = do
+  let profile = Q.nativeProfile
+        { Q.evaluatorVersion = Just (Capabilities.daemonVersion (Server.serverCapabilities server)) }
+  case Q.prepare profile query of
+    Left problem -> pure (Left problem)
+    Right () -> do
+      Core.checkServerOpen server
+      case Q.fetchPlan query of
+        Q.FetchEmpty -> pure (Right [])
+        Q.FetchServerInfo -> do
+          info <- Core.captureServerInfo server
+          pure (Q.runStandaloneRows profile query [info])
+        Q.FetchSessions -> do
+          (_, sessionRows) <- Core.captureSessions server
+          pure (Q.runStandaloneRows profile query sessionRows)
+        Q.FetchFull -> (`runQuery` query) <$> Server.capture server

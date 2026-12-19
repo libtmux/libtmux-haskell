@@ -194,7 +194,7 @@ tests = testGroup "entity capture"
         withAsync (C.captureGraphWith checkpoint runtime client
           (Bytes.pack fixture.executable) 2000000) $ \worker -> do
             atomically (takeTMVar reached)
-            atomically (R.usage runtime) >>= (@?= B.Usage True 1 0 (64 * 1024 * 1024))
+            atomically (R.usage runtime) >>= (@?= B.Usage True 1 0 R.captureReserveBytes)
             cancel worker
             atomically (R.usage runtime) >>= (@?= B.Usage True 1 0 0)
   , testCase "capture receipts recover repeated malformed responses in the same Runtime" $
@@ -315,7 +315,7 @@ acceptedCapture label duration cancelled = testCase ("accepted capture " <> labe
         observed.workerOwned @?= True
         observed.nativeOwned @?= True
         atomically (R.usage runtime) >>= (@?= B.Usage True 1 1
-          (64 * 1024 * 1024 + P.childBytes + P.retainedBytes))
+          (R.captureReserveBytes + P.childBytes + P.retainedBytes))
         request <- R.readServerPid runtime client executable R.InspectionRead
         R.awaitRead request >>= \case
           R.ReadValue pid -> assertBool "inspection PID invalid" (pid > 0)
