@@ -10,7 +10,7 @@ module LibTmux.Internal.Capabilities
 import Data.Maybe (mapMaybe)
 import Data.Text (Text)
 import Data.Text qualified as Text
-import LibTmux.Version (TmuxVersion, parseVersion)
+import LibTmux.Internal.Version (TmuxVersion, mkRelease)
 
 -- | Individually discoverable daemon operations and command flags.
 data Capability
@@ -62,13 +62,13 @@ registryEntry selected = case selected of
   ProgramInput -> program "program-input" ["sendProgramInput"] ["send-keys -H", "wait-for -E"]
   RenderedScreen -> program "program-screen" ["readProgramScreen"] ["capture-pane", "save-buffer", "wait-for -E"]
   ProgramExitEvents -> program "program-exit" ["waitProgram", "waitProgramFor"] ["wait-for -E", "pane-died", "window-unlinked", "window-layout-changed"]
-  RawBufferPasteFlag -> entry "paste-buffer-no-vis" "3.7" Fallback ["pasteBuffer", "pasteBufferWith"] ["paste-buffer -S"]
-  ExactBufferDelete -> entry "exact-buffer-delete" "3.4" Refuse ["deleteBuffer", "deleteBufferWith"] ["delete-buffer -b"]
-  ControlNotifications -> entry "control-notifications" "3.2" Refuse ["withControl", "waitForPane", "waitForPaneState"] ["attach-session -f"]
+  RawBufferPasteFlag -> entry "paste-buffer-no-vis" (mkRelease 3 7 Nothing) Fallback ["pasteBuffer", "pasteBufferWith"] ["paste-buffer -S"]
+  ExactBufferDelete -> entry "exact-buffer-delete" (mkRelease 3 4 Nothing) Refuse ["deleteBuffer", "deleteBufferWith"] ["delete-buffer -b"]
+  ControlNotifications -> entry "control-notifications" (mkRelease 3 2 Nothing) Refuse ["withControl", "waitForPane", "waitForPaneState"] ["attach-session -f"]
   where
-    program key = entry key "3.8" Refuse
+    program key = entry key (mkRelease 3 8 Nothing) Refuse
     entry key minimumRelease policy publicApis nativeCommands =
-      (CapabilityInfo selected key (either (error . show) id (parseVersion minimumRelease)) policy publicApis nativeCommands, Nothing)
+      (CapabilityInfo selected key minimumRelease policy publicApis nativeCommands, Nothing)
 
 -- | Whether this complete operation is available. This is a version check;
 -- host process-group support and endpoint liveness are checked separately.
@@ -79,7 +79,7 @@ supports available selected = daemonVersion available >= (capabilityInfo selecte
 -- Other releases print the expected receipt directly.
 breakPaneDefaultNameQuirk :: Capabilities -> Bool
 breakPaneDefaultNameQuirk available =
-  daemonVersion available == either (error . show) id (parseVersion "3.7")
+  daemonVersion available == mkRelease 3 7 Nothing
 
 -- | The shared @libtmux-capabilities/1@ projection of the runtime registry.
 -- Its vocabulary currently names none of this port's gated operations, so

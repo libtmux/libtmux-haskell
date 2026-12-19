@@ -5,6 +5,7 @@ import Data.ByteString qualified as Bytes
 import LibTmux.Id (parsePaneId, parseSessionId, parseWindowId)
 import LibTmux.Internal.ControlEvent
   ( ControlEvent (..), parseControlNotification, unescapeControlOutput )
+import LibTmux.Value (mkWindowIndex)
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit
 
@@ -25,6 +26,25 @@ tests = testGroup "control notification decoding"
       p2 <- either (fail . show) pure (parsePaneId "%2")
       assertEvent "%output %2 hi\\015\\012" (PaneOutput p2 "hi\r\n")
       assertEvent "%extended-output %2 42 : ok\\134!" (ExtendedPaneOutput p2 42 "ok\\!")
+      assertEvent "%extended-output %2 42 : " (ExtendedPaneOutput p2 42 "")
+      assertEvent "%extended-output %2 42 : a: b" (ExtendedPaneOutput p2 42 "a: b")
+      assertEvent "%extended-output %2 42 reserved1 reserved2 : hi" (ExtendedPaneOutput p2 42 "hi")
+      idx3 <- either (fail . show) pure (mkWindowIndex 3)
+      assertEvent "%subscription-changed ap $0 @1 3 %2 : val"
+        (SubscriptionChanged "ap" s0 (Just w1) (Just idx3) (Just p2) "val")
+      assertEvent "%subscription-changed ap $0 @1 3 %2 : "
+        (SubscriptionChanged "ap" s0 (Just w1) (Just idx3) (Just p2) "")
+      assertEvent "%subscription-changed ap $0 @1 3 %2 : x: y"
+        (SubscriptionChanged "ap" s0 (Just w1) (Just idx3) (Just p2) "x: y")
+      assertEvent "%subscription-changed aw $0 @1 3 - : @1"
+        (SubscriptionChanged "aw" s0 (Just w1) (Just idx3) Nothing "@1")
+      assertEvent "%subscription-changed sw $0 - - - : 1"
+        (SubscriptionChanged "sw" s0 Nothing Nothing Nothing "1")
+      assertEvent "%message hello world" (ServerMessage "hello world")
+      assertEvent "%message " (ServerMessage "")
+      assertEvent "%config-error /tmp/tmux.conf:1: bad cmd"
+        (ConfigError "/tmp/tmux.conf:1: bad cmd")
+      assertEvent "%config-error " (ConfigError "")
       assertEvent "%window-add @1" (WindowAdd w1)
       assertEvent "%unlinked-window-add @1" (UnlinkedWindowAdd w1)
       assertEvent "%window-close @1" (WindowClose w1)
@@ -55,6 +75,11 @@ tests = testGroup "control notification decoding"
             , "%output %2 \\400"
             , "%extended-output %2 -1 : hi"
             , "%extended-output %2 10 missing-colon"
+            , "%extended-output %2 42  : hi"
+            , "%extended-output %2 10 : \\400"
+            , "%subscription-changed ap $bad - - - : 1"
+            , "%subscription-changed ap $0 @1 3 %2 missing-colon"
+            , "%subscription-changed  $0 - - - : 1"
             , "%sessions-changed extra"
             , "%client-detached two words"
             , "%layout-change @1 only-one"

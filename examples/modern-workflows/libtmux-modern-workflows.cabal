@@ -1,0 +1,15 @@
+cabal-version: 3.12
+name: libtmux-modern-workflows
+version: 0.0.0
+build-type: Simple
+license: MIT
+extra-doc-files: README.md
+
+executable modern-workflows
+  main-is: Main.hs
+  default-language: GHC2024
+  ghc-options: -Wall -Werror
+  build-depends:
+    base >=4.21 && <4.23,
+    bytestring >=0.12.2 && <0.13,
+    libtmux-haskell ^>=0.0.1.0

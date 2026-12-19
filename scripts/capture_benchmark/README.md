@@ -31,6 +31,18 @@ $ jq -r '.cases[] | [.version, .size, .setupSeconds, .caseSeconds] | @tsv' \
     .cache/capture-benchmark/result.json
 ```
 
+The standalone transport probe reproduces single-shot, `;`-batched, and
+persistent `tmux -C` latency and contract measurements cited in
+[ADR 0002](../../docs/decisions/0002-transport-evaluation.md):
+
+```console
+$ uv run scripts/capture_benchmark/transport_probe.py \
+    --tmux "$(command -v tmux)" \
+    --samples 25 \
+    --burst-ops 50 \
+    --output .cache/transport-probe.json
+```
+
 The tests need neither tmux nor a Haskell build:
 
 ```console

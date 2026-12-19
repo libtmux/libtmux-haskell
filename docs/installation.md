@@ -81,7 +81,7 @@ index-state: 2026-11-06T00:00:00Z
 source-repository-package
   type: git
   location: https://github.com/libtmux/libtmux-haskell
-  tag: 4f60b832f5303f9221251b199e86b5d928757943
+  tag: b41d5f26f434c49d27bdee09cc3964a992876387
 ```
 
 ## Native backend host requirements

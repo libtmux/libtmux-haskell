@@ -26,7 +26,6 @@ module LibTmux.Options
   , optAllowRename, optRemainOnExit, optSynchronizePanes
   ) where
 
-import Data.Bifunctor (first)
 import Data.ByteString (ByteString)
 import Data.Char (isAlphaNum, isAscii)
 import Data.Int (Int64)
@@ -103,7 +102,6 @@ data OptionError
   | WrongOptionKind !Text !OptionKind
   | UnknownOptionChoice !Text
   | InvalidUserOptionName !Text
-  | UnqualifiedOptionVersion !TmuxVersion
   | HookIndexOutOfRange
   | ArrayIndexOutOfRange
   deriving stock (Eq, Show)
@@ -337,10 +335,16 @@ type History = [(TmuxVersion, Maybe (TmuxVersion, Definition))]
 
 catalogue :: Map Text History
 catalogue = Map.fromList
-  [(name, map versioned history) | (name, history) <- definitions]
+  [(name, mapMaybe versioned history) | (name, history) <- definitions]
   where
-    versioned (release, entry) = (version release, first version <$> entry)
-    version = either (error . show) id . parseVersion
+    versioned (release, entry) = do
+      parsed <- either (const Nothing) Just (parseVersion release)
+      resolved <- case entry of
+        Nothing -> Just Nothing
+        Just (since, definition) -> do
+          parsedSince <- either (const Nothing) Just (parseVersion since)
+          pure (Just (parsedSince, definition))
+      pure (parsed, resolved)
 
 definitionAt :: Capabilities -> Text -> Maybe (TmuxVersion, Definition)
 definitionAt capabilities name = do

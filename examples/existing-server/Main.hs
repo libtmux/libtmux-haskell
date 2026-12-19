@@ -9,7 +9,7 @@ import LibTmux.Creation qualified as C
 main :: IO ()
 main = Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \owned -> do
   _ <- Tmux.createSession owned $ C.defaultSessionOptions
-    { C.process = C.ShellCommand "exec /bin/cat -" }
+    { C.process = C.shellCommand "exec /bin/cat -" }
   snap <- Tmux.capture owned
   let cfg = Tmux.serverConfig (Tmux.serverInfo snap).socketPath
   Tmux.withServer cfg $ \server -> do

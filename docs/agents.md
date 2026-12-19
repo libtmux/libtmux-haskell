@@ -63,4 +63,18 @@ and `timed_out` of `false`. Keep daemon retirement with `withOwnedServer`.
 
 For a Haskell code change, start with the [working examples](README.md), check
 [`serverCapabilities`](../src/LibTmux/Server.hs) for release-specific operations,
-and use the [API reference](api.md) for exact types and recovery behavior.
+and consult [status](status.md), [architecture decisions](decisions/README.md),
+and the [API reference](api.md).
+
+Machine-readable discovery files live at
+[`examples/catalogue.json`](../examples/catalogue.json) and
+[`capabilities.json`](../capabilities.json). To connect Haskell code to an
+existing daemon discovered from the environment, use `parseTmuxEnv` or
+`serverConfigFromEnv` (see `LibTmux.Environment` and `LibTmux.Server`).
+
+## Boundary warning
+
+`libtmux-mcp` (especially with `LIBTMUX_TOOLSETS=inspect,execute`) invokes tmux
+directly over `LIBTMUX_SOCKET_PATH`. It bypasses Haskell `Server` generation
+checks, `Runtime` byte/concurrency budgets, and scope cleanup accounting. Use
+`inspect` only for observation when the Haskell application owns mutations.

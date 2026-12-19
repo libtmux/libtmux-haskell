@@ -4,6 +4,16 @@
 
 ### Added
 
+- Parse optional reserved tokens in `%extended-output` and add
+  `SubscriptionChanged`, `ServerMessage`, and `ConfigError` variants to
+  `ControlEvent`. ([#106], [#107])
+- Check in `scripts/capture_benchmark/transport_probe.py` (using `bounded.popen`
+  and `bounded.run`) and `bench/results/transport-2026-12-19.json`, update ADR
+  0002 to cite them, advance pinned `cabal.project.vcs` and doc tags to
+  `b41d5f2`, add `examples/modern-workflows`, switch `README.md`,
+  `examples/existing-server`, and `examples/quick-start` to `C.shellCommand`,
+  and fill gaps in `docs/agents.md`, `docs/api.md`, `docs/README.md`,
+  `CONTRIBUTING.md`, and `REVIEW.md`. ([#106], [#107])
 - Reorder `README.md` with a Quick start section covering existing-server
   capture, private-server send-keys/wait/capture, and typed queries.
   ([#104], [#105])
@@ -155,6 +165,18 @@
 
 ### Fixed
 
+- Extract `LibTmux.Internal.Version.mkRelease` and replace the remaining
+  partial `error` calls in `LibTmux.Internal.Capabilities` and
+  `LibTmux.Options`. ([#106], [#107])
+- Check handle liveness and target generation (`ServerClosed` / `InvalidTarget`)
+  before setting validation in `LibTmux.Server`, and retain the latest captured
+  snapshot when `waitForPane` (shared by `waitForPaneState`) expires right after
+  a capture. ([#106], [#107])
+
+### Removed
+
+- Remove unused `UnqualifiedOptionVersion` constructor from `OptionError`
+  (alpha breaking change). ([#106], [#107])
 - Preserve the capture deadline result and original read receipt when the
   runtime deadline arrives before the capture timer. ([#12])
 - Decode an overlapping command's complete reply when tmux 3.3a appends a
@@ -164,8 +186,9 @@
 - Refuse invalid creation contexts and oversized command operands before
   dispatch. ([#19])
 - Refuse `withOwnedServer` before any startup step on a build for an
-  architecture other than x86_64. `OperationFailed` names the missing
-  guardian helper instead of a later unsupported-operation error. ([#84])
+  unsupported architecture (prior to `aarch64` support in [#89]).
+  `OperationFailed` names the missing guardian helper instead of a later
+  unsupported-operation error. ([#84])
 - Report the client's exit status and up to 512 bytes of its diagnostic
   when `withServer`, `withServerIn` or `withOwnedServer` selects an
   executable that does not answer the version check, such as a
@@ -236,3 +259,5 @@
 [#103]: https://github.com/libtmux/libtmux-haskell/pull/103
 [#104]: https://github.com/libtmux/libtmux-haskell/issues/104
 [#105]: https://github.com/libtmux/libtmux-haskell/pull/105
+[#106]: https://github.com/libtmux/libtmux-haskell/issues/106
+[#107]: https://github.com/libtmux/libtmux-haskell/pull/107

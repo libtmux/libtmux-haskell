@@ -144,6 +144,29 @@ tests = testGroup "public settings"
           >>= refused (Tmux.ExpectedArrayOption "status-left")
         Tmux.tryTmux (Tmux.setOptionArrayIndex server Tmux.ServerOptions "user-keys" 2147483648 "x")
           >>= refused Tmux.ArrayIndexOutOfRange
+  , testCase "closed handle and foreign target fail before setting name validation" $
+      Fixture.withFixture $ \fixture -> do
+        let cfg = (Tmux.serverConfig (Os.fromBytestring (Ascii.pack fixture.socket)))
+              {Tmux.executable = Os.fromBytestring (Ascii.pack fixture.executable)}
+        closed <- Tmux.withServer cfg pure
+        Tmux.tryTmux (Tmux.readOption closed Tmux.ServerOptions Tmux.LocalOption "no-such-option") >>= \case
+          Left (ExceptionWithContext _ Tmux.ServerClosed) -> pure ()
+          Left other -> assertFailure ("expected ServerClosed on readOption, got " <> show other)
+          Right _ -> assertFailure "expected ServerClosed on readOption, got Right"
+        Tmux.tryTmux (Tmux.setOption closed Tmux.ServerOptions "no-such-option" (Tmux.FlagValue True)) >>= \case
+          Left (ExceptionWithContext _ Tmux.ServerClosed) -> pure ()
+          Left other -> assertFailure ("expected ServerClosed on setOption, got " <> show other)
+          Right _ -> assertFailure "expected ServerClosed on setOption, got Right"
+        foreignSession <- Tmux.withServer cfg $ \other -> do
+          snap <- Tmux.capture other
+          case Tmux.sessions snap of
+            [session] -> pure session.ref
+            _ -> assertFailure "expected one fixture session"
+        Tmux.withServer cfg $ \server ->
+          Tmux.tryTmux (Tmux.readOption server (Tmux.SessionOptionsAt foreignSession) Tmux.LocalOption "no-such-option") >>= \case
+            Left (ExceptionWithContext _ Tmux.InvalidTarget) -> pure ()
+            Left other -> assertFailure ("expected InvalidTarget, got " <> show other)
+            Right _ -> assertFailure "expected InvalidTarget, got Right"
   ]
 
 withSettings :: (Fixture.Fixture -> Tmux.Server -> Tmux.SessionRef -> Tmux.WindowRef -> Tmux.PaneRef -> Assertion)

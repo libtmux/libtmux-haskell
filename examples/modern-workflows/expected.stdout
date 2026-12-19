@@ -1,0 +1,7 @@
+env parsed: True
+env config: True
+typed mouse: Just True
+raw command: raw-ok
+active pane present: True
+zoom predicate matched: True
+buffer count: 0
