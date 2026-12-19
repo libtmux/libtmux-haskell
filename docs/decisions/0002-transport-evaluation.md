@@ -17,9 +17,10 @@ daemon, client-observation, or raw-byte `argv[]` guarantees.
 Measurements come from the checked-in probe
 [transport_probe.py](../../scripts/capture_benchmark/transport_probe.py)
 against private sockets on WSL2 aarch64 Linux (tmux 3.4, host load average
-~6.2 at collection time, commit `82aa176`), excluding Haskell graph decoding
-and forcing. The [raw JSON receipt](../../bench/results/transport-2026-12-19.json)
-records the commit hash, tmux binary SHA-256, and every raw `samplesMs` array.
+~6.2 at collection time, `HEAD` `82aa176` with the updated harness),
+excluding Haskell graph decoding and forcing. The
+[raw JSON receipt](../../bench/results/transport-2026-12-19.json) records the
+commit hash, tmux binary SHA-256, and every raw `samplesMs` array.
 
 ```console
 $ uv run scripts/capture_benchmark/transport_probe.py \

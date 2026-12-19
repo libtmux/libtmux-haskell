@@ -166,12 +166,11 @@
 ### Fixed
 
 - Restore the `### Fixed` / `### Removed` split in `CHANGELOG.md`, sync
-  `docs/control.md` with all 22 typed `ControlEvent` constructors, evaluate
-  the fresh snapshot before timing out when `waitForPane` hits its deadline,
-  expand `PublicSettingsTest` closed-handle coverage, record provenance and raw
-  samples in `transport_probe.py` / `transport-2026-12-19.json`, switch
-  remaining `Creation.ShellCommand` sites to `Creation.shellCommand`, wrap
-  `.github/CONTRIBUTING.md` prose, and advance pinned tags to `82aa176`. ([#108])
+  `docs/control.md` with the 26 `ControlEvent` constructors, evaluate the
+  fresh snapshot before timing out when `waitForPane` hits its deadline,
+  record probe provenance and raw samples in `transport-2026-12-19.json`,
+  use `Creation.shellCommand` across docs and examples, and advance pinned
+  tags to `82aa176`. ([#108])
 - Extract `LibTmux.Internal.Version.mkRelease` and replace the remaining
   partial `error` calls in `LibTmux.Internal.Capabilities` and
   `LibTmux.Options`. ([#106], [#107])
