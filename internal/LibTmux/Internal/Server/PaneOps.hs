@@ -193,9 +193,13 @@ selectWindowLinkWith options server (Creation.WindowSlot (G.SessionRef generatio
 selectLink :: Server -> Snapshot.WindowLink -> IO ()
 selectLink = selectLinkWith defaultMutationOptions
 
--- | 'selectLink' with an explicit deadline.
+-- | 'selectLink' with an explicit deadline. Checks both @link.session@ and
+-- @link.window@ generations before dispatching.
 selectLinkWith :: MutationOptions -> Server -> Snapshot.WindowLink -> IO ()
-selectLinkWith options server = selectWindowLinkWith options server . Snapshot.linkSlot
+selectLinkWith options server link = operational $ do
+  let G.WindowRef windowGeneration _ = link.window
+  checkTarget server windowGeneration
+  selectWindowLinkWith options server (Snapshot.linkSlot link)
 
 -- | Select an exact pane through the given window link. tmux rejects a pane
 -- that no longer belongs to the link's current window.

@@ -552,7 +552,8 @@ instance NFData Window where
 -- * Read: t'LibTmux.Server.PaneText', 'LibTmux.Server.paneText'
 --
 -- __Wait for text in a pane.__ Poll one exact pane for a case-sensitive
--- substring under a single deadline of at most ten seconds. Presence can match
+-- substring under a total deadline of at most 300 seconds with a separate
+-- per-RPC cap of at most 10 seconds. Presence can match
 -- text already on screen; a fresh match compares with a capture taken before
 -- the input and ignores that text. A timeout or the pane's exit still returns
 -- the last capture when one completed.

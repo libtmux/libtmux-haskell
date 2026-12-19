@@ -197,6 +197,16 @@ tests = testGroup "public session creation"
           case res of
             Tmux.PaneTextMatched txt -> assertBool "missing echoed text" ("ergo-ok" `Text.isInfixOf` Tmux.paneText txt)
             _ -> assertFailure "waitForText did not match echoed text"
+          Tmux.withServer (config fixture) $ \other -> do
+            Tmux.tryTmux (Tmux.selectLink other occ0.link) >>= \case
+              Left (ExceptionWithContext _ Tmux.InvalidTarget) -> pure ()
+              _ -> assertFailure "selectLink admitted foreign link"
+            Tmux.tryTmux (Tmux.selectOccurrence other occ0) >>= \case
+              Left (ExceptionWithContext _ Tmux.InvalidTarget) -> pure ()
+              _ -> assertFailure "selectOccurrence admitted foreign occurrence"
+            Tmux.tryTmux (Tmux.splitOccurrence other occ0 Creation.defaultSplitOptions) >>= \case
+              Left (ExceptionWithContext _ Tmux.InvalidTarget) -> pure ()
+              _ -> assertFailure "splitOccurrence admitted foreign occurrence"
   ]
 
 options :: Text -> Tmux.SessionOptions

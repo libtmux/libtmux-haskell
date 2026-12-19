@@ -7,12 +7,13 @@ import LibTmux.Environment (TmuxEnvError (..))
 import LibTmux.Id (parsePaneId, parseSessionId, parseWindowId)
 import LibTmux.Server (ServerConfig (..), serverConfigFromEnv, serverConfigFromText)
 import LibTmux.Snapshot
-  ( Pane (..), PaneOccurrence (..), Session (..), Window (..), WindowLink (..)
+  ( LookupError (..), Pane (..), PaneOccurrence (..), Session (..), Window (..), WindowLink (..)
   , activePane, activePaneInSession, activeWindowLink, labelFromBytes
   , linkSlot, lookupWindowLink, occurrenceSlot
   )
 import LibTmux.Snapshot.Fixture
   ( Fixture (..), emptyFixture, fixtureOrigin, paneRef, sessionRef, validateFixture, windowRef )
+import LibTmux.Creation (WindowSlot (..))
 import LibTmux.Value (mkDimensionInt, mkPaneIndexInt, mkWindowIndexInt)
 import LibTmux.Version (parseVersion)
 import System.OsString.Posix qualified as Os
@@ -61,6 +62,24 @@ tests = testGroup "ergonomics helpers"
         Just occ -> do
           occ.pane.ref @?= p1Ref
           occurrenceSlot occ @?= linkSlot occ.link
+      -- Error paths: foreign generation, missing session, missing window/index.
+      let otherOrigin = fixtureOrigin "other"
+          foreignSession = sessionRef otherOrigin sid
+          foreignWindow = windowRef otherOrigin wid
+      sidMissing <- either (fail . show) pure (parseSessionId "$99")
+      widMissing <- either (fail . show) pure (parseWindowId "@99")
+      wiMissing <- either (fail . show) pure (mkWindowIndexInt 9)
+      let missingSession = sessionRef origin sidMissing
+          missingWindow = windowRef origin widMissing
+      lookupWindowLink snapshot (WindowSlot foreignSession wi) @?= Left ForeignGeneration
+      lookupWindowLink snapshot (WindowSlot missingSession wi) @?= Left (MissingSession missingSession)
+      lookupWindowLink snapshot (WindowSlot sRef wiMissing) @?= Left (MissingWindowSlot (WindowSlot sRef wiMissing))
+      activeWindowLink snapshot foreignSession @?= Left ForeignGeneration
+      activeWindowLink snapshot missingSession @?= Left (MissingSession missingSession)
+      activePane snapshot foreignWindow @?= Left ForeignGeneration
+      activePane snapshot missingWindow @?= Left (MissingWindow missingWindow)
+      activePaneInSession snapshot foreignSession @?= Left ForeignGeneration
+      activePaneInSession snapshot missingSession @?= Left (MissingSession missingSession)
 
   , testCase "UTF-8 process, path and ServerConfig constructors preserve bytes" $ do
       posixFromText "λ" @?= Os.fromBytestring "\xce\xbb"

@@ -9,7 +9,7 @@ import Data.ByteString qualified as Bytes
 import Data.ByteString.Char8 qualified as Ascii
 import Data.ByteString.Lazy qualified as Lazy
 import Data.IORef (newIORef, readIORef, writeIORef)
-import Data.List (intercalate)
+import Data.List (intercalate, isInfixOf)
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.Text.Encoding qualified as Utf8
 import Fixture qualified
@@ -178,24 +178,58 @@ tests = testGroup "public control notifications"
             map (.ref) (Tmux.panes fresh) @?= [bystander]
           _ -> assertFailure "expected one extra pane in the fixture"
 
-  , testCase "waitForPane matches custom predicates and validates separate RPC deadlines" $
-      withServer $ \_ server session _ -> do
+  , testCase "waitForPane wakes on control events, preserves predicate exceptions and checks deadlines" $
+      withServer $ \fixture server session _ -> do
         (slot, pane) <- stateTarget server session
-        Tmux.setPaneTitle server pane "custom-ready"
         let hasTitle snap = either (const False) ((== "custom-ready") . (.title)) (Tmux.lookupPane snap pane)
-        seen <- Tmux.waitForPane server slot pane hasTitle
-          (Tmux.defaultPaneStateWait {Tmux.stateTimeout = 15, Tmux.stateRpcTimeout = 2})
-        _ <- matchedState seen
+        signalAttachment fixture session
+        withAsync (Tmux.waitForPane server slot pane hasTitle
+          (Tmux.defaultPaneStateWait {Tmux.stateTimeout = 15, Tmux.stateRpcTimeout = 2})) $ \worker -> do
+            awaitAttachment fixture
+            Tmux.setPaneTitle server pane "custom-ready"
+            _ <- bounded (wait worker) >>= matchedState
+            pure ()
+        -- Synchronous exceptions thrown by the predicate keep their original class.
+        tryWithContext @ErrorCall (Tmux.waitForPane server slot pane (\_ -> error "pred-boom")
+          Tmux.defaultPaneStateWait) >>= \case
+            Left (ExceptionWithContext _ (ErrorCall msg)) ->
+              assertBool ("unexpected ErrorCall: " <> msg) ("pred-boom" `isInfixOf` msg)
+            Right _ -> assertFailure "predicate exception was swallowed"
+        -- Foreign pane generation is refused before attaching.
+        let otherConfig = (Tmux.serverConfig (Os.fromBytestring (Ascii.pack fixture.socket)))
+              {Tmux.executable = Os.fromBytestring (Ascii.pack fixture.executable)}
+        Tmux.withServer otherConfig $ \other ->
+          Tmux.tryTmux (Tmux.waitForPane other slot pane (const True) Tmux.defaultPaneStateWait) >>= \case
+            Left (ExceptionWithContext _ Tmux.InvalidTarget) -> pure ()
+            _ -> assertFailure "waitForPane admitted foreign target"
+        -- Deadline bounds: total up to 300 s, per-RPC up to 10 s.
+        Tmux.tryTmux (Tmux.waitForPane server slot pane (const True)
+          (Tmux.defaultPaneStateWait {Tmux.stateTimeout = 301})) >>= \case
+            Left (ExceptionWithContext _ (Tmux.InvalidConfiguration (Tmux.TimeoutOutOfRange Tmux.PaneStateWaitTimeout))) -> pure ()
+            _ -> assertFailure "expected PaneStateWaitTimeout for 301"
+        Tmux.tryTmux (Tmux.waitForPane server slot pane (const True)
+          (Tmux.defaultPaneStateWait {Tmux.stateRpcTimeout = 0})) >>= \case
+            Left (ExceptionWithContext _ (Tmux.InvalidConfiguration (Tmux.TimeoutOutOfRange Tmux.WaitRpcTimeout))) -> pure ()
+            _ -> assertFailure "expected WaitRpcTimeout for stateRpcTimeout = 0"
         Tmux.tryTmux (Tmux.waitForPane server slot pane (const True)
           (Tmux.defaultPaneStateWait {Tmux.stateRpcTimeout = 11})) >>= \case
             Left (ExceptionWithContext _ (Tmux.InvalidConfiguration (Tmux.TimeoutOutOfRange Tmux.WaitRpcTimeout))) -> pure ()
-            other -> assertFailure ("expected WaitRpcTimeout, got " <> show other)
+            _ -> assertFailure "expected WaitRpcTimeout for stateRpcTimeout = 11"
+        Tmux.tryTmux (Tmux.waitForText server pane
+          (Tmux.defaultPaneWait {Tmux.waitTimeout = 301}) "x") >>= \case
+            Left (ExceptionWithContext _ (Tmux.InvalidConfiguration (Tmux.TimeoutOutOfRange Tmux.PaneWaitTimeout))) -> pure ()
+            Left err -> assertFailure ("expected PaneWaitTimeout for 301, got " <> show err)
+            Right _ -> assertFailure "expected PaneWaitTimeout for 301, got Right"
         Tmux.tryTmux (Tmux.waitForText server pane
           (Tmux.defaultPaneWait {Tmux.waitTimeout = 15, Tmux.waitRpcTimeout = 0}) "x") >>= \case
             Left (ExceptionWithContext _ (Tmux.InvalidConfiguration (Tmux.TimeoutOutOfRange Tmux.WaitRpcTimeout))) -> pure ()
-            other -> case other of
-              Left err -> assertFailure ("expected WaitRpcTimeout on waitForText, got " <> show err)
-              Right _ -> assertFailure "expected WaitRpcTimeout on waitForText, got Right"
+            Left err -> assertFailure ("expected WaitRpcTimeout on waitForText, got " <> show err)
+            Right _ -> assertFailure "expected WaitRpcTimeout on waitForText, got Right"
+        Tmux.tryTmux (Tmux.waitForText server pane
+          (Tmux.defaultPaneWait {Tmux.waitTimeout = 15, Tmux.waitRpcTimeout = 11}) "x") >>= \case
+            Left (ExceptionWithContext _ (Tmux.InvalidConfiguration (Tmux.TimeoutOutOfRange Tmux.WaitRpcTimeout))) -> pure ()
+            Left err -> assertFailure ("expected WaitRpcTimeout = 11 on waitForText, got " <> show err)
+            Right _ -> assertFailure "expected WaitRpcTimeout = 11 on waitForText, got Right"
 
   , testCase "state wait retains its latest snapshot at the deadline" $
       withServer $ \_ server session _ -> do

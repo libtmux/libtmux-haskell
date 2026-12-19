@@ -28,7 +28,9 @@ The waiter confirms the result in a fresh snapshot. Control notifications
 wake it promptly. Bounded rechecks cover silent changes such as pane death
 and window-link swaps. `stateTimeout` bounds the whole wait (up to 300 s),
 while `stateRpcTimeout` caps each individual capture or attach RPC (up to
-10 s). Control cleanup has a separate budget. Use `waitForPane` for a custom
+10 s); exceeding `stateRpcTimeout` ends the wait immediately as
+`PaneStateTimedOut` with any retained recovery owner. Control cleanup has a
+separate budget. Use [`waitForPane`](../src/LibTmux/Server.hs) for a custom
 `Snapshot -> Bool` predicate over the same control-backed loop.
 
 `PaneStateMatched` carries the confirming snapshot. On timeout, daemon loss or observer failure, keep

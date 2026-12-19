@@ -169,8 +169,10 @@ The result is `PaneTextMatched`, `PaneTextTimedOut` or `PaneTextExited`.
 A timeout or exit carries the last complete capture when available. A timeout
 during a capture can also carry a [recovery owner](#keep-recovery-ownership-reachable).
 The first capture runs immediately. After a nonmatch, the library checks the
-pane and waits up to 100 ms before reading again. One deadline bounds all these
-steps.
+pane and waits up to 100 ms before reading again. `waitTimeout` bounds the
+whole wait (up to 300 s), while `waitRpcTimeout` caps each individual read
+(up to 10 s); exceeding `waitRpcTimeout` ends the wait immediately as
+`PaneTextTimedOut` with any retained recovery owner.
 
 ## Read and change the environment
 
