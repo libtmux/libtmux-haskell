@@ -519,7 +519,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ghc: ['9.10.1', '9.12.2']
+        ghc: ['9.12.2']
     env:
       LIBTMUX_CABAL_PROJECT_FILE: cabal.project.ci
     steps:
@@ -548,19 +548,19 @@ jobs:
       - name: Update the Cabal package index
         if: steps.dependencies.outputs.cache-hit != 'true'
         run: cabal update
-      - name: Build library, specs and unit tests
+      - name: Build all targets with tests
         run: >-
-          cabal build lib:libtmux-haskell test:specs test:unit
+          cabal build all
           --project-file=cabal.project.ci --enable-tests --disable-documentation
       - name: Specs and properties
         run: >-
           cabal test specs --project-file=cabal.project.ci
-          --disable-documentation --test-show-details=direct
+          --disable-documentation --offline --test-show-details=direct
           --test-options='--strict --fail-on=empty'
       - name: Unit tests
         run: >-
           cabal test unit --project-file=cabal.project.ci
-          --disable-documentation --test-show-details=direct
+          --disable-documentation --offline --test-show-details=direct
       - name: Save Haskell dependencies
         if: steps.dependencies.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -568,7 +568,7 @@ jobs:
           path: |
             ${{ steps.haskell.outputs.cabal-store }}
             ~/.cabal/packages
-          key: haskell-ubuntu24-x64-${{ matrix.ghc }}-3.14.2.0-${{ hashFiles('*.cabal', 'workspace/*.cabal', 'examples/**/*.cabal', 'cabal.project', 'cabal.project.ci') }}
+          key: ${{ steps.dependencies.outputs.cache-primary-key }}
 
   required:
     if: always()

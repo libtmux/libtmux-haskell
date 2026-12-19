@@ -327,7 +327,7 @@ def prepare_public_commands_package(
         "  ghc-options: -Wall -Werror -threaded\n"
         "  c-sources: fixture-watch.c\n"
         "  cc-options: -std=c11 -Wall -Wextra\n"
-        "  build-depends: base >=4.20 && <4.23, async, bytestring, directory, filepath,\n"
+        "  build-depends: base >=4.21 && <4.23, async, bytestring, directory, filepath,\n"
         f"    libtmux-haskell ^>={version}, os-string, tasty, tasty-hunit, text, unix\n"
     )
 

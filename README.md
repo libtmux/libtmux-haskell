@@ -48,7 +48,7 @@ Update the package index:
 $ cabal update
 ```
 
-Requires Linux x86_64 or aarch64 with glibc 2.39 or newer, GHC 9.10–9.14,
+Requires Linux x86_64 or aarch64 with glibc 2.39 or newer, GHC 9.12–9.14,
 Cabal 3.12 or newer, and tmux 3.3a or newer. The first example uses
 Linux 6.5 peer pidfds.
 [Installation](https://libtmux.org/en/haskell/latest/guides/installation/) ·

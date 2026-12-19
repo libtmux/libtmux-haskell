@@ -112,9 +112,9 @@ executable shared-runtime
   default-language: GHC2024
   ghc-options: -Wall -Werror
   build-depends:
-    base >=4.20 && <4.23,
+    base >=4.21 && <4.23,
     libtmux-haskell ^>=0.0.1.0,
-    text >=2.1.1 && <2.2
+    text >=2.1.2 && <2.2
 ```
 
 [Installation](installation.md) covers the compiler and host setup.

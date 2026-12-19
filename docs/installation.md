@@ -2,7 +2,7 @@
 
 Requirements:
 
-- GHC 9.10–9.14 and Cabal 3.12 or newer within the bounds in the
+- GHC 9.12–9.14 and Cabal 3.12 or newer within the bounds in the
   [package manifest](../libtmux-haskell.cabal).
 - Linux x86_64 or aarch64. The first program needs peer pidfds from Linux 6.5.
   [Host requirements](#native-backend-host-requirements)
@@ -34,9 +34,9 @@ executable capture-graph
   default-language: GHC2024
   ghc-options: -Wall -Werror
   build-depends:
-    base >=4.20 && <4.23,
+    base >=4.21 && <4.23,
     libtmux-haskell ^>=0.0.1.0,
-    text >=2.1.1 && <2.2
+    text >=2.1.2 && <2.2
 ```
 
 Save [Main.hs](../examples/capture-graph/Main.hs) beside the package file, then
