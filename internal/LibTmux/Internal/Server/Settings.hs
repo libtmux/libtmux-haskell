@@ -332,8 +332,7 @@ unsetTypedOptionWith options server target key =
 
 readSetting :: Server -> Generation -> Command.OptionDestination -> Text.Text
   -> Command.SettingRead -> IO (Maybe ByteString)
-readSetting server@(Server runtime handle executable duration _ _) generation destination name request = operational $ do
-  checkTarget server generation
+readSetting (Server runtime handle executable duration _ _) _ destination name request = operational $ do
   let nativeName = Utf8.encodeUtf8 name
   reply <- C.captureSettingWith runtime handle executable duration destination nativeName request
   case reply of

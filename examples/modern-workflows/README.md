@@ -66,7 +66,8 @@ main = do
     Tmux.swapPane server created.pane split.pane
     Tmux.resizePaneRelative server created.pane Tmux.ResizeLeft step
     Tmux.togglePaneZoom server created.pane
-    let isZoomed s = any (.zoomed) (Tmux.windows s)
+    let isZoomed s = either (const False) (.zoomed)
+          (Tmux.lookupWindow s created.window)
     waited <- Tmux.waitForPane server (C.createdSlot created) created.pane
       isZoomed Tmux.defaultPaneStateWait
     case waited of

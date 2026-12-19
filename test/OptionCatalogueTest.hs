@@ -3,6 +3,7 @@ module OptionCatalogueTest (tests) where
 import Control.Monad (forM_)
 import Data.Text (Text)
 import LibTmux.Capabilities (Capabilities, capabilitiesFor)
+import LibTmux.Internal.OptionTable (definitions)
 import LibTmux.Options
 import LibTmux.Version (parseVersion, renderVersion)
 import Test.Tasty (TestTree, testGroup)
@@ -80,6 +81,17 @@ tests = testGroup "tmux option and hook catalogue"
       optionKeyName <$> userOption "plain" @?= Left (InvalidUserOptionName "plain")
       optionKeyName <$> userOption "@" @?= Left (InvalidUserOptionName "@")
       optionKeyName <$> userOption "@bad name" @?= Left (InvalidUserOptionName "@bad name")
+  , testCase "every raw version string in OptionTable parses cleanly" $
+      forM_ definitions $ \(name, history) ->
+        forM_ history $ \(release, entry) -> do
+          case parseVersion release of
+            Right _ -> pure ()
+            Left err -> assertFailure (show name <> " release " <> show release <> ": " <> show err)
+          case entry of
+            Nothing -> pure ()
+            Just (since, _) -> case parseVersion since of
+              Right _ -> pure ()
+              Left err -> assertFailure (show name <> " since " <> show since <> ": " <> show err)
   ]
 
 checkKind :: Maybe OptionInfo -> OptionKind -> Assertion

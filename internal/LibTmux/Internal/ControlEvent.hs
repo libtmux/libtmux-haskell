@@ -42,8 +42,11 @@ data ControlEvent
   | PasteBufferDeleted !ByteString
   | PanePaused !PaneId
   | PaneContinued !PaneId
+  -- | @%subscription-changed name session window index pane : value@.
   | SubscriptionChanged !ByteString !SessionId !(Maybe WindowId) !(Maybe WindowIndex) !(Maybe PaneId) !ByteString
+  -- | Server diagnostic from @%message text@.
   | ServerMessage !ByteString
+  -- | Configuration error reported by @%config-error text@.
   | ConfigError !ByteString
   | UnknownNotification !ByteString
   | UnframedOutput !ByteString

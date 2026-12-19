@@ -109,18 +109,23 @@ def _build_graph(binary: str, sock: str, sessions: int, windows: int, panes: int
 class ControlClient:
     """Minimal tmux -C client for protocol latency and framing probes."""
 
-    def __init__(self, binary: str, sock: str) -> None:
+    def __init__(self, binary: str, sock: str, *, read_initial: bool = True) -> None:
         self.proc = bounded.popen(
             [binary, "-u", "-N", "-S", sock, "-C", "attach-session"],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
         )
         assert self.proc.stdout is not None
         assert self.proc.stdin is not None
         self.fd = self.proc.stdout.fileno()
         self.buf = bytearray()
-        self.read_block(timeout=5.0)
+        if read_initial:
+            try:
+                self.read_block(timeout=5.0)
+            except BaseException:
+                self.close()
+                raise
 
     def _readline(self, timeout: float) -> bytes:
         deadline = time.monotonic() + timeout
@@ -187,14 +192,22 @@ class ControlClient:
         return self.read_block(timeout)
 
     def close(self) -> None:
-        """Terminate and reap the probe client."""
-        if self.proc.poll() is None:
-            self.proc.terminate()
-            try:
-                self.proc.wait(timeout=3)
-            except subprocess.TimeoutExpired:
-                bounded.stop_group(self.proc)
-                self.proc.wait(timeout=3)
+        """Terminate and reap the probe client and close its pipes."""
+        try:
+            if self.proc.poll() is None:
+                self.proc.terminate()
+                try:
+                    self.proc.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    bounded.stop_group(self.proc)
+                    self.proc.wait(timeout=3)
+        except BaseException:
+            bounded.stop_group(self.proc)
+            raise
+        finally:
+            for stream in (self.proc.stdin, self.proc.stdout):
+                if stream is not None and not stream.closed:
+                    stream.close()
 
 
 def run_probe(binary: str, samples: int, burst_ops: int) -> dict[str, Any]:
@@ -293,18 +306,8 @@ def run_probe(binary: str, samples: int, burst_ops: int) -> dict[str, Any]:
         sock_c = str(Path(tmp) / "sock-contract")
         _build_graph(binary, sock_c, 1, 1, 1)
         try:
-            proc = bounded.popen(
-                [binary, "-u", "-N", "-S", sock_c, "-C", "attach-session"],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-            )
-            assert proc.stdin is not None
-            assert proc.stdout is not None
-            cc = ControlClient.__new__(ControlClient)
-            cc.proc = proc
-            cc.fd = proc.stdout.fileno()
-            cc.buf = bytearray()
+            cc = ControlClient(binary, sock_c, read_initial=False)
+            assert cc.proc.stdin is not None
             try:
                 cc.drain_lines(0.2)
                 clients_during = (
@@ -331,8 +334,8 @@ def run_probe(binary: str, samples: int, burst_ops: int) -> dict[str, Any]:
                     "after-display-message",
                     "display-message -p EXTRA_HOOK_LINE",
                 )
-                proc.stdin.write(b"display-message -p CLEAN_REPLY\n")
-                proc.stdin.flush()
+                cc.proc.stdin.write(b"display-message -p CLEAN_REPLY\n")
+                cc.proc.stdin.flush()
                 display_hook_lines = cc.drain_lines(0.25)
                 _cmd(binary, sock_c, "set-hook", "-gu", "after-display-message")
 
@@ -344,8 +347,8 @@ def run_probe(binary: str, samples: int, burst_ops: int) -> dict[str, Any]:
                     "after-rename-window",
                     "run-shell -C missing-hook-cmd",
                 )
-                proc.stdin.write(b"rename-window -t @0 RENAMED_OK\n")
-                proc.stdin.flush()
+                cc.proc.stdin.write(b"rename-window -t @0 RENAMED_OK\n")
+                cc.proc.stdin.flush()
                 rename_hook_lines = cc.drain_lines(0.25)
                 window_name = (
                     _cmd(binary, sock_c, "display-message", "-t", "@0", "-p", "#{window_name}")
@@ -372,8 +375,22 @@ def run_probe(binary: str, samples: int, burst_ops: int) -> dict[str, Any]:
             _cmd(binary, sock_c, "kill-server")
 
         sock_empty = str(Path(tmp) / "sock-empty")
-        _cmd(binary, sock_empty, "start-server", allow_start=True)
+        start_empty = _cmd(
+            binary,
+            sock_empty,
+            "start-server",
+            ";",
+            "set-option",
+            "-s",
+            "exit-empty",
+            "off",
+            allow_start=True,
+        )
+        if start_empty.returncode != 0:
+            raise RuntimeError(start_empty.stderr.decode(errors="replace"))
         try:
+            alive_check = _cmd(binary, sock_empty, "display-message", "-p", "#{pid}")
+            session_check = _cmd(binary, sock_empty, "list-sessions")
             empty_res = bounded.run(
                 [binary, "-u", "-N", "-S", sock_empty, "-C", "attach-session"],
                 stdin=subprocess.DEVNULL,
@@ -382,8 +399,12 @@ def run_probe(binary: str, samples: int, burst_ops: int) -> dict[str, Any]:
                 check=False,
             )
             contracts["zeroSessionAttach"] = {
+                "serverAlive": alive_check.returncode == 0
+                and alive_check.stdout.decode(errors="replace").strip().isdigit(),
+                "sessionCount": len(session_check.stdout.decode(errors="replace").splitlines()),
                 "exitCode": empty_res.returncode,
-                "stderrHasNoServer": b"no server running" in empty_res.stderr,
+                "stdoutLines": empty_res.stdout.decode(errors="replace").splitlines(),
+                "stderr": empty_res.stderr.decode(errors="replace").strip(),
             }
         finally:
             _cmd(binary, sock_empty, "kill-server")
