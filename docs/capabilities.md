@@ -33,6 +33,8 @@ The unit suite compares the generated manifest byte for byte. The integration
 suite checks daemon-bound discovery and Program refusal before effects.
 Old-daemon lanes independently observe the actual releases 3.0a, 3.1c, 3.2a
 and 3.3, then verify refusal, untouched resources and configured hooks.
+The 3.0a daemon rejects the 3.3a client's wire protocol before a version query;
+the other three report their actual release before floor refusal.
 
 ## Haskell capability registry
 
@@ -50,7 +52,6 @@ The full Haskell registry is also projected to
 | `ExactBufferDelete` | `exact-buffer-delete` | `3.4` | refuse | `deleteBuffer`, `deleteBufferWith` |
 | `ControlNotifications` | `control-notifications` | `3.2` | refuse | `withControl`, `waitForPane`, `waitForPaneState` |
 
-`breakPaneDefaultNameQuirk` flags tmux `3.7` (where `break-pane` omits or
-alters the default window name printed in its receipt).
-The 3.0a daemon rejects the 3.3a client's wire protocol before a version query;
-the other three report their actual release before floor refusal.
+`breakPaneDefaultNameQuirk` flags tmux `3.7`, which has an inverted default
+window-name check in `break-pane`; compilation branches on `window_panes == 1`
+to pass `-n pane`.

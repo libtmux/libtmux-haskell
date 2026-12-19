@@ -5,11 +5,11 @@
 ### Added
 
 - Add `docs/capabilities-haskell.json` (`libtmux-haskell.capabilities/1`,
-  checked byte for byte against `haskellCapabilityManifest`), table the
-  capability registry in `docs/capabilities.md`, add entry-point/error tables
-  to `docs/agents.md`, streamline `README.md`, extract `decideWaitDeadline`,
-  harden `transport_probe.py` tests, wrap remaining `>80`-col prose, and
-  advance pinned tags to `1af4c01`. ([#109])
+  checked byte for byte against `haskellCapabilityManifest`), document the
+  capability registry in a table in `docs/capabilities.md`, add an entry-point
+  table and manifest link to `docs/agents.md`, streamline `README.md`, extract
+  `decideWaitDeadline`, add mocked `transport_probe.py` tests, wrap non-URL
+  `>80`-col prose, and advance pinned tags to `1af4c01`. ([#109])
 - Parse optional reserved tokens in `%extended-output` and add
   `SubscriptionChanged`, `ServerMessage`, and `ConfigError` variants to
   `ControlEvent`. ([#106], [#107])

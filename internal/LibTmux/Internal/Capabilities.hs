@@ -75,8 +75,8 @@ registryEntry selected = case selected of
 supports :: Capabilities -> Capability -> Bool
 supports available selected = daemonVersion available >= (capabilityInfo selected).since
 
--- | tmux 3.7 omits or alters the default window name printed by @break-pane@.
--- Other releases print the expected receipt directly.
+-- | tmux 3.7 has an inverted default window-name check in @break-pane@, so
+-- compilation branches on @window_panes == 1@ to pass @-n pane@.
 breakPaneDefaultNameQuirk :: Capabilities -> Bool
 breakPaneDefaultNameQuirk available =
   daemonVersion available == mkRelease 3 7 Nothing
@@ -112,7 +112,7 @@ haskellCapabilityManifest = Text.unlines
   , "      \"identifier\": \"break-pane-default-name\","
   , "      \"versions\": [\"3.7\"],"
   , "      \"predicate\": \"breakPaneDefaultNameQuirk\","
-  , "      \"note\": \"tmux 3.7 omits or alters the default window name printed by break-pane\""
+  , "      \"note\": \"tmux 3.7 has an inverted default window-name check in break-pane; compilation branches on window_panes == 1 to pass -n pane\""
   , "    }"
   , "  ]"
   , "}"

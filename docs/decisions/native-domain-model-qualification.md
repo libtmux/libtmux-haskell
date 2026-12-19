@@ -152,11 +152,10 @@ of inventing the bytes tmux discarded.
 
 That increment's full integration suite passed on all thirteen then-required
 releases with one and two runtime capabilities under C.UTF-8. The focused
-lossless-field case
-also passes on each release under C. Specifications, units, type contracts,
-package checks, docs, Haddock and the existing archive consumer pass. The
-complete driver took 137.54 seconds including setup and cleanup under the
-shared resource limiter. Independent source review passes this private
+lossless-field case also passes on each release under C. Specifications, units,
+type contracts, package checks, docs, Haddock and the existing archive consumer
+pass. The complete driver took 137.54 seconds including setup and cleanup under
+the shared resource limiter. Independent source review passes this private
 increment; neither these checks nor the timing qualify complete public capture,
 creation-to-receipt cancellation, accepted-read cancellation or benchmarks.
 
