@@ -6,7 +6,6 @@ import Control.Exception
   )
 import Control.Exception.Annotation (ExceptionAnnotation)
 import Control.Exception.Context qualified as Context
-import Data.Maybe (isJust)
 import LibTmux.Capabilities qualified as Cap
 import LibTmux.Error qualified as Error
 import LibTmux.Id qualified as Id
@@ -111,6 +110,5 @@ tests = testGroup "unified error hierarchy"
       Server.tryTmux (annotatedThrow (Tag "ctx") err) >>= \case
         Left (ExceptionWithContext ctx actual) -> do
           assertBool ("unexpected TmuxException: " <> show actual) (predicate actual)
-          assertBool "lost exception annotation"
-            (isJust (case Context.getExceptionAnnotations @Tag ctx of [Tag "ctx"] -> Just (); _ -> Nothing))
+          Context.getExceptionAnnotations @Tag ctx @?= [Tag "ctx"]
         Right () -> assertFailure ("tryTmux missed " <> show err)

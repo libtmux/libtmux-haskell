@@ -6,7 +6,7 @@
 
 - Import `LibTmux.Error` for the unified operational exception hierarchy and
   the pure `DomainError` adapter (`ToDomainError`, `liftDomain`). Existing
-  narrow `Either` signatures remain unchanged. ([#90])
+  narrow `Either` signatures remain unchanged. ([#90], [#91])
 - Run `withOwnedServer` on Linux `aarch64` as well as `x86_64`. Other
   architectures keep the early `HostUnsupported [GuardianHelper]` refusal.
   ([#88], [#89])
@@ -67,7 +67,7 @@
 - Catch `ControlError`, `ProgramError` and `CapabilityError` through
   `tryTmux` as `ControlFailed`, `ProgramFailed` and `CapabilityFailed`.
   Narrow exception handlers, `ExceptionWithContext`, recovery annotations and
-  async/callback propagation remain intact. ([#90])
+  async/callback propagation remain intact. ([#90], [#91])
 - Type warnings in the Python release and Haddock scripts now fail CI.
   ([#71](https://github.com/libtmux/libtmux-haskell/pull/71))
 - The Python release and Haddock scripts require ruff 0.17.6 or newer.
@@ -159,3 +159,4 @@
 [#88]: https://github.com/libtmux/libtmux-haskell/issues/88
 [#89]: https://github.com/libtmux/libtmux-haskell/pull/89
 [#90]: https://github.com/libtmux/libtmux-haskell/issues/90
+[#91]: https://github.com/libtmux/libtmux-haskell/pull/91

@@ -97,7 +97,7 @@ controlRetired (ControlRecovery pool ticket _) = P.ticketRetired pool ticket
 -- | Resume cleanup of the original client. Returns true after its owned
 -- resources retire.
 resumeControlCleanup :: ControlRecovery -> IO Bool
-resumeControlCleanup owner@(ControlRecovery pool ticket duration) = do
+resumeControlCleanup owner@(ControlRecovery pool ticket duration) = operational $ do
   P.abort ticket
   P.resumeCleanup pool ticket
   result <- timeout duration (atomically (controlRetired owner >>= check))

@@ -196,7 +196,7 @@ inspectProgramCleanup (ProgramRecovery program _) = do
 -- Server scope ends. Application launch and input are never repeated.
 resumeProgramCleanup :: ProgramRecovery -> IO ()
 resumeProgramCleanup recovery@(ProgramRecovery program _) =
-  retaining recovery (cleanup program)
+  retaining recovery (operational (cleanup program))
 
 withOwnedProgram
   :: R.ServerHandle -> ByteString -> Cap.Capabilities -> ProgramOptions

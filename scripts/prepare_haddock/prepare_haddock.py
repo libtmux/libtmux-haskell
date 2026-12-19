@@ -281,16 +281,12 @@ def _instance_selflink_edits(document: Document) -> list[Edit]:
         if len(parts) < 4:
             continue
         target = f"t:{parts[2]}"
-        if target not in ids:
+        imported = f"#t:{parts[3]}"
+        if target not in ids or imported[1:] in ids:
             continue
         for link in row.walk():
             href = link.attrs.get("href", "")
-            if (
-                link.tag == "a"
-                and link.has("selflink")
-                and href.startswith("#t:")
-                and href[1:] not in ids
-            ):
+            if link.tag == "a" and link.has("selflink") and href == imported:
                 edits.append(_attribute(document, link, "href", "#" + target))
     return edits
 
@@ -314,12 +310,12 @@ def _method_edits(document: Document) -> list[Edit]:
                     node for node in methods.children if node.tag == "p" and node.has("src")
                 ]
                 if signatures and all(
-                    (a := node.children[0]).tag == "a"
+                    bool(node.children)
+                    and (a := node.children[0]).tag == "a"
                     and a.has("def")
                     and a.attrs.get("id", "").startswith("v:")
                     and "href" not in a.attrs
                     for node in signatures
-                    if node.children
                 ):
                     continue
             raise ValueError("Instance method has no native instance owner")
