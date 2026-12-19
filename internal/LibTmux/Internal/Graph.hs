@@ -13,7 +13,7 @@ module LibTmux.Internal.Graph
   , Session (..), Window (..), Pane (..), WindowLink (..), PaneOccurrence (..)
   , EntityGraph, GraphError (..), LookupError (..), assembleEntityGraph
   , graphSessions, graphWindows, graphPanes, graphLinks, graphOccurrences
-  , lookupSession, lookupWindow, lookupPane, lookupPaneOccurrence, linksForSession, panesForWindow
+  , lookupSession, lookupWindow, lookupPane, lookupWindowLink, lookupPaneOccurrence, linksForSession, panesForWindow
   , ServerInfo (..), Client (..), ClientAttachment (..), ClientInput (..)
   , Snapshot, serverInfo, entities, clients, assembleSnapshot
   , CaptureInterval (..), captureInterval, stampSnapshot
@@ -552,7 +552,8 @@ instance NFData Window where
 -- * Read: t'LibTmux.Server.PaneText', 'LibTmux.Server.paneText'
 --
 -- __Wait for text in a pane.__ Poll one exact pane for a case-sensitive
--- substring under a single deadline of at most ten seconds. Presence can match
+-- substring under a total deadline of at most 300 seconds with a separate
+-- per-RPC cap of at most 10 seconds. Presence can match
 -- text already on screen; a fresh match compares with a capture taken before
 -- the input and ignores that text. A timeout or the pane's exit still returns
 -- the last capture when one completed.
@@ -863,6 +864,11 @@ lookupPane :: EntityGraph -> PaneRef -> Either LookupError Pane
 lookupPane graph ref@(PaneRef generation _)
   | generation /= graph.generation = Left ForeignGeneration
   | otherwise = maybe (Left (MissingPane ref)) Right (Map.lookup ref graph.panes)
+
+lookupWindowLink :: EntityGraph -> WindowSlot -> Either LookupError WindowLink
+lookupWindowLink graph slot@(WindowSlot session index) = do
+  _ <- lookupSession graph session
+  maybe (Left (MissingWindowSlot slot)) Right (Map.lookup (session, index) graph.links)
 
 lookupPaneOccurrence :: EntityGraph -> WindowSlot -> PaneRef -> Either LookupError PaneOccurrence
 lookupPaneOccurrence graph slot@(WindowSlot session index) ref = do

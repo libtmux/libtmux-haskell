@@ -55,6 +55,7 @@ ACCEPTED = (
     "test/compile-pass/ErrorApi.hs",
     "test/compile-pass/OptionsApi.hs",
     "test/compile-pass/ServerApi.hs",
+    "test/compile-pass/ErgonomicsApi.hs",
 )
 REJECTED = (
     Rejection("test/compile-fail/QueryFieldConstructor.hs", 76037, "PaneActive"),

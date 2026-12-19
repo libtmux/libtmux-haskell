@@ -15,3 +15,14 @@ spec = describe "checked scalar domains" $ do
     mkPaneIndex (-1) `shouldBe` Left (NegativeIndex (-1))
     fmap windowIndexValue (mkWindowIndex 0) `shouldBe` Right 0
     fmap paneIndexValue (mkPaneIndex 0) `shouldBe` Right 0
+  it "supports checked Int interop without narrowing overflow" $ do
+    fmap dimensionInt (mkDimensionInt 42) `shouldBe` Right (Just 42)
+    mkDimensionInt 0 `shouldBe` Left (NonPositiveDimension 0)
+    fmap windowIndexInt (mkWindowIndexInt 3) `shouldBe` Right (Just 3)
+    mkWindowIndexInt (-2) `shouldBe` Left (NegativeIndex (-2))
+    fmap paneIndexInt (mkPaneIndexInt 0) `shouldBe` Right (Just 0)
+    mkPaneIndexInt (-1) `shouldBe` Left (NegativeIndex (-1))
+    let huge = toInteger (maxBound :: Int) + 1
+    fmap dimensionInt (mkDimension huge) `shouldBe` Right Nothing
+    fmap windowIndexInt (mkWindowIndex huge) `shouldBe` Right Nothing
+    fmap paneIndexInt (mkPaneIndex huge) `shouldBe` Right Nothing

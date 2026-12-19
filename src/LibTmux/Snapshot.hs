@@ -32,14 +32,17 @@ module LibTmux.Snapshot
     -- * Ordered sources
   , sessions, windows, panes, windowLinks, paneOccurrences, clients
     -- * Indexed navigation
-  , LookupError (..), lookupSession, lookupWindow, lookupPane, lookupPaneOccurrence
+  , LookupError (..), lookupSession, lookupWindow, lookupPane, lookupWindowLink, lookupPaneOccurrence
   , linksForSession, panesForWindow
   , lookupSessionId, lookupWindowId, lookupPaneId
+    -- * Contextual helpers
+  , linkSlot, occurrenceSlot, activeWindowLink, activePane, activePaneInSession
     -- * Lossless labels
   , TmuxText, labelFromBytes, labelBytes, labelText
   ) where
 
 import Data.ByteString (ByteString)
+import Data.List (find)
 import Data.Text (Text)
 import Data.Text.Encoding.Error (UnicodeException)
 import LibTmux.Id (PaneId, SessionId, WindowId)
@@ -111,6 +114,10 @@ lookupWindow snapshot = G.lookupWindow (G.entities snapshot)
 lookupPane :: Snapshot -> PaneRef -> Either LookupError Pane
 lookupPane snapshot = G.lookupPane (G.entities snapshot)
 
+-- | Resolve the window link at an exact session/index slot.
+lookupWindowLink :: Snapshot -> G.WindowSlot -> Either LookupError WindowLink
+lookupWindowLink snapshot = G.lookupWindowLink (G.entities snapshot)
+
 -- | Find a captured pane through an exact session link. Choose the slot even
 -- when several links lead to the same physical window. Use the occurrence
 -- as the source or destination of a pane relocation.
@@ -137,6 +144,32 @@ lookupWindowId snapshot ident = lookupWindow snapshot (G.WindowRef (serverInfo s
 -- | Select the pane observed under an ID in this snapshot.
 lookupPaneId :: Snapshot -> PaneId -> Either LookupError Pane
 lookupPaneId snapshot ident = lookupPane snapshot (G.PaneRef (serverInfo snapshot).generation ident)
+
+-- | Extract the exact session/index slot of a window link.
+linkSlot :: WindowLink -> G.WindowSlot
+linkSlot link = G.WindowSlot link.session link.index
+
+-- | Extract the exact session/index slot of a pane occurrence.
+occurrenceSlot :: PaneOccurrence -> G.WindowSlot
+occurrenceSlot occurrence = linkSlot occurrence.link
+
+-- | Find the active window link in a session, if any link is marked active.
+activeWindowLink :: Snapshot -> SessionRef -> Either LookupError (Maybe WindowLink)
+activeWindowLink snapshot session = find (.active) <$> linksForSession snapshot session
+
+-- | Find the active pane in a physical window, if any pane is marked active.
+activePane :: Snapshot -> WindowRef -> Either LookupError (Maybe Pane)
+activePane snapshot window = find (.active) <$> panesForWindow snapshot window
+
+-- | Find the active pane occurrence in a session's active window link.
+activePaneInSession :: Snapshot -> SessionRef -> Either LookupError (Maybe PaneOccurrence)
+activePaneInSession snapshot session = do
+  activeLink <- activeWindowLink snapshot session
+  case activeLink of
+    Nothing -> Right Nothing
+    Just link -> do
+      pane <- activePane snapshot link.window
+      Right (fmap (`G.PaneOccurrence` link) pane)
 
 -- | Copy bytes into an owned label. This performs no encoding replacement.
 labelFromBytes :: ByteString -> TmuxText

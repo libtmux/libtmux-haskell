@@ -24,10 +24,16 @@ module LibTmux.Value
   , mkDimension
   , mkWindowIndex
   , mkPaneIndex
+  , mkDimensionInt
+  , mkWindowIndexInt
+  , mkPaneIndexInt
     -- * Read numeric values
   , dimensionValue
   , windowIndexValue
   , paneIndexValue
+  , dimensionInt
+  , windowIndexInt
+  , paneIndexInt
   ) where
 
 import Control.DeepSeq (NFData)
@@ -105,3 +111,33 @@ windowIndexValue (WindowIndex value) = value
 -- | Read a pane index as a mathematical integer.
 paneIndexValue :: PaneIndex -> Integer
 paneIndexValue (PaneIndex value) = value
+
+-- | Construct a positive dimension from a machine 'Int'.
+mkDimensionInt :: Int -> Either ValueError Dimension
+mkDimensionInt = mkDimension . toInteger
+
+-- | Construct a nonnegative window-link index from a machine 'Int'.
+mkWindowIndexInt :: Int -> Either ValueError WindowIndex
+mkWindowIndexInt = mkWindowIndex . toInteger
+
+-- | Construct a nonnegative pane index from a machine 'Int'.
+mkPaneIndexInt :: Int -> Either ValueError PaneIndex
+mkPaneIndexInt = mkPaneIndex . toInteger
+
+-- | Read a dimension as 'Int' when it fits the platform range.
+dimensionInt :: Dimension -> Maybe Int
+dimensionInt = toBoundedInt . dimensionValue
+
+-- | Read a window-link index as 'Int' when it fits the platform range.
+windowIndexInt :: WindowIndex -> Maybe Int
+windowIndexInt = toBoundedInt . windowIndexValue
+
+-- | Read a pane index as 'Int' when it fits the platform range.
+paneIndexInt :: PaneIndex -> Maybe Int
+paneIndexInt = toBoundedInt . paneIndexValue
+
+toBoundedInt :: Integer -> Maybe Int
+toBoundedInt value
+  | value >= toInteger (minBound :: Int) && value <= toInteger (maxBound :: Int) =
+      Just (fromInteger value)
+  | otherwise = Nothing

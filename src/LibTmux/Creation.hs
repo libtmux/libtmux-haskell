@@ -16,17 +16,21 @@ module LibTmux.Creation
   , PaneMoveOptions (..), defaultPaneMoveOptions, PaneRelocationReceipt (..)
   , CreatedEntities (session, window, pane, windowIndex, serverPid)
   , CreatedSession, CreatedWindow, CreatedPane
+    -- * Contextual and UTF-8 helpers
+  , createdSlot, posixFromText, posixPathFromText, shellCommand, directCommand
   ) where
 
 import Data.ByteString (ByteString)
 import Data.List.NonEmpty (NonEmpty)
 import Data.Text (Text)
+import Data.Text.Encoding qualified as Utf8
 import LibTmux.Internal.Graph
   (CreatedEntities (..), CreatedSession, PaneRelocationReceipt (..), SessionRef, WindowSlot (..))
 import LibTmux.Snapshot (TmuxText)
 import LibTmux.Value (Dimension)
 import System.OsPath.Posix (PosixPath)
 import System.OsString.Posix (PosixString)
+import System.OsString.Posix qualified as Os
 
 -- | Initial pane process, retaining tmux's distinct execution modes.
 -- A native argv needs at least one argument after the executable because tmux
@@ -144,3 +148,23 @@ type CreatedWindow = CreatedEntities
 -- | A 'CreatedEntities' receipt from split-window: the pane is new; its session,
 -- physical window and link index record the exact execution context.
 type CreatedPane = CreatedEntities
+
+-- | Extract the exact session/index slot recorded in a creation receipt.
+createdSlot :: CreatedEntities -> WindowSlot
+createdSlot created = WindowSlot created.session created.windowIndex
+
+-- | Encode UTF-8 'Text' directly into a POSIX byte string.
+posixFromText :: Text -> PosixString
+posixFromText = Os.fromBytestring . Utf8.encodeUtf8
+
+-- | Encode UTF-8 'Text' directly into a POSIX path.
+posixPathFromText :: Text -> PosixPath
+posixPathFromText = posixFromText
+
+-- | Construct a 'ShellCommand' from UTF-8 'Text'.
+shellCommand :: Text -> InitialProcess
+shellCommand = ShellCommand . Utf8.encodeUtf8
+
+-- | Construct a 'DirectCommand' from UTF-8 'Text' executable and arguments.
+directCommand :: Text -> NonEmpty Text -> InitialProcess
+directCommand executable arguments = DirectCommand (posixFromText executable) (fmap posixFromText arguments)

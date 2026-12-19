@@ -62,7 +62,9 @@ Indices:
 - Constructors return `Either`: dimensions must be positive, indices
   nonnegative.
 - Numeric accessors return `Integer`, so reading a value never narrows it to a
-  machine-sized integer.
+  machine-sized integer. Checked `Int` helpers (`mkDimensionInt`,
+  `mkWindowIndexInt`, `mkPaneIndexInt`, `dimensionInt`, `windowIndexInt`,
+  `paneIndexInt`) convert safely with `Either` or `Maybe`.
 - [`mkDimension`](../src/LibTmux/Value.hs) checks the mathematical domain. A
   tmux command can impose a smaller range; a valid dimension does not promise
   that command's maximum.

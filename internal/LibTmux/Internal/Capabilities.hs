@@ -64,7 +64,7 @@ registryEntry selected = case selected of
   ProgramExitEvents -> program "program-exit" ["waitProgram", "waitProgramFor"] ["wait-for -E", "pane-died", "window-unlinked", "window-layout-changed"]
   RawBufferPasteFlag -> entry "paste-buffer-no-vis" "3.7" Fallback ["pasteBuffer", "pasteBufferWith"] ["paste-buffer -S"]
   ExactBufferDelete -> entry "exact-buffer-delete" "3.4" Refuse ["deleteBuffer", "deleteBufferWith"] ["delete-buffer -b"]
-  ControlNotifications -> entry "control-notifications" "3.2" Refuse ["withControl", "waitForPaneState"] ["attach-session -f"]
+  ControlNotifications -> entry "control-notifications" "3.2" Refuse ["withControl", "waitForPane", "waitForPaneState"] ["attach-session -f"]
   where
     program key = entry key "3.8" Refuse
     entry key minimumRelease policy publicApis nativeCommands =

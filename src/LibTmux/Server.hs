@@ -25,7 +25,8 @@
 -- Use "LibTmux.Recovery" to inspect retained owners after incomplete cleanup.
 module LibTmux.Server
   ( -- * Open and observe
-    Server, ServerConfig (..), serverConfig, withServer, capture, serverGeneration, serverCapabilities
+    Server, ServerConfig (..), serverConfig, serverConfigFromText, serverConfigFromEnv
+  , withServer, capture, serverGeneration, serverCapabilities
   , withControl
   , OwnedServerConfig (..), defaultOwnedServerConfig, withOwnedServer
     -- * Mutation deadlines
@@ -34,7 +35,7 @@ module LibTmux.Server
   , RawCommandOptions (..), defaultRawCommandOptions, runCommand, runCommandWith
     -- * Session, window and pane creation
   , createSession, createSessionWith
-  , createWindow, createWindowWith, splitPane, splitPaneWith
+  , createWindow, createWindowWith, splitPane, splitPaneWith, splitOccurrence, splitOccurrenceWith
     -- * Owned terminal applications
   , withProgram, runProgram
     -- * Rename and title
@@ -51,7 +52,8 @@ module LibTmux.Server
   , readHook, setHook, setHookWith, unsetHook, unsetHookWith
     -- * Window links, selection and layout
   , linkWindow, linkWindowWith, unlinkWindow, unlinkWindowWith
-  , selectWindowLink, selectWindowLinkWith, selectExactPane, selectExactPaneWith
+  , selectWindowLink, selectWindowLinkWith, selectLink, selectLinkWith
+  , selectExactPane, selectExactPaneWith, selectOccurrence, selectOccurrenceWith
   , NamedLayout (..), selectLayout, selectLayoutWith
     -- * Pane relocation and swapping
   , movePane, movePaneWith, joinPane, joinPaneWith, breakPane, breakPaneWith
@@ -72,7 +74,7 @@ module LibTmux.Server
   , PaneWaitOptions (..), defaultPaneWait, PaneMatch (..), PaneWaitResult (..), waitForText
     -- * Pane state
   , PaneState (..), PaneStateWaitOptions (..), defaultPaneStateWait
-  , PaneStateWaitResult (..), waitForPaneState
+  , PaneStateWaitResult (..), waitForPane, waitForPaneState
     -- * Shared ownership
   , Runtime, withRuntime, withServerIn
     -- * Operational failures
@@ -88,7 +90,7 @@ import LibTmux.Internal.Server.Core
   , Runtime, Server, ServerConfig (..)
   , capture, defaultMutationOptions, defaultOwnedServerConfig, defaultRawCommandOptions
   , killServer, runCommand, runCommandWith, runProgram
-  , serverCapabilities, serverConfig, serverGeneration, tryTmux
+  , serverCapabilities, serverConfig, serverConfigFromEnv, serverConfigFromText, serverGeneration, tryTmux
   , withControl, withOwnedServer, withProgram, withRuntime, withServer, withServerIn
   )
 import LibTmux.Internal.Server.PaneOps
@@ -103,9 +105,10 @@ import LibTmux.Internal.Server.PaneOps
   , renameSession, renameSessionWith, renameWindow, renameWindowWith
   , resizePane, resizePaneRelative, resizePaneRelativeWith, resizePaneWith
   , resizeWindow, resizeWindowWith
-  , selectExactPane, selectExactPaneWith, selectLayout, selectLayoutWith
+  , selectExactPane, selectExactPaneWith, selectLayout, selectLayoutWith, selectLink, selectLinkWith
+  , selectOccurrence, selectOccurrenceWith
   , selectWindowLink, selectWindowLinkWith, sendKeys, sendKeysWith, setPaneTitle, setPaneTitleWith
-  , splitPane, splitPaneWith, swapPane, swapPaneWith, swapWindow, swapWindowWith
+  , splitOccurrence, splitOccurrenceWith, splitPane, splitPaneWith, swapPane, swapPaneWith, swapWindow, swapWindowWith
   , togglePaneZoom, togglePaneZoomWith, unlinkWindow, unlinkWindowWith
   )
 import LibTmux.Internal.Server.Settings
@@ -122,5 +125,5 @@ import LibTmux.Internal.Server.Settings
 import LibTmux.Internal.Server.Wait
   ( PaneMatch (..), PaneState (..), PaneStateWaitOptions (..), PaneStateWaitResult (..)
   , PaneWaitOptions (..), PaneWaitResult (..)
-  , defaultPaneStateWait, defaultPaneWait, waitForPaneState, waitForText
+  , defaultPaneStateWait, defaultPaneWait, waitForPane, waitForPaneState, waitForText
   )
