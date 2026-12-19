@@ -439,9 +439,11 @@ parseBufferListing raw
       created <- parseNonNeg createdBytes
       if Bytes.null name then Left InvalidBufferListing else Right (BufferInfo name size created)
     parseNonNeg bytes
-      | not (Bytes.null bytes) && Bytes.all (\b -> b >= 48 && b <= 57) bytes
-        , Just (value, "") <- Ascii.readInteger bytes
-        , value >= 0 = Right value
+      | Just (first, _) <- Bytes.uncons bytes
+      , bytes == "0" || first /= 48
+      , Bytes.all (\b -> b >= 48 && b <= 57) bytes
+      , Just (value, "") <- Ascii.readInteger bytes
+      , value >= 0 = Right value
       | otherwise = Left InvalidBufferListing
 
 -- | Delete an exact named paste buffer.

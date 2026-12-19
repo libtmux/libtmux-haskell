@@ -355,11 +355,11 @@ parseArrayListing name raw
       decoded <- maybe (Left mismatch) Right (Command.unescapeTmuxArg encoded)
       pure (index, decoded)
     parseIndex bytes
-      | not (Bytes.null bytes)
-        && Bytes.all (\b -> b >= 48 && b <= 57) bytes
-        && (bytes == "0" || Bytes.head bytes /= 48)
-        , Just (value, "") <- Ascii.readInteger bytes
-        , value >= 0 && value <= 2147483647 = Right (fromInteger value)
+      | Just (first, _) <- Bytes.uncons bytes
+      , bytes == "0" || first /= 48
+      , Bytes.all (\b -> b >= 48 && b <= 57) bytes
+      , Just (value, "") <- Ascii.readInteger bytes
+      , value >= 0 && value <= 2147483647 = Right (fromInteger value)
       | otherwise = Left mismatch
 
 encodeOption :: OptionValue -> (OptionKind, ByteString)

@@ -315,7 +315,9 @@ data MutationOptions = MutationOptions
 defaultMutationOptions :: MutationOptions
 defaultMutationOptions = MutationOptions 1
 
--- | Deadline and reply byte limit for 'runCommandWith'.
+-- | Deadline and reply byte limit for 'runCommandWith'. The transport also
+-- bounds the complete framed response (including guards and hook output) to
+-- 1 MiB.
 data RawCommandOptions = RawCommandOptions
   { rawTimeout :: !NominalDiffTime -- ^ Positive seconds, at most ten; the default is one.
   , rawByteLimit :: !Int -- ^ Positive byte limit, at most 1 MiB; the default is 64 KiB.
@@ -326,8 +328,9 @@ data RawCommandOptions = RawCommandOptions
 defaultRawCommandOptions :: RawCommandOptions
 defaultRawCommandOptions = RawCommandOptions 1 65536
 
--- | Execute one raw tmux command argv vector through this pinned handle using
--- 'defaultRawCommandOptions'. Replies are bounded and generation-checked.
+-- | Execute one raw tmux command argv vector through this handle using
+-- 'defaultRawCommandOptions'. Checks handle liveness and bounds the reply;
+-- entity IDs embedded inside raw operands are not generation-checked.
 runCommand :: Server -> NonEmpty ByteString -> IO ByteString
 runCommand = runCommandWith defaultRawCommandOptions
 

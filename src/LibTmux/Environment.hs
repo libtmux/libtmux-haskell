@@ -76,20 +76,20 @@ parseTmuxEnv raw
         Nothing -> Left err
 
     parsePositiveDecimal err bytes
-      | not (Bytes.null bytes)
-        && Bytes.all isAsciiDigit bytes
-        && Bytes.head bytes /= 48
-        , Just (value, "") <- Ascii.readInteger bytes
-        , value > 0 = Right value
+      | Just (first, _) <- Bytes.uncons bytes
+      , first /= 48
+      , Bytes.all isAsciiDigit bytes
+      , Just (value, "") <- Ascii.readInteger bytes
+      , value > 0 = Right value
       | otherwise = Left err
 
     parseSessionField "-1" = Right Nothing
     parseSessionField bytes
-      | not (Bytes.null bytes)
-        && Bytes.all isAsciiDigit bytes
-        && (bytes == "0" || Bytes.head bytes /= 48)
-        , Right decoded <- Utf8.decodeUtf8' bytes
-        , Right sessionId <- Id.parseSessionId ("$" <> decoded) = Right (Just sessionId)
+      | Just (first, _) <- Bytes.uncons bytes
+      , bytes == "0" || first /= 48
+      , Bytes.all isAsciiDigit bytes
+      , Right decoded <- Utf8.decodeUtf8' bytes
+      , Right sessionId <- Id.parseSessionId ("$" <> decoded) = Right (Just sessionId)
       | otherwise = Left InvalidTmuxEnvSession
 
     isAsciiDigit byte = byte >= 48 && byte <= 57

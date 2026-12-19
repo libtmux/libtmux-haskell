@@ -779,7 +779,9 @@ compileMutation = \case
       (Left (InvalidOperand "window.swap" "source and destination are the same slot"))
     from <- slotBytes sourceSession sourceIndex
     to <- slotBytes destSession destIndex
-    pure ["swap-window", "-d", "-s", from, "-t", to]
+    -- Omit -d: in tmux cmd-swap-window.c, -d moves selection with the window
+    -- instead of keeping selection at the slot index.
+    pure ["swap-window", "-s", from, "-t", to]
   SendPaneText ident text ->
     literalArguments "pane.input" (target "send-keys" (Id.renderPaneId ident) <> ["-l", "--"])
       [Utf8.encodeUtf8 text]
@@ -942,56 +944,60 @@ compileListBuffers =
   Right ["list-buffers", "-F", "#{buffer_size} #{buffer_created} #{buffer_name}"]
 
 -- | Validate and lower a raw argv vector for control-mode execution.
--- The native layer also enforces total executable and socket launch size.
+-- Reserves 6 fixed native argv slots and 1 environment entry (@LANG@) within
+-- the 4096-entry native vector limit.
 compileRawCommand :: NonEmpty ByteString -> Either ArgumentError [ByteString]
 compileRawCommand argv = do
   let verb = NonEmpty.head argv
       args = NonEmpty.toList argv
   when (Bytes.null verb) (Left (InvalidOperand "command" "empty command name"))
-  when (length (take 4091 args) > 4090) (Left (EncodedCommandTooLarge "command"))
+  when (length (take 4090 args) > 4089) (Left (EncodedCommandTooLarge "command"))
   literalArguments "command" [] args
 
 -- | Decode a single argument serialized by tmux's @args_escape@ (quoted or
 -- unquoted, with C-style and octal vis escapes). Returns 'Nothing' on empty
--- input or truncated escape sequences.
+-- input, unescaped spaces when unquoted, unescaped quotes inside double-quoted
+-- input, truncated escapes, or invalid octal escapes.
 unescapeTmuxArg :: ByteString -> Maybe ByteString
 unescapeTmuxArg raw
   | Bytes.null raw = Nothing
   | raw == "''" = Just ""
-  | Just inner <- stripQuotes 34 raw = decodeVis inner
-  | Just inner <- stripQuotes 39 raw = decodeVis inner
-  | otherwise = decodeVis raw
+  | Just inner <- stripQuotes 34 raw = decodeVis (Just 34) inner
+  | Just inner <- stripQuotes 39 raw = decodeVis (Just 39) inner
+  | otherwise = decodeVis Nothing raw
   where
-    stripQuotes quote bytes
-      | Bytes.length bytes >= 2 && Bytes.head bytes == quote && Bytes.last bytes == quote =
-          Just (Bytes.drop 1 (Bytes.init bytes))
-      | otherwise = Nothing
-    decodeVis bytes = Bytes.pack . reverse <$> go [] bytes
-    go acc bytes = case Bytes.uncons bytes of
+    stripQuotes quote bytes = do
+      (first, rest) <- Bytes.uncons bytes
+      (inner, lastByte) <- Bytes.unsnoc rest
+      if first == quote && lastByte == quote then Just inner else Nothing
+    decodeVis :: Maybe Int -> ByteString -> Maybe ByteString
+    decodeVis quote bytes = Bytes.pack . reverse <$> go quote [] bytes
+    go quote acc bytes = case Bytes.uncons bytes of
       Nothing -> Just acc
       Just (92, rest) -> case Bytes.uncons rest of
         Nothing -> Nothing
-        Just (110, tailBytes) -> go (10 : acc) tailBytes
-        Just (114, tailBytes) -> go (13 : acc) tailBytes
-        Just (116, tailBytes) -> go (9 : acc) tailBytes
-        Just (98, tailBytes) -> go (8 : acc) tailBytes
-        Just (102, tailBytes) -> go (12 : acc) tailBytes
-        Just (118, tailBytes) -> go (11 : acc) tailBytes
-        Just (97, tailBytes) -> go (7 : acc) tailBytes
-        Just (115, tailBytes) -> go (32 : acc) tailBytes
-        Just (101, tailBytes) -> go (27 : acc) tailBytes
-        Just (d1, r1)
-          | isOctal d1
-          , Just (d2, r2) <- Bytes.uncons r1
-          , isOctal d2
-          , Just (d3, r3) <- Bytes.uncons r2
-          , isOctal d3
-          , let code = (fromIntegral (d1 - 48) :: Int) * 64
-                     + fromIntegral (d2 - 48) * 8
-                     + fromIntegral (d3 - 48)
-          , code <= 255 -> go (fromIntegral code : acc) r3
-        Just (other, tailBytes) -> go (other : acc) tailBytes
-      Just (byte, rest) -> go (byte : acc) rest
+        Just (110, tailBytes) -> go quote (10 : acc) tailBytes
+        Just (114, tailBytes) -> go quote (13 : acc) tailBytes
+        Just (116, tailBytes) -> go quote (9 : acc) tailBytes
+        Just (98, tailBytes) -> go quote (8 : acc) tailBytes
+        Just (102, tailBytes) -> go quote (12 : acc) tailBytes
+        Just (118, tailBytes) -> go quote (11 : acc) tailBytes
+        Just (97, tailBytes) -> go quote (7 : acc) tailBytes
+        Just (115, tailBytes) -> go quote (32 : acc) tailBytes
+        Just (101, tailBytes) -> go quote (27 : acc) tailBytes
+        Just (d1, r1) | isOctal d1 -> case Bytes.uncons r1 of
+          Just (d2, r2) | isOctal d2 -> case Bytes.uncons r2 of
+            Just (d3, r3) | isOctal d3 ->
+              let code = (fromIntegral (d1 - 48) :: Int) * 64
+                       + fromIntegral (d2 - 48) * 8
+                       + fromIntegral (d3 - 48)
+              in if code <= 255 then go quote (fromIntegral code : acc) r3 else Nothing
+            _ -> Nothing
+          _ -> Nothing
+        Just (other, tailBytes) -> go quote (other : acc) tailBytes
+      Just (32, _) | Nothing <- quote -> Nothing
+      Just (34, _) | Just 34 <- quote -> Nothing
+      Just (byte, rest) -> go quote (byte : acc) rest
     isOctal byte = byte >= 48 && byte <= 55
 
 optionDestination :: OptionDestination -> [ByteString]

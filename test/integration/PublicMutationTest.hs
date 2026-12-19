@@ -602,6 +602,8 @@ tests = testGroup "public mutation API"
         afterPaneSwap <- Tmux.capture server
         panes <- require (Tmux.panesForWindow afterPaneSwap created.window)
         map (.title) panes @?= ["beta", "alpha"]
+        activePane <- one [p | p <- panes, p.active]
+        activePane.ref @?= created.pane
         win2 <- Tmux.createWindow server (Tmux.NextFree created.session)
           Tmux.defaultWindowOptions {Tmux.windowLabel = Just "second"}
         Tmux.renameWindow server created.window "first"
@@ -612,6 +614,8 @@ tests = testGroup "public mutation API"
         link1 <- one [l | l <- Tmux.windowLinks afterWinSwap, l.session == created.session, l.index == win2.windowIndex]
         link0.window @?= win2.window
         link1.window @?= created.window
+        link0.active @?= True
+        link1.active @?= False
 
   , testCase "lists and deletes named paste buffers" $
       Fixture.withFixture $ \fixture -> Tmux.withServer (config fixture) $ \server -> do
@@ -625,6 +629,9 @@ tests = testGroup "public mutation API"
         Tmux.deleteBuffer server "buf one"
         remaining <- Tmux.listBuffers server
         map (.bufferName) remaining @?= ["buf-two"]
+        Tmux.tryTmux (Tmux.deleteBuffer server "missing-buffer") >>= \case
+          Left (ExceptionWithContext _ (Tmux.MutationRejected _)) -> pure ()
+          other -> assertFailure ("expected MutationRejected for missing buffer, got " <> show other)
 
   , testCase "runCommand executes bounded raw commands and preserves error classes" $
       Fixture.withFixture $ \fixture -> do
@@ -635,6 +642,18 @@ tests = testGroup "public mutation API"
           Tmux.tryTmux (Tmux.runCommandWith tight server ("display-message" :| ["-p", "too-long"])) >>= \case
             Left (ExceptionWithContext _ (Tmux.RawCommandTooLarge 4)) -> pure ()
             other -> assertFailure ("expected RawCommandTooLarge, got " <> show other)
+          forM_ [0, 1048577] $ \badLimit ->
+            Tmux.tryTmux (Tmux.runCommandWith
+              (Tmux.defaultRawCommandOptions {Tmux.rawByteLimit = badLimit})
+              server ("list-sessions" :| [])) >>= \case
+                Left (ExceptionWithContext _ (Tmux.InvalidMutationArgument _)) -> pure ()
+                other -> assertFailure ("expected InvalidMutationArgument for limit, got " <> show other)
+          forM_ [0, 11] $ \badTimeout ->
+            Tmux.tryTmux (Tmux.runCommandWith
+              (Tmux.defaultRawCommandOptions {Tmux.rawTimeout = badTimeout})
+              server ("list-sessions" :| [])) >>= \case
+                Left (ExceptionWithContext _ (Tmux.InvalidConfiguration (Tmux.TimeoutOutOfRange Tmux.RawCommandTimeout))) -> pure ()
+                other -> assertFailure ("expected RawCommandTimeout, got " <> show other)
           Tmux.tryTmux (Tmux.runCommand server ("has-session" :| ["-t", "=missing-raw-session"])) >>= \case
             Left (ExceptionWithContext _ (Tmux.MutationRejected _)) -> pure ()
             other -> assertFailure ("expected MutationRejected, got " <> show other)
