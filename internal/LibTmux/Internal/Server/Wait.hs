@@ -182,7 +182,7 @@ waitForPane server@(Server _ handle _ _ _ _) (Creation.WindowSlot session _) pan
         observedEnd = maybe (pure Nothing) (atomically . Control.controlEnd)
         knownEnd previous recovery = \case
           Just Control.ControlOverflow -> Just (PaneStateObserverEnded Control.ControlOverflow previous recovery)
-          Just reason | daemonExit reason -> Just (PaneStateDaemonLost previous recovery)
+          Just reason | Control.isDaemonExit reason -> Just (PaneStateDaemonLost previous recovery)
           _ -> Nothing
         timedOut observer previous recovery = do
           ended <- observedEnd observer
@@ -211,11 +211,17 @@ waitForPane server@(Server _ handle _ _ _ _) (Creation.WindowSlot session _) pan
             left <- remaining
             if left == 0 then do
               ended <- observedEnd observer
-              case knownEnd (Just snapshot) Nothing ended of
-                Just terminal -> pure terminal
-                Nothing -> do
-                  matched <- evalPredicate snapshot
-                  pure (if matched then PaneStateMatched snapshot else PaneStateTimedOut (Just snapshot) Nothing)
+              matched <- case ended of
+                Just Control.ControlOverflow -> pure False
+                Just reason | Control.isDaemonExit reason -> pure False
+                _ -> evalPredicate snapshot
+              pure $ case Control.decideWaitDeadline ended matched of
+                Control.DeadlineOverflow ->
+                  PaneStateObserverEnded Control.ControlOverflow (Just snapshot) Nothing
+                Control.DeadlineDaemonLost ->
+                  PaneStateDaemonLost (Just snapshot) Nothing
+                Control.DeadlineMatched -> PaneStateMatched snapshot
+                Control.DeadlineTimedOut -> PaneStateTimedOut (Just snapshot) Nothing
             else accept snapshot
         finish previous reason
           | Just terminal <- knownEnd previous Nothing (Just reason) = pure terminal
@@ -263,9 +269,6 @@ waitForPane server@(Server _ handle _ _ _ _) (Creation.WindowSlot session _) pan
       if closed then pure False else Owned.peerPidfd (Pin.pinPath (R.serverPin handle)) >>= \case
         Left code -> pure (code == N.errno eCONNREFUSED)
         Right fd -> restore (Owned.awaitExit fd graceMillis) `finally` N.close fd
-    daemonExit (Control.ControlExited message) =
-      message == "server exited" || message == "server exited unexpectedly"
-    daemonExit _ = False
 
 newtype PredicateFailure = PredicateFailure SomeException
   deriving stock (Show)

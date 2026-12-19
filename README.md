@@ -39,7 +39,7 @@ Point Cabal at the Git source in `cabal.project`:
 source-repository-package
   type: git
   location: https://github.com/libtmux/libtmux-haskell
-  tag: 82aa176169ca248336971e354e331135dc104cc9
+  tag: 1af4c01077055edf5104995e9eb06c5f66a8d589
 ```
 
 Update the package index:
@@ -131,6 +131,28 @@ Found ready: True
 For reusable typed predicates over a detached snapshot, jump to
 [Find sessions, windows and panes](#find-sessions-windows-and-panes).
 
+## Find the right guide
+
+| Task | Start here |
+| --- | --- |
+| Install in an application | [Cabal installation](https://libtmux.org/en/haskell/latest/guides/installation/) |
+| Capture, filter and navigate linked windows | [Observations and recovery](https://libtmux.org/en/haskell/latest/guides/capture/) |
+| Compose typed predicates, traverse relations and require one match | [Typed queries](https://libtmux.org/en/haskell/latest/guides/query/) |
+| Create sessions, windows and panes with recoverable targets | [Creation](https://libtmux.org/en/haskell/latest/guides/creation/) |
+| Set absolute pane and window geometry | [Resizing](docs/resizing.md) |
+| Rename sessions/windows, set pane titles and recover interrupted commands | [Mutations](https://libtmux.org/en/haskell/latest/guides/mutations/) |
+| Share ownership across independent Server scopes | [Shared Runtime](https://libtmux.org/en/haskell/latest/guides/shared-runtime/) |
+| Understand IDs, indices and validation errors | [Typed values](https://libtmux.org/en/haskell/latest/guides/typed-values/) |
+| Test graph predicates without tmux | [Validated offline fixtures](https://libtmux.org/en/haskell/latest/guides/offline-fixtures/) |
+| Inspect a Haskell application’s tmux daemon from an agent | [MCP setup and discovery](docs/agents.md) |
+| Reproduce capture measurements | [Performance](https://libtmux.org/en/haskell/latest/guides/performance/) |
+| Read architecture decisions | [ADRs](docs/decisions/README.md) |
+| Exercise typed options, `runCommand`, `waitForPane`, swaps | [Modern workflows](examples/modern-workflows/README.md) |
+| Browse connection and mutation operations | [`LibTmux.Server`](https://libtmux.org/en/haskell/latest/reference/libtmux-server/) |
+| Preview tmuxp YAML and apply it to a new session | [Workspace loader](docs/workspaces.md) |
+| Browse declarations and module documentation | [API reference](https://libtmux.org/en/haskell/latest/reference/) |
+| See what works today and what is planned | [Status](https://libtmux.org/en/haskell/latest/guides/status/) |
+
 ## Read a tmux graph
 
 ### [`capture`](https://libtmux.org/en/haskell/latest/reference/libtmux-server-v-capture/): the whole graph in one read
@@ -211,123 +233,6 @@ captures fresh. Run it on its own private daemon.
 
 ```console
 $ cabal run --verbose=0 query-graph
-```
-
-The complete program:
-
-<!-- example: query-graph -->
-```haskell
-{-# LANGUAGE OverloadedRecordDot #-}
-{-# LANGUAGE OverloadedStrings #-}
-
--- | Query one detached graph, then distinguish physical and contextual matches.
-module Main (main) where
-
-import Control.Exception (ExceptionWithContext, rethrowIO)
-import Data.Bifunctor (first)
-import Data.Function ((&))
-import Data.Text qualified as Text
-import LibTmux qualified as Tmux
-import LibTmux.Creation qualified as Creation
-import LibTmux.Query qualified as Q
-import LibTmux.Query.Fields qualified as F
-import System.Exit (die)
-
-data ApplicationError
-  = OperationalFailure (ExceptionWithContext Tmux.TmuxException)
-  | InvalidQuery Q.QueryError
-  | InvalidSelection Q.CardinalityError
-  | UnexpectedResult String
-
-activeWide :: Q.Expr Tmux.Pane
-activeWide =
-  Q.allOf [Q.eq F.paneActive True, Q.dimensionAtLeast F.paneWidth 120]
-
-selectedPanes :: Q.Query Tmux.Pane
-selectedPanes = Q.panes & Q.matching activeWide
-
-main :: IO ()
-main = do
-  width <- either (fail . show) pure (Tmux.mkDimension 120)
-  alias <- either (fail . show) pure (Tmux.mkWindowIndex 4)
-  acquired <- Tmux.tryTmux $
-    Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \server -> do
-      created <- Tmux.createSession server Creation.defaultSessionOptions
-        { Creation.width = Just width
-        , Creation.process = Creation.shellCommand "exec /bin/cat -"
-        }
-      Tmux.linkWindow
-        server
-        (Creation.WindowSlot created.session created.windowIndex)
-        (Creation.WindowSlot created.session alias)
-      snapshot <- Tmux.capture server
-      fresh <- Q.fetch server selectedPanes
-      pure (snapshot, fresh)
-  case first OperationalFailure acquired >>= uncurry report of
-    Left (OperationalFailure problem) -> rethrowIO problem
-    Left (InvalidQuery problem) ->
-      die ("Query validation failed: " <> show problem)
-    Left (InvalidSelection problem) ->
-      die ("Selection failed: " <> show problem)
-    Left (UnexpectedResult problem) -> die problem
-    Right linesToPrint -> mapM_ putStrLn linesToPrint
-
-report
-  :: Tmux.Snapshot
-  -> Either Q.QueryError [Tmux.Pane]
-  -> Either ApplicationError [String]
-report snapshot acquired = do
-  selected <- first InvalidQuery (Q.runQuery snapshot selectedPanes)
-  let native =
-        [ pane
-        | pane <- Tmux.panes snapshot
-        , pane.active
-        , Tmux.dimensionValue pane.width >= 120
-        ]
-  if selected == native
-    then Right ()
-    else Left (UnexpectedResult "query and native selection disagree")
-  unique <- first InvalidSelection (Q.exactlyOne selected)
-  occurrences <- first InvalidQuery $ Q.runQuery snapshot $
-    Q.paneOccurrences & Q.matching (Q.related F.occurrencePane activeWide)
-  highest <- first InvalidQuery $ Q.runQuery snapshot $
-    Q.windowLinks & Q.orderBy [Q.descending F.linkIndex] & Q.limit 1
-  link <- first InvalidSelection (Q.exactlyOne highest)
-  let containingEditors =
-        Q.sessions
-          & Q.matching
-            (Q.some F.sessionWindowLinks (Q.some F.linkPanes activeWide))
-  sessions <- first InvalidQuery (Q.runQuery snapshot containingEditors)
-  fresh <- first InvalidQuery acquired
-  Right
-    [ "query agrees with native predicate: True"
-    , "unique physical pane: "
-        <> Text.unpack (Tmux.renderPaneId (Tmux.paneId unique.ref))
-    , "contextual matches: " <> show (length occurrences)
-    , "contextual uniqueness: "
-        <> either show (const "unique") (Q.exactlyOne occurrences)
-    , "highest link index: " <> show (Tmux.windowIndexValue link.index)
-    , "sessions containing a match: " <> show (length sessions)
-    , "required fields: " <> show (Q.requirements selectedPanes).fieldNames
-    , "required relationships: "
-        <> show (Q.requirements containingEditors).relationshipNames
-    , "fresh capture matches: " <> show (length fresh)
-    ]
-```
-
-It prints:
-
-<!-- example-output: query-graph -->
-```text
-query agrees with native predicate: True
-unique physical pane: %0
-contextual matches: 2
-contextual uniqueness: AtLeastTwoMatches
-highest link index: 4
-sessions containing a match: 1
-required fields: ["pane.active","pane.width"]
-required relationships: ["session.windowLinks","windowLink.panes"]
-fresh capture matches: 1
 ```
 
 One physical pane appears twice through its window links, so it matches twice
@@ -518,28 +423,6 @@ connection resources and leaves the daemon running.
 [`killServer`](https://libtmux.org/en/haskell/latest/reference/libtmux-server-v-killserver/)
 waits for the daemon generation admitted by this handle to exit.
 [Generation checks and recovery](docs/capture.md#retire-a-server-early)
-
-## Find the right guide
-
-| Task | Start here |
-| --- | --- |
-| Install in an application | [Cabal installation](https://libtmux.org/en/haskell/latest/guides/installation/) |
-| Capture, filter and navigate linked windows | [Observations and recovery](https://libtmux.org/en/haskell/latest/guides/capture/) |
-| Compose typed predicates, traverse relations and require one match | [Typed queries](https://libtmux.org/en/haskell/latest/guides/query/) |
-| Create sessions, windows and panes with recoverable targets | [Creation](https://libtmux.org/en/haskell/latest/guides/creation/) |
-| Set absolute pane and window geometry | [Resizing](docs/resizing.md) |
-| Rename sessions/windows, set pane titles and recover interrupted commands | [Mutations](https://libtmux.org/en/haskell/latest/guides/mutations/) |
-| Share ownership across independent Server scopes | [Shared Runtime](https://libtmux.org/en/haskell/latest/guides/shared-runtime/) |
-| Understand IDs, indices and validation errors | [Typed values](https://libtmux.org/en/haskell/latest/guides/typed-values/) |
-| Test graph predicates without tmux | [Validated offline fixtures](https://libtmux.org/en/haskell/latest/guides/offline-fixtures/) |
-| Inspect a Haskell application’s tmux daemon from an agent | [MCP setup and discovery](docs/agents.md) |
-| Reproduce capture measurements | [Performance](https://libtmux.org/en/haskell/latest/guides/performance/) |
-| Read architecture decisions | [ADRs](docs/decisions/README.md) |
-| Exercise typed options, `runCommand`, `waitForPane`, swaps | [Modern workflows](examples/modern-workflows/README.md) |
-| Browse connection and mutation operations | [`LibTmux.Server`](https://libtmux.org/en/haskell/latest/reference/libtmux-server/) |
-| Preview tmuxp YAML and apply it to a new session | [Workspace loader](docs/workspaces.md) |
-| Browse declarations and module documentation | [API reference](https://libtmux.org/en/haskell/latest/reference/) |
-| See what works today and what is planned | [Status](https://libtmux.org/en/haskell/latest/guides/status/) |
 
 ## What it leaves out
 

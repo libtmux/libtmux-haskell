@@ -4,13 +4,13 @@ module LibTmux.Internal.Capabilities
   ( Capability (..), CapabilityInfo (..), CapabilityHandling (..)
   , Capabilities
   , capabilitiesFor, daemonVersion, capabilityInfo, capabilityRegistry
-  , supports, breakPaneDefaultNameQuirk, capabilityManifest
+  , supports, breakPaneDefaultNameQuirk, capabilityManifest, haskellCapabilityManifest
   ) where
 
 import Data.Maybe (mapMaybe)
 import Data.Text (Text)
 import Data.Text qualified as Text
-import LibTmux.Internal.Version (TmuxVersion, mkRelease)
+import LibTmux.Internal.Version (TmuxVersion, mkRelease, renderVersion)
 
 -- | Individually discoverable daemon operations and command flags.
 data Capability
@@ -92,3 +92,42 @@ capabilityManifest = "{\n  \"schema\": \"libtmux-capabilities/1\",\n  \"port\": 
   <> Text.intercalate ", " shared <> "],\n  \"workarounds\": []\n}\n"
   where
     shared = mapMaybe (snd . registryEntry . (.capability)) capabilityRegistry
+
+-- | Machine-readable JSON projection of the complete Haskell capability
+-- registry and release quirks. Unlike 'capabilityManifest' (the shared
+-- @libtmux-capabilities/1@ projection), this lists every gated Haskell
+-- operation. The unit suite verifies @docs/capabilities-haskell.json@ matches
+-- this value byte for byte.
+haskellCapabilityManifest :: Text
+haskellCapabilityManifest = Text.unlines
+  [ "{"
+  , "  \"schema\": \"libtmux-haskell.capabilities/1\","
+  , "  \"port\": \"haskell\","
+  , "  \"floor\": \"3.3a\","
+  , "  \"capabilities\": ["
+  , Text.intercalate ",\n" (map renderCapability capabilityRegistry)
+  , "  ],"
+  , "  \"quirks\": ["
+  , "    {"
+  , "      \"identifier\": \"break-pane-default-name\","
+  , "      \"versions\": [\"3.7\"],"
+  , "      \"predicate\": \"breakPaneDefaultNameQuirk\","
+  , "      \"note\": \"tmux 3.7 omits or alters the default window name printed by break-pane\""
+  , "    }"
+  , "  ]"
+  , "}"
+  ]
+  where
+    quote value = "\"" <> Text.replace "\\" "\\\\" (Text.replace "\"" "\\\"" value) <> "\""
+    array values = "[" <> Text.intercalate ", " (map quote values) <> "]"
+    handlingText Refuse = "refuse"
+    handlingText Fallback = "fallback"
+    renderCapability info = Text.intercalate "\n"
+      [ "    {"
+      , "      \"identifier\": " <> quote info.identifier <> ","
+      , "      \"since\": " <> quote (renderVersion info.since) <> ","
+      , "      \"handling\": " <> quote (handlingText info.handling) <> ","
+      , "      \"apis\": " <> array info.apis <> ","
+      , "      \"commands\": " <> array info.commands
+      , "    }"
+      ]

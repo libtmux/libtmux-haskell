@@ -466,6 +466,18 @@ tests = testGroup "public control notifications"
                 atomically (putTMVar release ())
                 Control.resumeControlCleanup owner >>= (@?= True)
                 bounded (atomically awaitExit)
+
+  , testCase "decideWaitDeadline orders overflow and daemon exit ahead of match" $ do
+      Control.decideWaitDeadline (Just Control.ControlOverflow) True
+        @?= Control.DeadlineOverflow
+      Control.decideWaitDeadline (Just (Control.ControlExited "server exited")) True
+        @?= Control.DeadlineDaemonLost
+      Control.decideWaitDeadline (Just (Control.ControlExited "server exited unexpectedly")) True
+        @?= Control.DeadlineDaemonLost
+      Control.decideWaitDeadline Nothing True @?= Control.DeadlineMatched
+      Control.decideWaitDeadline (Just (Control.ControlExited "client detached")) True
+        @?= Control.DeadlineMatched
+      Control.decideWaitDeadline Nothing False @?= Control.DeadlineTimedOut
   ]
 
 withServer :: (Fixture.Fixture -> Tmux.Server -> Tmux.SessionRef -> Tmux.WindowRef -> Assertion)

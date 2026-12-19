@@ -1,0 +1,64 @@
+{
+  "schema": "libtmux-haskell.capabilities/1",
+  "port": "haskell",
+  "floor": "3.3a",
+  "capabilities": [
+    {
+      "identifier": "program-execution",
+      "since": "3.8",
+      "handling": "refuse",
+      "apis": ["withProgram", "runProgram", "terminateProgram"],
+      "commands": ["new-session", "wait-for -E"]
+    },
+    {
+      "identifier": "program-input",
+      "since": "3.8",
+      "handling": "refuse",
+      "apis": ["sendProgramInput"],
+      "commands": ["send-keys -H", "wait-for -E"]
+    },
+    {
+      "identifier": "program-screen",
+      "since": "3.8",
+      "handling": "refuse",
+      "apis": ["readProgramScreen"],
+      "commands": ["capture-pane", "save-buffer", "wait-for -E"]
+    },
+    {
+      "identifier": "program-exit",
+      "since": "3.8",
+      "handling": "refuse",
+      "apis": ["waitProgram", "waitProgramFor"],
+      "commands": ["wait-for -E", "pane-died", "window-unlinked", "window-layout-changed"]
+    },
+    {
+      "identifier": "paste-buffer-no-vis",
+      "since": "3.7",
+      "handling": "fallback",
+      "apis": ["pasteBuffer", "pasteBufferWith"],
+      "commands": ["paste-buffer -S"]
+    },
+    {
+      "identifier": "exact-buffer-delete",
+      "since": "3.4",
+      "handling": "refuse",
+      "apis": ["deleteBuffer", "deleteBufferWith"],
+      "commands": ["delete-buffer -b"]
+    },
+    {
+      "identifier": "control-notifications",
+      "since": "3.2",
+      "handling": "refuse",
+      "apis": ["withControl", "waitForPane", "waitForPaneState"],
+      "commands": ["attach-session -f"]
+    }
+  ],
+  "quirks": [
+    {
+      "identifier": "break-pane-default-name",
+      "versions": ["3.7"],
+      "predicate": "breakPaneDefaultNameQuirk",
+      "note": "tmux 3.7 omits or alters the default window name printed by break-pane"
+    }
+  ]
+}

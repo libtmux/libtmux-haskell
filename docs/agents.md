@@ -67,10 +67,26 @@ and consult [status](status.md), [architecture decisions](decisions/README.md),
 and the [API reference](api.md).
 
 Machine-readable discovery files live at
-[`examples/catalogue.json`](../examples/catalogue.json) and
-[`capabilities.json`](../capabilities.json). To connect Haskell code to an
-existing daemon discovered from the environment, use `parseTmuxEnv` or
-`serverConfigFromEnv` (see `LibTmux.Environment` and `LibTmux.Server`).
+[`examples/catalogue.json`](../examples/catalogue.json),
+[`capabilities.json`](../capabilities.json) (shared `libtmux-capabilities/1`
+projection), and
+[`docs/capabilities-haskell.json`](capabilities-haskell.json) (full Haskell
+capability registry and quirks). To connect Haskell code to an existing daemon
+discovered from the environment, use `parseTmuxEnv` or `serverConfigFromEnv`
+(see `LibTmux.Environment` and `LibTmux.Server`).
+
+### Haskell entry points and error boundaries
+
+| Task | API |
+| --- | --- |
+| Own an isolated daemon | `withOwnedServer` |
+| Borrow an existing daemon | `withServer`, `withServerIn`, `serverConfigFromEnv` |
+| Capture a detached graph | `capture`, `capturePane` |
+| Query with checked cardinality | `runQuery`, `fetch`, `exactlyOne`, `atMostOne` |
+| Wait for output or pane state | `waitForText`, `waitForPane`, `waitForPaneState` |
+| Mutate options or run commands | `setTypedOption`, `readTypedOption`, `runCommand` |
+| Catch operational failures | `tryTmux` (`TmuxException`, incl. `ControlError`, `ProgramError`, `CapabilityError`) |
+| Unify pure domain errors | `liftDomain` (`DomainError`) |
 
 ## Boundary warning
 

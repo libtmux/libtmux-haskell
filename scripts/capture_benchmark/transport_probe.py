@@ -227,6 +227,47 @@ class ControlClient:
                     stream.close()
 
 
+def _probe_zero_session(binary: str, sock_empty: str) -> dict[str, Any]:
+    """Start a live zero-session server and probe ``-C attach-session``."""
+    start_empty = _cmd(
+        binary,
+        sock_empty,
+        "start-server",
+        ";",
+        "set-option",
+        "-s",
+        "exit-empty",
+        "off",
+        allow_start=True,
+    )
+    if start_empty.returncode != 0:
+        raise RuntimeError(start_empty.stderr.decode(errors="replace"))
+    try:
+        alive_check = _cmd(binary, sock_empty, "display-message", "-p", "#{pid}")
+        session_check = _cmd(binary, sock_empty, "list-sessions")
+        if session_check.returncode != 0:
+            raise RuntimeError(session_check.stderr.decode(errors="replace"))
+        empty_res = bounded.run(
+            [binary, "-u", "-N", "-S", sock_empty, "-C", "attach-session"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=5,
+            check=False,
+        )
+        return {
+            "serverAlive": alive_check.returncode == 0
+            and alive_check.stdout.decode(errors="replace").strip().isdigit(),
+            "listSessionsExitCode": session_check.returncode,
+            "listSessionsStderr": session_check.stderr.decode(errors="replace").strip(),
+            "sessionCount": len(session_check.stdout.decode(errors="replace").splitlines()),
+            "exitCode": empty_res.returncode,
+            "stdoutLines": empty_res.stdout.decode(errors="replace").splitlines(),
+            "stderr": empty_res.stderr.decode(errors="replace").strip(),
+        }
+    finally:
+        _cmd(binary, sock_empty, "kill-server")
+
+
 def run_probe(binary: str, samples: int, burst_ops: int) -> dict[str, Any]:
     """Run latency and contract probes against a private tmux server."""
     version = _cmd(binary, "/nonexistent", "-V").stdout.decode().strip()
@@ -392,43 +433,7 @@ def run_probe(binary: str, samples: int, burst_ops: int) -> dict[str, Any]:
             _cmd(binary, sock_c, "kill-server")
 
         sock_empty = str(Path(tmp) / "sock-empty")
-        start_empty = _cmd(
-            binary,
-            sock_empty,
-            "start-server",
-            ";",
-            "set-option",
-            "-s",
-            "exit-empty",
-            "off",
-            allow_start=True,
-        )
-        if start_empty.returncode != 0:
-            raise RuntimeError(start_empty.stderr.decode(errors="replace"))
-        try:
-            alive_check = _cmd(binary, sock_empty, "display-message", "-p", "#{pid}")
-            session_check = _cmd(binary, sock_empty, "list-sessions")
-            if session_check.returncode != 0:
-                raise RuntimeError(session_check.stderr.decode(errors="replace"))
-            empty_res = bounded.run(
-                [binary, "-u", "-N", "-S", sock_empty, "-C", "attach-session"],
-                stdin=subprocess.DEVNULL,
-                capture_output=True,
-                timeout=5,
-                check=False,
-            )
-            contracts["zeroSessionAttach"] = {
-                "serverAlive": alive_check.returncode == 0
-                and alive_check.stdout.decode(errors="replace").strip().isdigit(),
-                "listSessionsExitCode": session_check.returncode,
-                "listSessionsStderr": session_check.stderr.decode(errors="replace").strip(),
-                "sessionCount": len(session_check.stdout.decode(errors="replace").splitlines()),
-                "exitCode": empty_res.returncode,
-                "stdoutLines": empty_res.stdout.decode(errors="replace").splitlines(),
-                "stderr": empty_res.stderr.decode(errors="replace").strip(),
-            }
-        finally:
-            _cmd(binary, sock_empty, "kill-server")
+        contracts["zeroSessionAttach"] = _probe_zero_session(binary, sock_empty)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return {

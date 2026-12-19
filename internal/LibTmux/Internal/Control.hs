@@ -5,6 +5,7 @@ module LibTmux.Internal.Control
   , ControlEnd (..), ControlError (..), readControlEvent, pollControlEvent
   , withControlClient, withControlClientUsing, validateControlOptions
   , awaitControlWake, controlEnd
+  , DeadlineDecision (..), isDaemonExit, decideWaitDeadline
   , ControlRecovery, controlRecoveries, controlRetired, resumeControlCleanup
   ) where
 
@@ -193,3 +194,27 @@ enqueue queue event terminal = do
 
 notification :: ByteString -> ControlEvent
 notification = parseControlNotification
+
+-- | Outcome precedence when a control-backed wait deadline reaches zero right
+-- after a fresh snapshot is captured.
+data DeadlineDecision
+  = DeadlineOverflow
+  | DeadlineDaemonLost
+  | DeadlineMatched
+  | DeadlineTimedOut
+  deriving stock (Eq, Show)
+
+-- | Whether a terminal control event reports daemon shutdown.
+isDaemonExit :: ControlEnd -> Bool
+isDaemonExit (ControlExited message) =
+  message == "server exited" || message == "server exited unexpectedly"
+isDaemonExit _ = False
+
+-- | Order stream overflow and daemon exit ahead of a predicate match when
+-- deciding the result at deadline expiry.
+decideWaitDeadline :: Maybe ControlEnd -> Bool -> DeadlineDecision
+decideWaitDeadline ended matched = case ended of
+  Just ControlOverflow -> DeadlineOverflow
+  Just reason | isDaemonExit reason -> DeadlineDaemonLost
+  _ | matched -> DeadlineMatched
+  _ -> DeadlineTimedOut

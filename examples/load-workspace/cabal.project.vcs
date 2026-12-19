@@ -4,5 +4,5 @@ index-state: 2026-11-06T00:00:00Z
 source-repository-package
   type: git
   location: https://github.com/libtmux/libtmux-haskell
-  tag: 82aa176169ca248336971e354e331135dc104cc9
+  tag: 1af4c01077055edf5104995e9eb06c5f66a8d589
   subdir: . workspace
