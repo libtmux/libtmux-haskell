@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = []
 # ///
-"""Prepare a separate, link-checked copy of Haddock 2.33.0 HTML.
+"""Prepare a separate, link-checked copy of Haddock 2.33.1 HTML.
 
 Raw artifacts remain authoritative. This compatibility step repairs
 navigation and contains wide native sections within the default theme.
@@ -466,7 +466,7 @@ def _public_page_edits(document: Document, counts: Counter[str]) -> tuple[list[E
         [node for node in document.nodes if node.attrs.get("id") == "footer"], "Haddock footer"
     )
     version = re.search(r"\bHaddock version ([\w.]+)", footer.text())
-    if version is None or version[1] != "2.33.0":
+    if version is None or version[1] != "2.33.1":
         raise ValueError("Unqualified Haddock version")
     edits, targets = _field_edits(document)
     counts["fieldEdits"] += len(edits)
@@ -704,7 +704,7 @@ def _resources(files: Mapping[str, bytes]) -> int:
     if "meta.json" not in files:
         raise ValueError("Missing native browser metadata")
     metadata = json.loads(files["meta.json"])
-    if not isinstance(metadata, dict) or metadata.get("haddock_version") != "2.33.0":
+    if not isinstance(metadata, dict) or metadata.get("haddock_version") != "2.33.1":
         raise ValueError("Unqualified native browser metadata")
     quickjump = metadata.get("quickjump_version")
     if quickjump is not None and (type(quickjump) is not int or quickjump != 1):
@@ -873,7 +873,7 @@ def prepare(
             counts[counter] = 1
     evidence: dict[str, Any] = {
         "schema": "libtmux.haddock-navigation/1",
-        "haddock": "2.33.0",
+        "haddock": "2.33.1",
         "limits": ["Raw output retained; no source freshness or external URL qualification"],
         "counts": counts,
         "files": [

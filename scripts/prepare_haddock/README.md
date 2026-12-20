@@ -1,6 +1,6 @@
 # prepare_haddock
 
-Prepares a separate, link-checked copy of the Haddock 2.33.0 HTML for the
+Prepares a separate, link-checked copy of the Haddock 2.33.1 HTML for the
 library. CI and maintainers run it after `cabal haddock`; the raw output stays
 untouched.
 
