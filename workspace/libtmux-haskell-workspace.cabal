@@ -11,7 +11,7 @@ license-file: LICENSE
 author: libtmux contributors
 maintainer: https://github.com/libtmux/libtmux-haskell/issues
 stability: experimental
-tested-with: GHC ==9.12.2 || ==9.14.1
+tested-with: GHC ==9.12.2 || ==9.14.2
 build-type: Simple
 extra-source-files:
   test/fixtures/tmuxp/LICENSE

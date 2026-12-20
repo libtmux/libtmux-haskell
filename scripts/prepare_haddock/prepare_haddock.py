@@ -902,7 +902,7 @@ def prepare(
 def from_plan(plan: Path, manifest: Path, package: str = "libtmux-haskell") -> Path:
     """Find the one local library artifact configured for this source tree."""
     document = json.loads(Path(plan).read_text())
-    if document.get("compiler-id") != "ghc-9.14.1":
+    if document.get("compiler-id") != "ghc-9.14.2":
         raise ValueError("Unqualified Cabal plan compiler")
     library = _one(
         [

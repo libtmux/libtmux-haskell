@@ -25,7 +25,7 @@ stability: experimental
 homepage: https://libtmux.org/en/haskell/
 bug-reports: https://github.com/libtmux/libtmux-haskell/issues
 build-type: Simple
-tested-with: GHC ==9.12.2 || ==9.14.1
+tested-with: GHC ==9.12.2 || ==9.14.2
 extra-doc-files:
   docs/agents.md
   docs/capture.md

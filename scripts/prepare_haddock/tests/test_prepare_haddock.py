@@ -521,15 +521,15 @@ def test_build_plan_selects_only_the_local_public_library(tmp_path: Path, packag
     )
     sibling = {**library, "pkg-name": sibling_name, "dist-dir": str(tmp_path / "sibling")}
     unit_tests = {**library, "component-name": "test:unit", "dist-dir": str(tmp_path / "unit")}
-    write_plan(plan, {"compiler-id": "ghc-9.14.1", "install-plan": [unit_tests, sibling, library]})
+    write_plan(plan, {"compiler-id": "ghc-9.14.2", "install-plan": [unit_tests, sibling, library]})
     assert tool.from_plan(plan, tmp_path / "library.cabal", package) == (
         tmp_path / "configured-lib/doc/html" / package
     )
     other = {**library, "pkg-src": {"type": "local", "path": str(tmp_path / "other")}}
     for invalid in [
         {"compiler-id": "ghc-9.12.4", "install-plan": [library]},
-        {"compiler-id": "ghc-9.14.1", "install-plan": [library, library]},
-        {"compiler-id": "ghc-9.14.1", "install-plan": [other]},
+        {"compiler-id": "ghc-9.14.2", "install-plan": [library, library]},
+        {"compiler-id": "ghc-9.14.2", "install-plan": [other]},
     ]:
         write_plan(plan, invalid)
         with pytest.raises(ValueError, match=r"compiler|library|source"):
@@ -546,7 +546,7 @@ def test_command_prepares_the_plan_selected_artifact(tmp_path: Path, manifest: P
         "pkg-src": {"type": "local", "path": str(tmp_path)},
     }
     plan = tmp_path / "plan.json"
-    write_plan(plan, {"compiler-id": "ghc-9.14.1", "install-plan": [library]})
+    write_plan(plan, {"compiler-id": "ghc-9.14.2", "install-plan": [library]})
     output = tmp_path / "prepared"
     result = subprocess.run(
         [
