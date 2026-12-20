@@ -158,7 +158,7 @@ jobs:
           enable-cache: false
       - name: Install script tools from the lock file
         run: uv sync --project scripts --python 3.12 --locked
-      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
+      - uses: haskell-actions/setup@9f3ac506801e8cf9661c4418b85eac599d33e426 # v2.13.1
         id: haskell
         with:
           ghc-version: '9.14.1'
@@ -299,7 +299,7 @@ jobs:
         with:
           version: '0.12.0'
           enable-cache: false
-      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
+      - uses: haskell-actions/setup@9f3ac506801e8cf9661c4418b85eac599d33e426 # v2.13.1
         id: haskell
         with:
           ghc-version: '9.14.1'
@@ -478,7 +478,7 @@ jobs:
         with:
           version: '0.12.0'
           enable-cache: false
-      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
+      - uses: haskell-actions/setup@9f3ac506801e8cf9661c4418b85eac599d33e426 # v2.13.1
         id: haskell
         with:
           ghc-version: '9.14.1'
@@ -526,7 +526,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
+      - uses: haskell-actions/setup@9f3ac506801e8cf9661c4418b85eac599d33e426 # v2.13.1
         id: haskell
         with:
           ghc-version: ${{ matrix.ghc }}
