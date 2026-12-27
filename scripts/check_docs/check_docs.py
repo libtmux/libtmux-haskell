@@ -127,7 +127,12 @@ def check_documents(root: Path, examples: dict[str, Entry]) -> None:
     documents = [
         root / "README.md",
         *sorted((root / "assets").rglob("*.md")),
-        *sorted((root / "docs").rglob("*.md")),
+        # The pages of libtmux.org link by web address, which its own build checks.
+        *sorted(
+            path
+            for path in (root / "docs").rglob("*.md")
+            if not path.is_relative_to(root / "docs/pages")
+        ),
         *sorted((root / ".github").rglob("*.md")),
         *sorted((root / "examples").rglob("*.md")),
         root / "AGENTS.md",
