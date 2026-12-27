@@ -1,0 +1,45 @@
+{
+  "lang": "haskell",
+  "sourceRepository": "libtmux/libtmux-haskell",
+  "sourceRevision": "bf2d94753a8309b75d6f9853e5719572d57d209d",
+  "sourceTree": "ad8dcdeb38c54bc91fe1986d2472a3dc615ebc2f",
+  "libraryRevision": "bf2d94753a8309b75d6f9853e5719572d57d209d",
+  "execution": "owned-tmux",
+  "capability": "typed-graph",
+  "singleView": "The program starts and retires its private daemon.",
+  "program": "Main.hs",
+  "excerpt": {
+    "startLine": 1,
+    "endLine": 36,
+    "dedent": 0,
+    "importsEndLine": 9
+  },
+  "files": [
+    {
+      "name": "Main.hs",
+      "lang": "haskell",
+      "code": "{-# LANGUAGE OverloadedRecordDot #-}\n{-# LANGUAGE OverloadedStrings #-}\n\nmodule Main (main) where\n\nimport Data.Text qualified as Text\nimport LibTmux qualified as Tmux\nimport LibTmux.Creation qualified as Creation\n\nmain :: IO ()\nmain = do\n  (created, before, after) <-\n    Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \\server -> do\n      created <- Tmux.createSession server Creation.defaultSessionOptions\n        { Creation.name = Just \"demo\"\n        , Creation.windowName = Just \"editor\"\n        , Creation.process = Creation.ShellCommand \"exec /bin/cat -\"\n        }\n      before <- Tmux.capture server\n      Tmux.renameSession server created.session \"workspace\"\n      Tmux.renameWindow server created.window \"api #{pid};\"\n      Tmux.setPaneTitle server created.pane \"editor-ready\"\n      after <- Tmux.capture server\n      pure (created, before, after)\n\n  previous <- either (fail . show) pure\n    (Tmux.lookupSession before created.session)\n  current <- either (fail . show) pure\n    (Tmux.lookupSession after created.session)\n  window <- either (fail . show) pure (Tmux.lookupWindow after created.window)\n  pane <- either (fail . show) pure (Tmux.lookupPane after created.pane)\n  label <- either (fail . show) pure (Tmux.labelText window.name)\n  putStrLn $ \"Session: \" <> Text.unpack previous.name\n    <> \" -> \" <> Text.unpack current.name\n  putStrLn $ \"Window: \" <> Text.unpack label\n  putStrLn $ \"Pane title: \" <> Text.unpack pane.title\n"
+    },
+    {
+      "name": "libtmux-mutate-graph.cabal",
+      "lang": "cabal",
+      "code": "cabal-version: 3.18\nname: libtmux-mutate-graph\nversion: 0.0.0\nbuild-type: Simple\nlicense: MIT\nextra-doc-files: README.md\n\nexecutable mutate-graph\n  main-is: Main.hs\n  default-language: GHC2024\n  ghc-options: -Wall -Werror\n  build-depends:\n    base >=4.22 && <4.23,\n    libtmux-haskell ^>=0.0.1.0,\n    text >=2.1.3 && <2.2\n"
+    },
+    {
+      "name": "cabal.project",
+      "lang": "cabal",
+      "code": "packages: .\nindex-state: 2026-11-06T00:00:00Z\n\nsource-repository-package\n  type: git\n  location: https://github.com/libtmux/libtmux-haskell\n  tag: bf2d94753a8309b75d6f9853e5719572d57d209d\n"
+    }
+  ],
+  "prerequisites": "Linux x86_64 with glibc 2.39+, Linux 6.5 peer pidfds and readable /proc process data; tmux 3.3a or newer; GHC and Cabal satisfying the package manifest; Git, a C11 compiler and network access for the first dependency fetch. The program owns its daemon.",
+  "commands": [
+    "cabal update",
+    "cabal run --verbose=0 mutate-graph"
+  ],
+  "expectedOutput": "Session: demo -> workspace\nWindow: api #{pid};\nPane title: editor-ready\n",
+  "variants": {
+    "concise": "{-# LANGUAGE OverloadedRecordDot #-}\n{-# LANGUAGE OverloadedStrings #-}\n\nmodule Main (main) where\n\nimport Data.Text qualified as Text\nimport LibTmux qualified as Tmux\nimport LibTmux.Creation qualified as Creation\n\nmain :: IO ()\nmain = do\n  (created, before, after) <-\n    Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \\server -> do\n      created <- Tmux.createSession server Creation.defaultSessionOptions\n        { Creation.name = Just \"demo\"\n        , Creation.windowName = Just \"editor\"\n        , Creation.process = Creation.ShellCommand \"exec /bin/cat -\"\n        }\n      before <- Tmux.capture server\n      Tmux.renameSession server created.session \"workspace\"\n      Tmux.renameWindow server created.window \"api #{pid};\"\n      Tmux.setPaneTitle server created.pane \"editor-ready\"\n      after <- Tmux.capture server\n      pure (created, before, after)\n\n  previous <- either (fail . show) pure\n    (Tmux.lookupSession before created.session)\n  current <- either (fail . show) pure\n    (Tmux.lookupSession after created.session)\n  window <- either (fail . show) pure (Tmux.lookupWindow after created.window)\n  pane <- either (fail . show) pure (Tmux.lookupPane after created.pane)\n  label <- either (fail . show) pure (Tmux.labelText window.name)\n  putStrLn $ \"Session: \" <> Text.unpack previous.name\n    <> \" -> \" <> Text.unpack current.name\n  putStrLn $ \"Window: \" <> Text.unpack label\n  putStrLn $ \"Pane title: \" <> Text.unpack pane.title\n",
+    "errors": "{-# LANGUAGE OverloadedRecordDot #-}\n{-# LANGUAGE OverloadedStrings #-}\n\nmodule Main (main) where\n\nimport Data.Text qualified as Text\nimport LibTmux qualified as Tmux\nimport LibTmux.Creation qualified as Creation\n\nmain :: IO ()\nmain = do\n  (created, before, after) <-\n    Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \\server -> do\n      created <- Tmux.createSession server Creation.defaultSessionOptions\n        { Creation.name = Just \"demo\"\n        , Creation.windowName = Just \"editor\"\n        , Creation.process = Creation.ShellCommand \"exec /bin/cat -\"\n        }\n      before <- Tmux.capture server\n      Tmux.renameSession server created.session \"workspace\"\n      Tmux.renameWindow server created.window \"api #{pid};\"\n      Tmux.setPaneTitle server created.pane \"editor-ready\"\n      after <- Tmux.capture server\n      pure (created, before, after)\n\n  previous <- either (fail . show) pure\n    (Tmux.lookupSession before created.session)\n  current <- either (fail . show) pure\n    (Tmux.lookupSession after created.session)\n  window <- either (fail . show) pure (Tmux.lookupWindow after created.window)\n  pane <- either (fail . show) pure (Tmux.lookupPane after created.pane)\n  label <- either (fail . show) pure (Tmux.labelText window.name)\n  putStrLn $ \"Session: \" <> Text.unpack previous.name\n    <> \" -> \" <> Text.unpack current.name\n  putStrLn $ \"Window: \" <> Text.unpack label\n  putStrLn $ \"Pane title: \" <> Text.unpack pane.title\n",
+    "cleanup": "{-# LANGUAGE OverloadedRecordDot #-}\n{-# LANGUAGE OverloadedStrings #-}\n\nmodule Main (main) where\n\nimport Data.Text qualified as Text\nimport LibTmux qualified as Tmux\nimport LibTmux.Creation qualified as Creation\n\nmain :: IO ()\nmain = do\n  (created, before, after) <-\n    Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \\server -> do\n      created <- Tmux.createSession server Creation.defaultSessionOptions\n        { Creation.name = Just \"demo\"\n        , Creation.windowName = Just \"editor\"\n        , Creation.process = Creation.ShellCommand \"exec /bin/cat -\"\n        }\n      before <- Tmux.capture server\n      Tmux.renameSession server created.session \"workspace\"\n      Tmux.renameWindow server created.window \"api #{pid};\"\n      Tmux.setPaneTitle server created.pane \"editor-ready\"\n      after <- Tmux.capture server\n      pure (created, before, after)\n\n  previous <- either (fail . show) pure\n    (Tmux.lookupSession before created.session)\n  current <- either (fail . show) pure\n    (Tmux.lookupSession after created.session)\n  window <- either (fail . show) pure (Tmux.lookupWindow after created.window)\n  pane <- either (fail . show) pure (Tmux.lookupPane after created.pane)\n  label <- either (fail . show) pure (Tmux.labelText window.name)\n  putStrLn $ \"Session: \" <> Text.unpack previous.name\n    <> \" -> \" <> Text.unpack current.name\n  putStrLn $ \"Window: \" <> Text.unpack label\n  putStrLn $ \"Pane title: \" <> Text.unpack pane.title\n"
+  }
+}

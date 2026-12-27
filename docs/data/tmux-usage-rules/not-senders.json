@@ -1,0 +1,671 @@
+[
+  {
+    "port": "haskell",
+    "kind": "values",
+    "why": "windowLinks reads captured graph appearances or supplies offline fixture data; neither operation sends link-window.",
+    "names": [
+      "windowLinks"
+    ],
+    "commands": [
+      "link-window"
+    ],
+    "in": "src/LibTmux/Snapshot",
+    "evidence": [
+      {
+        "at": "src/LibTmux/Snapshot.hs:96",
+        "has": [
+          "windowLinks = G.graphLinks"
+        ]
+      },
+      {
+        "at": "src/LibTmux/Snapshot/Fixture.hs:68",
+        "has": [
+          "windowLinks :: ![WindowLink]"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "kind": "values",
+    "why": "These look up captured window links in a snapshot; they never create a link.",
+    "names": [
+      "lookupWindowLink",
+      "activeWindowLink"
+    ],
+    "commands": [
+      "link-window"
+    ],
+    "in": "src/LibTmux/Snapshot.hs",
+    "evidence": [
+      {
+        "at": "src/LibTmux/Snapshot.hs:119",
+        "has": [
+          "lookupWindowLink snapshot = G.lookupWindowLink (G.entities snapshot)"
+        ]
+      },
+      {
+        "at": "src/LibTmux/Snapshot.hs:158",
+        "has": [
+          "activeWindowLink snapshot session = find (.active) <$> linksForSession snapshot session"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "NextFree"
+    ],
+    "commands": [
+      "next-window"
+    ],
+    "kind": "values",
+    "why": "NextFree chooses a free creation index; it does not select an existing window.",
+    "in": "src/LibTmux/Creation.hs",
+    "evidence": [
+      {
+        "at": "src/LibTmux/Creation.hs:71",
+        "has": [
+          "= NextFree !SessionRef"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "selectWindow"
+    ],
+    "commands": [
+      "select-window"
+    ],
+    "kind": "values",
+    "why": "This inert WindowOptions field controls selection during new-window; reading it performs no IO.",
+    "in": "src/LibTmux/Creation.hs",
+    "evidence": [
+      {
+        "at": "src/LibTmux/Creation.hs:91",
+        "has": [
+          ", selectWindow :: !Bool"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:168",
+        "has": [
+          "([\"new-window\"] <> [\"-d\" | not options.selectWindow]"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "selectPane"
+    ],
+    "commands": [
+      "select-pane"
+    ],
+    "kind": "values",
+    "why": "This inert SplitOptions field controls selection during split-window; reading it performs no IO.",
+    "in": "src/LibTmux/Creation.hs",
+    "evidence": [
+      {
+        "at": "src/LibTmux/Creation.hs:120",
+        "has": [
+          ", selectPane :: !Bool"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:188",
+        "has": [
+          "([\"split-window\"] <> [\"-d\" | not options.selectPane]"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "PaneCaptureOptions",
+      "defaultPaneCapture"
+    ],
+    "commands": [
+      "capture-pane"
+    ],
+    "kind": "values",
+    "why": "These construct a row, rendering and byte-limit policy; capturePane performs the acquisition.",
+    "in": "src/LibTmux/Pane.hs",
+    "evidence": [
+      {
+        "at": "src/LibTmux/Pane.hs:22",
+        "has": [
+          "data PaneCaptureOptions = PaneCaptureOptions"
+        ]
+      },
+      {
+        "at": "src/LibTmux/Pane.hs:31",
+        "has": [
+          "defaultPaneCapture = PaneCaptureOptions VisibleRows PlainText 65536"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "selectWindowLink",
+      "selectWindowLinkWith"
+    ],
+    "commands": [
+      "link-window"
+    ],
+    "kind": "other-command",
+    "why": "Selecting an existing exact link sends select-window; it does not create a link.",
+    "in": "internal/LibTmux/Internal/Server/PaneOps.hs",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/PaneOps.hs:190",
+        "has": [
+          "mutate options server generation (Command.SelectWindowLink session index)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:711",
+        "has": [
+          "pure [\"select-window\", \"-t\", slot]"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "waitCapture"
+    ],
+    "commands": [
+      "capture-pane"
+    ],
+    "kind": "values",
+    "why": "This PaneWaitOptions field holds an inert capture policy; waitForText executes it.",
+    "in": "internal/LibTmux/Internal/Server/Wait.hs",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Wait.hs:53",
+        "has": [
+          ", waitCapture :: !PaneCaptureOptions"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "waitForText"
+    ],
+    "commands": [
+      "wait-for"
+    ],
+    "kind": "other-command",
+    "why": "The general pane text wait polls capture-pane and liveness within one deadline; it does not send wait-for.",
+    "in": "internal/LibTmux/Internal/Server/Wait.hs",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Wait.hs:96",
+        "has": [
+          "C.waitForPaneText runtime handle executable duration rpcDuration ident settings (decodePaneText settings) needle baseline"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Capture.hs:151",
+        "has": [
+          "threadDelay (min 100000 left)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Capture.hs:138",
+        "has": [
+          "R.readPaneCaptureWith P.defaultHooks (min left rpcDuration) runtime client executable pane options"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "RawBufferPasteFlag",
+      "ExactBufferDelete"
+    ],
+    "commands": [
+      "paste-buffer",
+      "delete-buffer"
+    ],
+    "kind": "values",
+    "why": "These capability constructors select registry metadata about a native command flag; they perform no IO.",
+    "in": "internal/LibTmux/Internal/Capabilities.hs",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Capabilities.hs:65",
+        "has": [
+          "RawBufferPasteFlag -> entry \"paste-buffer-no-vis\""
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Capabilities.hs:66",
+        "has": [
+          "ExactBufferDelete -> entry \"exact-buffer-delete\""
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "readBuffer"
+    ],
+    "commands": [
+      "show-buffer"
+    ],
+    "kind": "other-command",
+    "why": "Binary reads use save-buffer into a private FIFO to preserve arbitrary bytes and trailing newlines.",
+    "in": "internal/LibTmux/Internal/Server/PaneOps.hs",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/PaneOps.hs:445",
+        "has": [
+          "await (R.mutateWith P.defaultHooks left runtime handle executable (Command.SaveBuffer name pipe))"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:745",
+        "has": [
+          "SaveBuffer name file -> bufferTransfer \"save-buffer\" name file"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "killServer"
+    ],
+    "commands": [
+      "kill-server"
+    ],
+    "kind": "other-command",
+    "why": "The admitted daemon generation is retired through its held pidfd; this operation never sends kill-server.",
+    "in": "internal/LibTmux/Internal/Server/Core.hs",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Core.hs:249",
+        "has": [
+          "catchNoPropagate retire"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Server/Core.hs:231",
+        "has": [
+          "_ <- Owned.killAdoptedIf (Owned.admissionOpen handle) capability"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Server/Core.hs:187",
+        "has": [
+          "_ <- Owned.killOwnerIf (Owned.admissionOpen owned.handle) owned.owner"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:730",
+        "has": [
+          "True -> True <$ (requestFate owner Terminate >> daemonPhases owner)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:525",
+        "has": [
+          "(how, refused) <- terminate owner.probe pidfd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:568",
+        "has": [
+          "send signalNumber = probe.signal pidfd signalNumber"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "sessionWindowLinks",
+      "windowLinks",
+      "linkWindowId",
+      "linkWindow"
+    ],
+    "commands": [
+      "link-window"
+    ],
+    "kind": "values",
+    "why": "These field and relationship tokens read captured values and memberships; they never create a window link.",
+    "in": "src/LibTmux/Query/Fields.hs",
+    "evidence": [
+      {
+        "at": "src/LibTmux/Query/Fields.hs:69",
+        "has": [
+          "sessionWindowLinks = Q.SessionLinks"
+        ]
+      },
+      {
+        "at": "src/LibTmux/Query/Fields.hs:106",
+        "has": [
+          "windowLinks = Q.WindowLinks"
+        ]
+      },
+      {
+        "at": "src/LibTmux/Query/Fields.hs:174",
+        "has": [
+          "linkWindowId = F.LinkWindow"
+        ]
+      },
+      {
+        "at": "src/LibTmux/Query/Fields.hs:194",
+        "has": [
+          "linkWindow = Q.LinkWindow"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "PaneMoveOptions",
+      "defaultPaneMoveOptions",
+      "moveDirection",
+      "moveSize",
+      "moveBefore",
+      "moveFullWindow",
+      "selectMovedPane"
+    ],
+    "commands": [
+      "move-pane",
+      "move-window",
+      "select-pane"
+    ],
+    "kind": "values",
+    "why": "These construct or read pane placement options. Move and join consume them as native arguments.",
+    "in": "src/LibTmux/Creation.hs",
+    "evidence": [
+      {
+        "at": "src/LibTmux/Creation.hs:128",
+        "has": [
+          "data PaneMoveOptions = PaneMoveOptions"
+        ]
+      },
+      {
+        "at": "src/LibTmux/Creation.hs:138",
+        "has": [
+          "defaultPaneMoveOptions = PaneMoveOptions TopBottom DefaultSplitSize False False False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:435",
+        "has": [
+          "<> [\"-b\" | options.moveBefore] <> [\"-f\" | options.moveFullWindow] <> size"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "waitForPaneState",
+      "waitForPane"
+    ],
+    "commands": [
+      "wait-for"
+    ],
+    "kind": "other-command",
+    "why": "waitForPaneState runs waitForPane, which observes a control stream and confirms each wake in a fresh snapshot; neither sends wait-for.",
+    "in": "internal/LibTmux/Internal/Server/Wait.hs",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Wait.hs:150",
+        "has": [
+          "waitForPane server slot pane (paneStateMatches slot pane state)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Server/Wait.hs:193",
+        "has": [
+          "catchNoPropagate (Right <$> captureFor server (min left rpcDuration))"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Server/Wait.hs:247",
+        "has": [
+          "timeout interval (atomically (Control.awaitControlWake stream))"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Server/Wait.hs:255",
+        "has": [
+          "catchNoPropagate (withControlFor server (min left rpcDuration) session observerOptions"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "deleteBuffer",
+      "deleteBufferWith"
+    ],
+    "commands": [
+      "kill-server"
+    ],
+    "kind": "other-command",
+    "why": "Deleting a named buffer sends delete-buffer -b; the Server it names is the handle, and it never sends kill-server.",
+    "in": "internal/LibTmux/Internal/Server/PaneOps.hs",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/PaneOps.hs:495",
+        "has": [
+          "mutate options server (serverGeneration server) (Command.DeleteBuffer name)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:748",
+        "has": [
+          "literalArguments \"buffer.name\" [\"delete-buffer\", \"-b\"] [name]"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "breakPaneDefaultNameQuirk"
+    ],
+    "commands": [
+      "break-pane"
+    ],
+    "kind": "values",
+    "why": "This predicate compares the evaluated daemon release with tmux 3.7; it performs no IO.",
+    "in": "internal/LibTmux/Internal/Capabilities.hs",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Capabilities.hs:83",
+        "has": [
+          "daemonVersion available == mkRelease 3 7 Nothing"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "WindowClose",
+      "UnlinkedWindowClose",
+      "PasteBufferChanged",
+      "PasteBufferDeleted"
+    ],
+    "commands": [
+      "kill-window",
+      "paste-buffer"
+    ],
+    "kind": "values",
+    "why": "These ControlEvent constructors carry decoded control-mode notifications; they send nothing.",
+    "in": "internal/LibTmux/Internal/ControlEvent.hs",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/ControlEvent.hs:28",
+        "has": [
+          "| WindowClose !WindowId"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/ControlEvent.hs:29",
+        "has": [
+          "| UnlinkedWindowClose !WindowId"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/ControlEvent.hs:41",
+        "has": [
+          "| PasteBufferChanged !ByteString"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/ControlEvent.hs:42",
+        "has": [
+          "| PasteBufferDeleted !ByteString"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "MoveAccepted",
+      "BreakAccepted",
+      "BreakReported"
+    ],
+    "commands": [
+      "move-pane",
+      "break-pane"
+    ],
+    "kind": "values",
+    "why": "These receipt constructors record what a completed relocation command reported; they send nothing.",
+    "in": "internal/LibTmux/Internal/Graph.hs",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Graph.hs:74",
+        "has": [
+          "= MoveAccepted !PaneRef !WindowSlot !WindowRef"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Graph.hs:76",
+        "has": [
+          "| BreakAccepted !PaneRef !WindowSlot"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Graph.hs:78",
+        "has": [
+          "| BreakReported !PaneRef !WindowSlot"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "WindowLink"
+    ],
+    "commands": [
+      "link-window"
+    ],
+    "kind": "values",
+    "why": "This record holds one captured session, index and window binding; it never creates a link.",
+    "in": "internal/LibTmux/Internal/Graph.hs",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Graph.hs:609",
+        "has": [
+          "data WindowLink = WindowLink"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "windowLinks"
+    ],
+    "commands": [
+      "link-window"
+    ],
+    "kind": "values",
+    "why": "This query selects captured window links; running it reads a snapshot and never creates a link.",
+    "in": "internal/LibTmux/Internal/Query.hs",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Query.hs:229",
+        "has": [
+          "windowLinks = Query WindowLinksSource (All []) [] Nothing"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "names": [
+      "PaneCaptureRejected",
+      "PaneCaptureHookFailed",
+      "EnvironmentReadRejected",
+      "EnvironmentReadHookFailed",
+      "SettingReadHookFailed"
+    ],
+    "commands": [
+      "capture-pane",
+      "show-environment",
+      "show-hooks"
+    ],
+    "kind": "values",
+    "why": "These TmuxException constructors report a refused read or a failed after-hook; they send nothing.",
+    "in": "internal/LibTmux/Internal/Scope.hs",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Scope.hs:35",
+        "has": [
+          "| PaneCaptureRejected !ByteString"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Scope.hs:36",
+        "has": [
+          "| PaneCaptureHookFailed !ByteString"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Scope.hs:40",
+        "has": [
+          "| EnvironmentReadRejected !ByteString"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Scope.hs:41",
+        "has": [
+          "| EnvironmentReadHookFailed !ByteString"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Scope.hs:44",
+        "has": [
+          "| SettingReadHookFailed !ByteString"
+        ]
+      }
+    ]
+  }
+]
