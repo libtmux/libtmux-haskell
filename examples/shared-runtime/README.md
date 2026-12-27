@@ -10,8 +10,8 @@
 # Share a Runtime across handles
 
 [Main.hs](Main.hs) opens independent Server scopes under one
-[`withRuntime`](https://libtmux.org/en/haskell/latest/reference/libtmux-server-v-withruntime/) with
-[`withServerIn`](https://libtmux.org/en/haskell/latest/reference/libtmux-server-v-withserverin/).
+[`withRuntime`](https://libtmux.org/haskell/reference/libtmux-server-v-withruntime/) with
+[`withServerIn`](https://libtmux.org/haskell/reference/libtmux-server-v-withserverin/).
 
 - Closes one handle; the other still captures.
 - Detached observations stay usable after their handle closes.

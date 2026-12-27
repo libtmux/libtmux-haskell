@@ -10,7 +10,7 @@
 # Test a pane policy without tmux
 
 [Main.hs](Main.hs) builds a fixture with
-[`validateFixture`](https://libtmux.org/en/haskell/latest/reference/libtmux-snapshot-fixture-v-validatefixture/) and selects
+[`validateFixture`](https://libtmux.org/haskell/reference/libtmux-snapshot-fixture-v-validatefixture/) and selects
 active panes by width, then queries group, layout, link, pane and client
 metadata.
 

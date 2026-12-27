@@ -10,7 +10,7 @@
 # Query a captured graph
 
 [Main.hs](Main.hs) runs a typed query with
-[`runQuery`](https://libtmux.org/en/haskell/latest/reference/libtmux-query-v-runquery/), then compares it with a plain pane
+[`runQuery`](https://libtmux.org/haskell/reference/libtmux-query-v-runquery/), then compares it with a plain pane
 predicate.
 
 - Traverses relationships and checks cardinality.
