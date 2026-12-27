@@ -1,52 +1,101 @@
 name: docs
 
-# Manual builds and publication use reviewed shared-workflow pins.
-# Keep both reusable workflows pinned to the same docs commit.
+# A trial of libtmux/docs' action: a push to the docs-action branch publishes to
+# the test sites, dev.libtmux.org and cf-dev.libtmux.org. A pull request is only
+# built and checked. A maintainer can put it online for three days:
+# gh workflow run docs.yml --ref docs-action -f pr=NUMBER
+# Not for the default branch.
+
 on:
+  push:
+    branches: [docs-action]
+  pull_request:
   workflow_dispatch:
     inputs:
-      source-ref:
-        description: Source ref to build
-        required: true
-        default: master
-      publish:
-        description: Publish after the build passes and deployment is approved
-        required: true
-        type: boolean
-        default: false
+      pr:
+        description: Pull request to preview. Empty builds and checks this branch.
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: docs-deploy-${{ github.repository }}
-  queue: max
+  group: docs-action-${{ inputs.pr || github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
-    uses: libtmux/docs/.github/workflows/port-docs.yml@b8065219138bdf65be88dad929dd89e5baf7e206
-    with:
-      port: haskell
-      source-ref: ${{ inputs.source-ref }}
-      publish: ${{ inputs.publish == true }}
-
-  publish:
-    needs: build
-    if: needs.build.outputs.should-publish == 'true'
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.build.outputs.matrix) }}
+  docs:
+    if: ${{ !inputs.pr }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     permissions:
       contents: read
       id-token: write
-    uses: libtmux/docs/.github/workflows/reusable-deploy.yml@b8065219138bdf65be88dad929dd89e5baf7e206
-    with:
-      path-prefix: ${{ matrix.tree }}
-      artifact: docs-haskell-${{ matrix.version }}
-      version-kind: ${{ matrix.kind }}
-      port: haskell
-      version: ${{ matrix.version }}
-      environment: docs
-    secrets:
-      role-arn: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
-      bucket: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: pins
+        run: |
+          echo "ghc=$(awk '$1 == "ghc" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
+          echo "cabal=$(awk '$1 == "cabal" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
+
+      - uses: haskell-actions/setup@9f3ac506801e8cf9661c4418b85eac599d33e426 # v2.13.1
+        with:
+          ghc-version: ${{ steps.pins.outputs.ghc }}
+          cabal-version: ${{ steps.pins.outputs.cabal }}
+          enable-stack: false
+      - run: |
+          cabal update
+          cabal build lib:libtmux-haskell --only-dependencies --enable-documentation
+      # The test site's role, in the account that production's role names.
+      - id: test-site
+        if: github.event_name == 'push'
+        env:
+          PRODUCTION_ROLE: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
+        run: |
+          account=${PRODUCTION_ROLE%%:role/*}
+          echo "::add-mask::${account##*:}"
+          echo "role-arn=$account:role/libtmux-org-dev-haskell-publisher" >> "$GITHUB_OUTPUT"
+      - id: docs
+        uses: libtmux/docs@c3340c3fb6754d513e8f0f83995a2c9d429b27c1
+        with:
+          port: haskell
+          prepare: |
+            python3 "$LIBTMUX_DOCS/packages/api-model/scripts/export-haskell.py" --checkout "$PWD" \
+              --source-revision "$LIBTMUX_DOCS_SOURCE_SHA" --output .cache/docs/api.json
+          publish: ${{ github.event_name == 'push' }}
+          site: https://dev.libtmux.org
+          role-arn: ${{ steps.test-site.outputs.role-arn }}
+          bucket: s3.dev.libtmux.org
+          cloudflare-worker: libtmux-org-cf-dev-haskell
+          cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  # Runs none of the pull request's code: it publishes what the job above built.
+  preview:
+    if: inputs.pr
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - id: test-site
+        env:
+          PRODUCTION_ROLE: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
+        run: |
+          account=${PRODUCTION_ROLE%%:role/*}
+          echo "::add-mask::${account##*:}"
+          echo "role-arn=$account:role/libtmux-org-dev-haskell-preview-publisher" >> "$GITHUB_OUTPUT"
+      - uses: libtmux/docs/preview@c3340c3fb6754d513e8f0f83995a2c9d429b27c1
+        with:
+          port: haskell
+          pull-request: ${{ inputs.pr }}
+          site: https://dev.libtmux.org
+          role-arn: ${{ steps.test-site.outputs.role-arn }}
+          bucket: s3.dev.libtmux.org
