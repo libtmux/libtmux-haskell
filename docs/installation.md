@@ -64,8 +64,8 @@ mutations, pane I/O and bounded control notifications. Managed terminal
 programs also require tmux 3.8, Linux 6.9 process-group pidfds and the Bash
 features in the [program guide](programs.md). See [status](status.md).
 
-Browse the [manual](https://libtmux.org/en/haskell/) and
-[`LibTmux.Server` API](https://libtmux.org/en/haskell/latest/reference/libtmux-server/)
+Browse the [manual](https://libtmux.org/haskell/) and
+[`LibTmux.Server` API](https://libtmux.org/haskell/reference/libtmux-server/)
 for connection, capture and mutation operations.
 
 ## Fetch the source from Git

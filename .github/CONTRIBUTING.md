@@ -263,8 +263,9 @@ on the same reviewed docs commit. It has no push, tag or pull-request trigger;
 Before enabling publication, qualify the selected source build and shared
 integration, and have the infrastructure owner configure the `docs`
 environment, deployment role and bucket secrets. The caller does not create
-those resources. Source refs and URL versions are separate inputs; use an
-immutable source ref when reviewing a specific build.
+those resources. Publishing replaces the site's one copy of these docs, at
+[libtmux.org/haskell](https://libtmux.org/haskell/); use an immutable source
+ref when reviewing a specific build.
 
 ## Test loops
 

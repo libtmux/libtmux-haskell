@@ -12,9 +12,9 @@ description:
   recovery. Scoped terminal programs provide literal input, leader exit,
   bounded rendered output and cleanup on the qualified Linux host.
   Open private daemons and observe bounded control notifications.
-  See the <https://libtmux.org/en/haskell/ documentation> for installation
+  See the <https://libtmux.org/haskell/ documentation> for installation
   and examples, and the
-  <https://libtmux.org/en/haskell/latest/reference/ API reference> for public
+  <https://libtmux.org/haskell/reference/ API reference> for public
   modules, types and operations.
 license: MIT
 license-file: LICENSE
@@ -22,7 +22,7 @@ author: libtmux contributors
 maintainer: https://github.com/libtmux/libtmux-haskell/issues
 category: System
 stability: experimental
-homepage: https://libtmux.org/en/haskell/
+homepage: https://libtmux.org/haskell/
 bug-reports: https://github.com/libtmux/libtmux-haskell/issues
 build-type: Simple
 tested-with: GHC ==9.12.2 || ==9.14.2

@@ -10,9 +10,9 @@
 # Rename captured targets and move a pane
 
 [Main.hs](Main.hs) calls
-[`renameSession`](https://libtmux.org/en/haskell/latest/reference/libtmux-server-v-renamesession/),
-[`renameWindow`](https://libtmux.org/en/haskell/latest/reference/libtmux-server-v-renamewindow/) and
-[`setPaneTitle`](https://libtmux.org/en/haskell/latest/reference/libtmux-server-v-setpanetitle/).
+[`renameSession`](https://libtmux.org/haskell/reference/libtmux-server-v-renamesession/),
+[`renameWindow`](https://libtmux.org/haskell/reference/libtmux-server-v-renamewindow/) and
+[`setPaneTitle`](https://libtmux.org/haskell/reference/libtmux-server-v-setpanetitle/).
 It splits a worker pane, moves it into a vacant window and brings it back.
 Each step resolves the same pane in a fresh snapshot.
 
