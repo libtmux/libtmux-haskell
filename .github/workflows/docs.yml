@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   build:
-    uses: libtmux/docs/.github/workflows/port-docs.yml@b8065219138bdf65be88dad929dd89e5baf7e206
+    uses: libtmux/docs/.github/workflows/port-docs.yml@83123f0af7c73dfe462ff688a87e9c613dc32501
     with:
       port: haskell
       source-ref: ${{ inputs.source-ref }}
@@ -39,7 +39,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: libtmux/docs/.github/workflows/reusable-deploy.yml@b8065219138bdf65be88dad929dd89e5baf7e206
+    uses: libtmux/docs/.github/workflows/reusable-deploy.yml@83123f0af7c73dfe462ff688a87e9c613dc32501
     with:
       path-prefix: ${{ matrix.tree }}
       artifact: docs-haskell-${{ matrix.version }}
