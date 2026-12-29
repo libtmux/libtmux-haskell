@@ -1,0 +1,85 @@
+schema = 1
+
+[ports.haskell]
+projectName = "libtmux-haskell"
+logoLanguage = "haskell"
+shortName = "Hs"
+name = "Haskell"
+language = "Haskell"
+packageName = "libtmux-haskell"
+repo = "libtmux/libtmux-haskell"
+checkout = "~/work/libtmux/libtmux-haskell"
+worktree = "~/work/libtmux/libtmux-haskell-docs"
+tagGrammar = "cabal"
+renderer = "astro"
+generator = "Configured Haddock public interfaces"
+installNote = "Start a private daemon or borrow an existing one, capture snapshots, query and change targets, transfer buffers and observe bounded control notifications. The agents guide connects the external libtmux-mcp adapter to the application socket."
+
+[ports.haskell.source]
+path = "src"
+ref = "master"
+
+[ports.haskell.docsDispatch]
+workflow = "docs.yml"
+ref = "master"
+
+[ports.haskell.productAvailability]
+workspace = "excluded"
+mcp = "excluded"
+
+[[ports.haskell.packages]]
+id = "core"
+name = "libtmux-haskell"
+require = "LibTmux"
+
+[ports.haskell.packages.source]
+path = "src"
+ref = "master"
+
+[[ports.haskell.installs]]
+label = "Cabal"
+target = "cabal.project"
+lang = "cabal"
+filename = "cabal.project"
+code = '''
+packages: .
+
+source-repository-package
+  type: git
+  location: https://github.com/libtmux/libtmux-haskell
+  tag: {revision}'''
+note = "Save as cabal.project and add libtmux-haskell ^>=0.0.1.0 to your component's build-depends. Requires Linux x86_64 with glibc 2.39+ and pidfd support. Private daemon scopes also need Linux 6.5 peer pidfds and readable /proc process data. Owned programs require tmux 3.8, Linux 6.9 process-group pidfds and compatible Bash. Choose GHC and Cabal versions that satisfy the package manifest. The core package is available from source; it is not published on Hackage."
+
+[ports.haskell.initProject]
+lang = "console"
+code = "cabal init --non-interactive --exe --language=GHC2024 --dependency=\"base >=4.22 && <4.23, libtmux-haskell ^>=0.0.1.0\""
+
+[ports.haskell.installForms.release]
+code = '''
+packages: .
+
+source-repository-package
+  type: git
+  location: https://github.com/libtmux/libtmux-haskell
+  tag: master'''
+lang = "cabal"
+
+[ports.haskell.installForms.prerelease]
+code = '''
+packages: .
+
+source-repository-package
+  type: git
+  location: https://github.com/libtmux/libtmux-haskell
+  tag: master'''
+lang = "cabal"
+
+[ports.haskell.installForms.git]
+code = '''
+packages: .
+
+source-repository-package
+  type: git
+  location: https://github.com/libtmux/libtmux-haskell
+  tag: master'''
+lang = "cabal"

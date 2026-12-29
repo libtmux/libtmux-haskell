@@ -1,0 +1,14 @@
+{
+  "repo": "libtmux/libtmux-haskell",
+  "revision": "160a0e97a6f5dd0cdaf9613deec2b982abe6397b",
+  "distributions": [
+    {
+      "name": "libtmux-haskell",
+      "version": "0.0.1.0",
+      "manifest": "libtmux-haskell.cabal",
+      "repo": "libtmux/libtmux-haskell",
+      "revision": "160a0e97a6f5dd0cdaf9613deec2b982abe6397b"
+    }
+  ],
+  "units": []
+}
