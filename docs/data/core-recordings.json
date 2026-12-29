@@ -1,0 +1,476 @@
+{
+  "generated": "scripts/gen-core-recording.mjs",
+  "port": "haskell",
+  "repo": "libtmux/libtmux-haskell",
+  "revision": "bf2d94753a8309b75d6f9853e5719572d57d209d",
+  "sandbox": {
+    "tmux": "tmux 3.8",
+    "ghc": "9.14.1",
+    "cabal": "3.18.2.0",
+    "shell": "/bin/sh",
+    "rewritten": {
+      "socket": "libtmux-haskell-demo",
+      "tmuxExecutable": "/usr/bin/tmux",
+      "tmpdir": "/tmp"
+    }
+  },
+  "capabilities": {
+    "typed-graph": {
+      "program": {
+        "file": "Main.hs",
+        "sha256": "da3e3b9e4e52252ffe5a6d4950724f993b83ab4623e8b9a5a76dfe835eb363e8"
+      },
+      "stepMap": "hand-written",
+      "printed": [
+        "Session: demo -> workspace",
+        "Window: api #{pid};",
+        "Pane title: editor-ready"
+      ],
+      "tmuxBefore": {
+        "sessions": [],
+        "windows": [],
+        "panes": []
+      },
+      "steps": [
+        {
+          "id": "create-session",
+          "label": "createSession",
+          "anchor": "created <- Tmux.createSession server Creation.defaultSessionOptions",
+          "type": "CreatedSession",
+          "returned": {
+            "session": "$0",
+            "window": "@0",
+            "pane": "%0"
+          },
+          "commands": [
+            {
+              "role": "probe",
+              "tmux": "display-message -p -F 0000:#{pid}:0000",
+              "mutates": false,
+              "exit": 0,
+              "stdout": "",
+              "stderr": ""
+            },
+            {
+              "role": "probe",
+              "tmux": "run-shell -C 0000:#{version}:0000",
+              "mutates": false,
+              "exit": 1,
+              "stdout": "",
+              "stderr": ""
+            },
+            {
+              "role": "command",
+              "tmux": "new-session -d -P -F '0000:#{pid} #{session_id} #{window_id} #{pane_id} #{window_index}:0000' -s demo -n editor -- 'exec /bin/cat -'",
+              "mutates": true,
+              "exit": 0,
+              "stdout": "0000:12345 $0 @0 %0 0:0000",
+              "stderr": ""
+            }
+          ],
+          "notifications": [
+            "%sessions-changed",
+            "%exit"
+          ],
+          "transient": [],
+          "tmux": {
+            "sessions": [
+              {
+                "id": "$0",
+                "name": "demo"
+              }
+            ],
+            "windows": [
+              {
+                "session": "$0",
+                "id": "@0",
+                "index": 0,
+                "name": "editor",
+                "active": true,
+                "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
+              }
+            ],
+            "panes": [
+              {
+                "window": "@0",
+                "id": "%0",
+                "command": "cat",
+                "left": 0,
+                "top": 0,
+                "width": 80,
+                "height": 24,
+                "active": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "capture-before",
+          "label": "capture",
+          "anchor": "before <- Tmux.capture server",
+          "type": "Snapshot",
+          "returned": {
+            "sessions": 1,
+            "windows": 1,
+            "panes": 1
+          },
+          "commands": [
+            {
+              "role": "command",
+              "tmux": "display-message -p -F 'g0000:O:1\ng0000:I\ng0000:F:server.pid:#{s/\\\\/\\\\\\\\/;s/g/\\\\147/:pid}:g0000\ng0000:F:server.startedAt:#{s/\\\\/\\\\\\\\/;s/g/\\\\147/:start_time}:g0000\ng0000:F:server.version:#{s/\\\\/\\\\\\\\/;s/g/\\\\147/:version}:g0000\ng0000:F:server.socketPath:#{s/\\\\/\\\\\\\\/;s/g/\\\\147/:socket_path}:g0000\ng0000:E\n#{S:g0000:S\ng0000:F:session.id:#{s/\\\\/\\\\\\\\/;s/g/\\\\147/:session_id}:g0000\ng0000:F:session.name:#{s/\\…",
+              "mutates": false,
+              "exit": 0,
+              "stdout": "g0000:O:1\ng0000:I\ng0000:F:server.pid:12345:g0000\ng0000:F:server.startedAt:1700000000:g0000\ng0000:F:server.version:3.8:g0000\ng0000:F:server.socketPath:/tmp/libtmux-haskell-demo/s:g0000\ng0000:E\ng0000:S\ng0000:F:session.id:$0:g0000\ng0000:F:session.name:demo:g0000\ng0000:F:session.attached:0:g0000\ng0000:F:session.group::g0000\ng0000:E\ng0000:W\ng0000:F:window.id:@0:g0000\ng0000:F:window.name:editor:g0000\ng0…",
+              "stderr": "",
+              "shortened": true
+            }
+          ],
+          "transient": [],
+          "tmux": {
+            "sessions": [
+              {
+                "id": "$0",
+                "name": "demo"
+              }
+            ],
+            "windows": [
+              {
+                "session": "$0",
+                "id": "@0",
+                "index": 0,
+                "name": "editor",
+                "active": true,
+                "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
+              }
+            ],
+            "panes": [
+              {
+                "window": "@0",
+                "id": "%0",
+                "command": "cat",
+                "left": 0,
+                "top": 0,
+                "width": 80,
+                "height": 24,
+                "active": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "rename-session",
+          "label": "renameSession",
+          "anchor": "Tmux.renameSession server created.session \"workspace\"",
+          "type": "()",
+          "returned": null,
+          "commands": [
+            {
+              "role": "command",
+              "tmux": "rename-session -t $0 -- workspace",
+              "mutates": true,
+              "exit": 0,
+              "stdout": "",
+              "stderr": ""
+            }
+          ],
+          "notifications": [
+            "%session-renamed $0 workspace",
+            "%exit"
+          ],
+          "transient": [],
+          "tmux": {
+            "sessions": [
+              {
+                "id": "$0",
+                "name": "workspace"
+              }
+            ],
+            "windows": [
+              {
+                "session": "$0",
+                "id": "@0",
+                "index": 0,
+                "name": "editor",
+                "active": true,
+                "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
+              }
+            ],
+            "panes": [
+              {
+                "window": "@0",
+                "id": "%0",
+                "command": "cat",
+                "left": 0,
+                "top": 0,
+                "width": 80,
+                "height": 24,
+                "active": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "rename-window",
+          "label": "renameWindow",
+          "anchor": "Tmux.renameWindow server created.window \"api #{pid};\"",
+          "type": "()",
+          "returned": null,
+          "commands": [
+            {
+              "role": "command",
+              "tmux": "rename-window -t @0 -- 'api #{a:35}{pid}\\;'",
+              "mutates": true,
+              "exit": 0,
+              "stdout": "",
+              "stderr": ""
+            }
+          ],
+          "notifications": [
+            "%exit"
+          ],
+          "transient": [],
+          "tmux": {
+            "sessions": [
+              {
+                "id": "$0",
+                "name": "workspace"
+              }
+            ],
+            "windows": [
+              {
+                "session": "$0",
+                "id": "@0",
+                "index": 0,
+                "name": "api #{pid};",
+                "active": true,
+                "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
+              }
+            ],
+            "panes": [
+              {
+                "window": "@0",
+                "id": "%0",
+                "command": "cat",
+                "left": 0,
+                "top": 0,
+                "width": 80,
+                "height": 24,
+                "active": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "set-pane-title",
+          "label": "setPaneTitle",
+          "anchor": "Tmux.setPaneTitle server created.pane \"editor-ready\"",
+          "type": "()",
+          "returned": null,
+          "commands": [
+            {
+              "role": "command",
+              "tmux": "select-pane -t %0 -T editor-ready",
+              "mutates": true,
+              "exit": 0,
+              "stdout": "",
+              "stderr": ""
+            }
+          ],
+          "notifications": [
+            "%exit"
+          ],
+          "transient": [],
+          "tmux": {
+            "sessions": [
+              {
+                "id": "$0",
+                "name": "workspace"
+              }
+            ],
+            "windows": [
+              {
+                "session": "$0",
+                "id": "@0",
+                "index": 0,
+                "name": "api #{pid};",
+                "active": true,
+                "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
+              }
+            ],
+            "panes": [
+              {
+                "window": "@0",
+                "id": "%0",
+                "command": "cat",
+                "left": 0,
+                "top": 0,
+                "width": 80,
+                "height": 24,
+                "active": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "capture-after",
+          "label": "capture",
+          "anchor": "after <- Tmux.capture server",
+          "type": "Snapshot",
+          "returned": {
+            "sessions": 1,
+            "windows": 1,
+            "panes": 1
+          },
+          "commands": [
+            {
+              "role": "command",
+              "tmux": "display-message -p -F 'g0000:O:1\ng0000:I\ng0000:F:server.pid:#{s/\\\\/\\\\\\\\/;s/g/\\\\147/:pid}:g0000\ng0000:F:server.startedAt:#{s/\\\\/\\\\\\\\/;s/g/\\\\147/:start_time}:g0000\ng0000:F:server.version:#{s/\\\\/\\\\\\\\/;s/g/\\\\147/:version}:g0000\ng0000:F:server.socketPath:#{s/\\\\/\\\\\\\\/;s/g/\\\\147/:socket_path}:g0000\ng0000:E\n#{S:g0000:S\ng0000:F:session.id:#{s/\\\\/\\\\\\\\/;s/g/\\\\147/:session_id}:g0000\ng0000:F:session.name:#{s/\\…",
+              "mutates": false,
+              "exit": 0,
+              "stdout": "g0000:O:1\ng0000:I\ng0000:F:server.pid:12345:g0000\ng0000:F:server.startedAt:1700000000:g0000\ng0000:F:server.version:3.8:g0000\ng0000:F:server.socketPath:/tmp/libtmux-haskell-demo/s:g0000\ng0000:E\ng0000:S\ng0000:F:session.id:$0:g0000\ng0000:F:session.name:workspace:g0000\ng0000:F:session.attached:0:g0000\ng0000:F:session.group::g0000\ng0000:E\ng0000:W\ng0000:F:window.id:@0:g0000\ng0000:F:window.name:api #{pid}…",
+              "stderr": "",
+              "shortened": true
+            }
+          ],
+          "transient": [],
+          "tmux": {
+            "sessions": [
+              {
+                "id": "$0",
+                "name": "workspace"
+              }
+            ],
+            "windows": [
+              {
+                "session": "$0",
+                "id": "@0",
+                "index": 0,
+                "name": "api #{pid};",
+                "active": true,
+                "layout": "{\"V\":2,\"L\":{\"t\":\"p\",\"w\":80,\"h\":24,\"x\":0,\"y\":0,\"a\":true,\"i\":0,\"I\":\"%0\"}}"
+              }
+            ],
+            "panes": [
+              {
+                "window": "@0",
+                "id": "%0",
+                "command": "cat",
+                "left": 0,
+                "top": 0,
+                "width": 80,
+                "height": 24,
+                "active": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "retire-server",
+          "label": "withOwnedServer",
+          "anchor": "Tmux.withOwnedServer Tmux.defaultOwnedServerConfig",
+          "marker": "pure (created, before, after)",
+          "type": "(CreatedSession, Snapshot, Snapshot)",
+          "returned": {
+            "before": {
+              "sessions": 1,
+              "windows": 1,
+              "panes": 1
+            },
+            "after": {
+              "sessions": 1,
+              "windows": 1,
+              "panes": 1
+            }
+          },
+          "commands": [],
+          "transient": [],
+          "stopsServer": true,
+          "scopeExit": true,
+          "tmux": {
+            "sessions": [],
+            "windows": [],
+            "panes": []
+          }
+        },
+        {
+          "id": "previous-session",
+          "label": "lookupSession",
+          "anchor": "Tmux.lookupSession before created.session",
+          "type": "Session",
+          "returned": {
+            "name": "demo"
+          },
+          "commands": [],
+          "transient": [],
+          "tmux": {
+            "sessions": [],
+            "windows": [],
+            "panes": []
+          }
+        },
+        {
+          "id": "current-session",
+          "label": "lookupSession",
+          "anchor": "Tmux.lookupSession after created.session",
+          "type": "Session",
+          "returned": {
+            "name": "workspace"
+          },
+          "commands": [],
+          "transient": [],
+          "tmux": {
+            "sessions": [],
+            "windows": [],
+            "panes": []
+          }
+        },
+        {
+          "id": "window",
+          "label": "lookupWindow",
+          "anchor": "Tmux.lookupWindow after created.window",
+          "type": "Window",
+          "returned": {
+            "name": "api #{pid};"
+          },
+          "commands": [],
+          "transient": [],
+          "tmux": {
+            "sessions": [],
+            "windows": [],
+            "panes": []
+          }
+        },
+        {
+          "id": "pane",
+          "label": "lookupPane",
+          "anchor": "Tmux.lookupPane after created.pane",
+          "type": "Pane",
+          "returned": {
+            "title": "editor-ready"
+          },
+          "commands": [],
+          "transient": [],
+          "tmux": {
+            "sessions": [],
+            "windows": [],
+            "panes": []
+          }
+        },
+        {
+          "id": "window-label",
+          "label": "labelText",
+          "anchor": "Tmux.labelText window.name",
+          "type": "Text",
+          "returned": "api #{pid};",
+          "commands": [],
+          "transient": [],
+          "tmux": {
+            "sessions": [],
+            "windows": [],
+            "panes": []
+          }
+        }
+      ]
+    }
+  }
+}

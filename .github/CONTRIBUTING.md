@@ -255,17 +255,23 @@ qualify the complete library or compatibility matrix.
 
 ## Shared documentation
 
-[The docs workflow](workflows/docs.yml) is a manual caller of the shared
-libtmux.org build and deployment workflows. Keep both reusable-workflow pins
-on the same reviewed docs commit. It has no push, tag or pull-request trigger;
-`publish` defaults to false. A build artifact does not prove publication.
+The [docs workflow](workflows/docs.yml) builds these docs with the
+`libtmux/docs` action, pinned to a full commit, and publishes them at
+[libtmux.org/haskell](https://libtmux.org/haskell/). A push to `master`
+publishes, and so does a `v*` release tag, so that the install commands
+name the new release. Both build the newest `master`. A pull request is
+built and checked, never published.
 
-Before enabling publication, qualify the selected source build and shared
-integration, and have the infrastructure owner configure the `docs`
-environment, deployment role and bucket secrets. The caller does not create
-those resources. Publishing replaces the site's one copy of these docs, at
-[libtmux.org/haskell](https://libtmux.org/haskell/); use an immutable source
-ref when reviewing a specific build.
+To check another branch without publishing it, run the workflow there:
+
+```console
+$ gh workflow run docs.yml --ref BRANCH
+```
+
+The site holds one copy of these docs, and each publication replaces it.
+Only `master` and release tags can use the `docs` environment, which holds
+the publishing role. After a publication, read `build-provenance.json` at
+that address: it names the commit the pages were built from.
 
 ## Test loops
 

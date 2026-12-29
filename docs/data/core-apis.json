@@ -1,0 +1,17 @@
+{
+  "typed-graph": [
+    "LibTmux.Server#v:withOwnedServer",
+    "LibTmux.Server#v:defaultOwnedServerConfig",
+    "LibTmux.Server#v:createSession",
+    "LibTmux.Creation#v:defaultSessionOptions",
+    "LibTmux.Creation#v:ShellCommand",
+    "LibTmux.Server#v:capture",
+    "LibTmux.Server#v:renameSession",
+    "LibTmux.Server#v:renameWindow",
+    "LibTmux.Server#v:setPaneTitle",
+    "LibTmux.Snapshot#v:lookupSession",
+    "LibTmux.Snapshot#v:lookupWindow",
+    "LibTmux.Snapshot#v:lookupPane",
+    "LibTmux.Snapshot#v:labelText"
+  ]
+}
