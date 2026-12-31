@@ -65,16 +65,18 @@ capabilityInfo selected = case selected of
     program key = entry key (mkRelease 3 8 Nothing) Refuse
     entry = CapabilityInfo selected
 
--- | One claim in the shared @libtmux-capabilities/1@ vocabulary.
+-- | One claim in the shared @libtmux-capabilities/1@ vocabulary. Its fields
+-- carry a prefix because Haddock cannot link a field name that two records
+-- in one module share, and the 'CapabilityInfo' documentation links its own.
 data SharedClaim = SharedClaim
-  { identifier :: !Text
-  , name :: !Text
-  , summary :: !Text
-  , since :: !TmuxVersion
-  , handling :: !CapabilityHandling
-  , refusal :: !Text
-  , apis :: ![Text]
-  , commands :: ![(Text, [Text])]
+  { claimId :: !Text
+  , claimName :: !Text
+  , claimSummary :: !Text
+  , claimSince :: !TmuxVersion
+  , claimHandling :: !CapabilityHandling
+  , claimError :: !Text
+  , claimApis :: ![Text]
+  , claimCommands :: ![(Text, [Text])]
   }
 
 -- | The shared claims this port publishes. Each takes its release and
@@ -141,14 +143,14 @@ capabilityManifest = Text.unlines
   where
     renderClaim claim = Text.intercalate "\n"
       [ "    {"
-      , "      \"id\": " <> quote claim.identifier <> ","
-      , "      \"name\": " <> quote claim.name <> ","
-      , "      \"summary\": " <> quote claim.summary <> ","
-      , "      \"since\": " <> quote (renderVersion claim.since) <> ","
-      , "      \"handling\": " <> quote (handlingText claim.handling) <> ","
-      , "      \"error\": " <> quote claim.refusal <> ","
-      , "      \"apis\": " <> array claim.apis <> ","
-      , "      \"commands\": [" <> Text.intercalate ", " (map renderCommand claim.commands) <> "]"
+      , "      \"id\": " <> quote claim.claimId <> ","
+      , "      \"name\": " <> quote claim.claimName <> ","
+      , "      \"summary\": " <> quote claim.claimSummary <> ","
+      , "      \"since\": " <> quote (renderVersion claim.claimSince) <> ","
+      , "      \"handling\": " <> quote (handlingText claim.claimHandling) <> ","
+      , "      \"error\": " <> quote claim.claimError <> ","
+      , "      \"apis\": " <> array claim.claimApis <> ","
+      , "      \"commands\": [" <> Text.intercalate ", " (map renderCommand claim.claimCommands) <> "]"
       , "    }"
       ]
     renderCommand (command, flags) = "{\"command\": " <> quote command
