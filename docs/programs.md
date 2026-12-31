@@ -10,9 +10,10 @@ and wait for exit while the callback runs. A detached `ProgramResult` remains
 usable after the scopes close; the interactive handle does not.
 
 The [complete example](../examples/managed-program/Main.hs) runs a command,
-cancels an observation, sends literal input, waits again and exercises an owning
-deadline on its own daemon. A separate session verifies that the program
-scope leaves other work running.
+cancels an observation, sends literal input, reads the screen while the
+program still runs, waits again and exercises an owning deadline on its own
+daemon. A separate session verifies that the program scope leaves other work
+running.
 
 <!-- example: managed-program -->
 ```haskell
@@ -43,20 +44,19 @@ main = Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \server -> do
     , Creation.process = Creation.shellCommand "exec /bin/cat -"
     }
   before <- Tmux.capture server
-  result <- Tmux.runProgram server (settings "/bin/sh"
-    ["-c", "printf '%s' \"$1\"; exit 7", "app", "literal ; $HOME"])
-  require (result.programExit == Program.ProgramExited 7) "exit status changed"
-  require
-    ("literal ; $HOME" `Bytes.isPrefixOf` result.programOutput.screenBytes)
-    "argv changed"
+  -- The exit status carries the result: the last read of an exited pane can
+  -- miss the end of what its program wrote.
+  let same = "[ \"$1\" = 'literal ; $HOME' ] && exit 7"
+  result <- Tmux.runProgram server
+    (settings "/bin/sh" ["-c", same, "app", "literal ; $HOME"])
+  require (result.programExit == Program.ProgramExited 7) "argv changed"
   putStrLn ("exit: " <> show result.programExit)
   putStrLn "literal argv: True"
 
+  let echo = "IFS= read -r line; printf 'received:%s\\n' \"$line\"; read -r end"
   Tmux.withProgram
     server
-    (settings
-      "/bin/sh"
-      ["-c", "IFS= read -r line; printf 'received:%s' \"$line\""])
+    (settings "/bin/sh" ["-c", echo]) {Program.executionTimeout = Just 10}
     $ \program -> do
       observing <- newEmptyMVar
       withAsync
@@ -70,14 +70,13 @@ main = Tmux.withOwnedServer Tmux.defaultOwnedServerConfig $ \server -> do
             (cancelled == Left ThreadKilled)
             "observation did not report cancellation"
       Program.sendProgramInput program "literal ; $HOME\n"
+      -- Read the screen while the program still runs, then let it exit.
+      shown program "received:literal ; $HOME"
+      Program.sendProgramInput program "\n"
       Program.waitProgram program >>= \status ->
         require
           (status == Program.ProgramExited 0)
           "interactive exit changed"
-      output <- Program.readProgramScreen program
-      require
-        ("received:literal ; $HOME" `Bytes.isInfixOf` output.screenBytes)
-        "input changed"
   putStrLn "cancelled observation: True"
   putStrLn "interactive retry: True"
 
@@ -103,6 +102,14 @@ settings file args =
   Program.programOptions
     (Os.fromBytestring (Bytes.pack file))
     (map (Os.fromBytestring . Bytes.pack) args)
+
+-- Read the screen until it shows the text; the owning deadline bounds it.
+shown :: Program.Program -> Bytes.ByteString -> IO ()
+shown program expected = do
+  output <- Program.readProgramScreen program
+  unless
+    (expected `Bytes.isInfixOf` output.screenBytes)
+    (shown program expected)
 
 require :: Bool -> String -> IO ()
 require condition message = unless condition (die message)
