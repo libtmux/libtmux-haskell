@@ -88,17 +88,20 @@ applications = testGroup "enabled application operations"
         bracket (Native.watchDirectory (sliced fixture.directory)) Native.close (const (pure ()))
   , testCase "literal argv, native bytes, cwd, environment and terminal geometry" $
       withServer $ \fixture server -> do
-        let script = "[ -t 0 ] && [ -t 1 ] && [ -t 2 ] || exit 98; printf 'cwd=%s env=%s arg=%s\\n' \"$PWD\" \"$VALUE\" \"$1\"; stty size"
-        result <- Tmux.runProgram server (options "/bin/sh" ["-c", script, "literal", "#{pid};"])
+        -- Each output case here ends in a read, and `kept` holds the program
+        -- until the screen shows its text.
+        let script = "[ -t 0 ] && [ -t 1 ] && [ -t 2 ] || exit 98; printf 'cwd=%s env=%s arg=%s\\n' \"$PWD\" \"$VALUE\" \"$1\"; stty size; IFS= read -r line"
+        result <- kept server (options "/bin/sh" ["-c", script, "literal", "#{pid};"])
           { Program.workingDirectory = Just (Os.fromBytestring (Bytes.pack fixture.directory))
           , Program.environment = [(Os.fromBytestring "VALUE", Os.fromBytestring "#{pid};")]
-          , Program.columns = 91, Program.rows = 31 }
+          , Program.columns = 91, Program.rows = 31 } "31 91"
         result.programExit @?= Program.ProgramExited 0
         assertBool "cwd/env/argv changed" (Bytes.pack ("cwd=" <> fixture.directory <> " env=#{pid}; arg=#{pid};") `Bytes.isPrefixOf` result.programOutput.screenBytes)
         assertBool "terminal geometry changed" ("31 91" `Bytes.isInfixOf` result.programOutput.screenBytes)
-        bytes <- Tmux.runProgram server (Program.programOptions (Os.fromBytestring "/bin/sh")
-          [Os.fromBytestring "-c", Os.fromBytestring "printf '%s' \"$1\" | od -An -tx1", Os.fromBytestring "bytes", Os.fromBytestring "\255;#{pid}"])
-        assertBool "native argv bytes changed" ("ff 3b 23 7b 70 69 64 7d" `Bytes.isInfixOf` bytes.programOutput.screenBytes)
+        bytes <- kept server (Program.programOptions (Os.fromBytestring "/bin/sh")
+          [Os.fromBytestring "-c", Os.fromBytestring "printf '%s' \"$1\" | od -An -tx1; IFS= read -r line", Os.fromBytestring "bytes", Os.fromBytestring "\255;#{pid}"])
+          "ff 3b 23 7b 70 69 64 7d"
+        bytes.programExit @?= Program.ProgramExited 0
         descriptors <- Tmux.runProgram server (options "/bin/sh"
           ["-c", "for fd in /proc/$$/fd/*; do [ -p \"$fd\" ] && exit 93; done; exit 0"])
         descriptors.programExit @?= Program.ProgramExited 0
@@ -106,12 +109,23 @@ applications = testGroup "enabled application operations"
         leading <- Tmux.runProgram server (options "-literal" [])
           {Program.environment = [(Os.fromBytestring "PATH", Os.fromBytestring (Bytes.pack fixture.directory))]}
         leading.programExit @?= Program.ProgramExited 0
-        variables <- Tmux.runProgram server (options "/usr/bin/printenv" ["error", "RANDOM"])
+        -- Bash runs the bootstrap and gives both names a meaning of its own.
+        -- Read them from the running application, with no shell or screen between.
+        Tmux.withProgram server (options "/bin/cat" ["-"])
           {Program.environment = [(Os.fromBytestring "error", Os.fromBytestring "literal error"),
-            (Os.fromBytestring "RANDOM", Os.fromBytestring "literal random")]}
-        variables.programExit @?= Program.ProgramExited 0
-        assertBool "bootstrap altered an application environment value"
-          ("literal error\nliteral random\n" `Bytes.isPrefixOf` variables.programOutput.screenBytes)
+            (Os.fromBytestring "RANDOM", Os.fromBytestring "literal random")]} $ \_ -> do
+          (code, rows, errors) <- Fixture.command fixture ["list-panes", "-a", "-F", "#{session_name}:#{pane_pid}"]
+          (code, errors) @?= (ExitSuccess, "")
+          pid <- case [Bytes.drop 1 rest | row <- Bytes.lines (Lazy.toStrict rows),
+              "libtmux-haskell-program-" `Bytes.isPrefixOf` row, let rest = Bytes.dropWhile (/= ':') row] of
+            [value] -> pure (Bytes.unpack value)
+            _ -> fail "application process was not unique"
+          -- The bootstrap takes the overrides as arguments, so they reach this
+          -- file only once the application has been executed.
+          let exported = Bytes.split '\0' <$> Bytes.readFile ("/proc/" <> pid <> "/environ") >>= \entries ->
+                if "error=literal error" `elem` entries then pure entries else threadDelay 10000 >> exported
+          entries <- bounded exported
+          assertBool "bootstrap altered an application environment value" ("RANDOM=literal random" `elem` entries)
         borrowedOnly server
   , testCase "fast exit, zero arguments, normal 137 and a real signal remain distinct" $
       withServer $ \_ server -> do
@@ -120,12 +134,12 @@ applications = testGroup "enabled application operations"
           result.programExit @?= Program.ProgramExited 0
         -- The output case keeps its program until the screen shows the text:
         -- a retained pane can miss what a program writes right before it exits.
-        kept <- Tmux.withProgram server (options "/bin/sh" ["-c", "printf '%s' shown-output; IFS= read -r line"]) $ \program -> do
-          shown program "shown-output"
+        final <- Tmux.withProgram server (options "/bin/sh" ["-c", "printf '%s' shown-output; IFS= read -r line"]) $ \program -> do
+          _ <- shown program "shown-output"
           Program.sendProgramInput program "\n"
           Program.waitProgram program >>= (@?= Program.ProgramExited 0)
           Program.readProgramScreen program
-        assertBool "output shown before the exit left the screen" ("shown-output" `Bytes.isPrefixOf` kept.screenBytes)
+        assertBool "output shown before the exit left the screen" ("shown-output" `Bytes.isPrefixOf` final.screenBytes)
         forM_ [(options "/bin/true" [], Program.ProgramExited 0),
                (options "/bin/sh" ["-c", "exit 137"], Program.ProgramExited 137),
                (options "/bin/sh" ["-c", "kill -KILL $$"], Program.ProgramSignalled "9")] $ \(settings, expected) ->
@@ -276,7 +290,7 @@ applications = testGroup "enabled application operations"
         borrowedOnly server
   , testCase "input and cancelled or expired observations leave the owner running" $
       withServer $ \_ server -> do
-        Tmux.withProgram server (options "/bin/sh" ["-c", "IFS= read -r line; printf 'ack=%s' \"$line\""]) $ \program -> do
+        Tmux.withProgram server (options "/bin/sh" ["-c", "IFS= read -r line; printf 'ack=%s\\n' \"$line\"; IFS= read -r end"]) $ \program -> do
           Program.waitProgramFor 0.001 program >>= (@?= Nothing)
           observing <- newEmptyTMVarIO
           withAsync (try @AsyncException (atomically (putTMVar observing ()) >> Program.waitProgram program)) $ \observer -> do
@@ -284,9 +298,9 @@ applications = testGroup "enabled application operations"
             throwTo (asyncThreadId observer) ThreadKilled
             bounded (wait observer) >>= (@?= Left ThreadKilled)
           Program.sendProgramInput program "#{pid}; literal\n"
+          _ <- shown program "ack=#{pid}; literal"
+          Program.sendProgramInput program "\n"
           Program.waitProgram program >>= (@?= Program.ProgramExited 0)
-          output <- Program.readProgramScreen program
-          assertBool "application did not consume literal input" ("ack=#{pid}; literal" `Bytes.isInfixOf` output.screenBytes)
         borrowedOnly server
   , testCase "stale input and cleanup preserve a replacement at dispatch" $
       Fixture.withFixture $ \fixture -> do
@@ -344,8 +358,8 @@ applications = testGroup "enabled application operations"
         configured fixture ["set-buffer", "-b", "borrowed", "borrowed bytes"]
         configured fixture ["set-hook", "-g", "after-capture-pane", "display-message -p injected-after-capture"]
         flip finally (configured fixture ["set-hook", "-gu", "after-capture-pane"]) $ do
-          result <- Tmux.runProgram server (options "/usr/bin/printf" ["%s", "0123456789abcdef"])
-            {Program.outputLimit = 8}
+          result <- kept server (options "/bin/sh" ["-c", "printf %s 0123456789abcdef; IFS= read -r line"])
+            {Program.outputLimit = 8} "01234567"
           result.programOutput.screenBytes @?= "01234567"
           assertBool "omitted bytes were hidden" (result.programOutput.omittedBytes > 0)
         (code, buffers, errors) <- Fixture.command fixture ["list-buffers", "-F", "#{buffer_name}"]
@@ -640,11 +654,21 @@ configured fixture args = do
   (code, errors) @?= (ExitSuccess, "")
 
 -- Read the screen of a running program until it shows the text.
-shown :: Program.Program -> Bytes.ByteString -> IO ()
+shown :: Program.Program -> Bytes.ByteString -> IO Program.ProgramScreen
 shown program expected = timeout 5000000 poll >>= maybe (assertFailure ("the screen never showed " <> show expected)) pure
   where
     poll = Program.readProgramScreen program >>= \screen ->
-      if expected `Bytes.isInfixOf` screen.screenBytes then pure () else threadDelay 10000 >> poll
+      if expected `Bytes.isInfixOf` screen.screenBytes then pure screen else threadDelay 10000 >> poll
+
+-- Run a program whose last step reads a line. Return the screen that showed
+-- the text while the program ran, and its exit once a line released it: a
+-- retained pane can miss what a program writes right before it exits.
+kept :: Tmux.Server -> Program.ProgramOptions -> Bytes.ByteString -> IO Program.ProgramResult
+kept server settings expected = Tmux.withProgram server settings $ \program -> do
+  screen <- shown program expected
+  Program.sendProgramInput program "\n"
+  status <- Program.waitProgram program
+  pure (Program.ProgramResult status screen)
 
 bounded :: IO a -> IO a
 bounded action = timeout 1000000 action >>= maybe (assertFailure "event watchdog elapsed" >> fail "unreachable") pure
