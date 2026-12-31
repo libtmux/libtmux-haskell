@@ -595,9 +595,9 @@ readProgramScreen program = operational $ withMVar program.gate $ \_ -> do
       pure ProgramScreen {screenBytes, omittedBytes = max 0 (size - toInteger (Bytes.length screenBytes)),
         historyTruncated = state.history >= toInteger program.settings.historyLines}
 
--- | Observe the real process exit and tmux's final PTY drain. Cancelling this
--- observation leaves the owning scope and application running. A destroyed
--- pane or lost daemon raises an observation error instead of inventing an exit.
+-- | Observe the real process exit after tmux's last read of the pane's terminal, which can miss the
+-- end of the output. Cancelling this observation leaves the owning scope and application running.
+-- A destroyed pane or lost daemon raises an observation error instead of inventing an exit.
 waitProgram :: Program -> IO ProgramExit
 waitProgram program = operational $ do
   checkOpen program Cap.ProgramExitEvents

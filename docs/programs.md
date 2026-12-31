@@ -188,7 +188,7 @@ application values.
 | --- | --- |
 | `sendProgramInput` | At most 1024 literal bytes per call, including NUL. Terminal line discipline and echo still apply. Acceptance does not prove consumption. |
 | `readProgramScreen` | A bounded rendered snapshot with retained history, `omittedBytes` for this snapshot and `historyTruncated` when earlier history may be lost. |
-| `waitProgram` | The real leader exit or signal after tmux's final PTY drain. Signal text preserves tmux's name or decimal spelling. |
+| `waitProgram` | The real leader exit or signal, returned after tmux's last read of the pane's terminal. That read can still miss the end of the output. Signal text preserves tmux's name or decimal spelling. |
 | `waitProgramFor` | Bounds observation and returns `Nothing` without stopping the program. |
 | `terminateProgram` | TERM, up to 100ms for leader exit, then group KILL and the leader outcome. |
 
@@ -214,7 +214,7 @@ program exits right after writing. tmux marks the pane exited when it
 [collects the program](https://github.com/tmux/tmux/blob/3.8/server.c#L491-L515)
 and closes the terminal unless it then
 [sees bytes pending](https://github.com/tmux/tmux/blob/3.8/window.c#L495-L502).
-The shared capability contract
+A probe run on Linux for the shared capability contract
 ([libtmux/central#32](https://github.com/libtmux/central/pull/32)) measured
 the loss on every tmux release it tested,
 [3.3a](https://github.com/tmux/tmux/blob/3.3a/server.c#L481-L502) through 3.8;
