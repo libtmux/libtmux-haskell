@@ -412,6 +412,18 @@ applications = testGroup "enabled application operations"
           assertBool ("an absent owned buffer retained cleanup: " <>
             show (map (fmap displayException . Program.programCleanupFailure) recoveries)) (null recoveries)
         Right () -> assertFailure "capture accepted the externally split pane"
+  , testCase "rows that left the retained history are reported" $
+      withServer $ \_ server -> do
+        let rows = "stty -echo; while IFS= read -r n; do i=0; while [ $i -lt $n ]; do i=$((i+1)); echo row $i; done; echo \"end $n\"; done"
+        Tmux.withProgram server (options "/bin/bash" ["-c", rows]) {Program.historyLines = 100} $ \program -> do
+          -- tmux drops a tenth of a full history at once, so its size is below
+          -- the limit again while the first rows are gone.
+          answers <- forM ["90", "200"] $ \count -> do
+            Program.sendProgramInput program (count <> "\n")
+            screen <- shown program ("end " <> count)
+            pure ("row 1" `elem` take 1 (Bytes.lines screen.screenBytes), screen.historyTruncated)
+          answers @?= [(True, False), (False, True)]
+        borrowedOnly server
   , testCase "capture refuses changed geometry before allocating output" $
       withServer $ \fixture server -> do
         Tmux.withProgram server (options "/bin/cat" ["-"]) $ \program -> do

@@ -593,7 +593,7 @@ readProgramScreen program = operational $ withMVar program.gate $ \_ -> do
       deleteBuffer program buffer
       ensureGeneration program
       pure ProgramScreen {screenBytes, omittedBytes = max 0 (size - toInteger (Bytes.length screenBytes)),
-        historyTruncated = state.history >= toInteger program.settings.historyLines}
+        historyTruncated = state.scrolled > toInteger program.settings.historyLines}
 
 -- | Observe the real process exit after tmux's last read of the pane's terminal, which can miss the
 -- end of the output. Cancelling this observation leaves the owning scope and application running.
@@ -669,7 +669,7 @@ waitExitReady program = (>>= either (throwIO . ProgramObservationLost) pure) $ a
       loss reason = Left reason <$ tryPutTMVar program.exitResult (Left reason)
   settled `orElse` exited `orElse` replaced `orElse` lost
 
-data PaneState = PaneState {pid :: !(Maybe Integer), dead :: !Bool, status :: !(Maybe Int), signal :: !ByteString, history :: !Integer}
+data PaneState = PaneState {pid :: !(Maybe Integer), dead :: !Bool, status :: !(Maybe Int), signal :: !ByteString, scrolled :: !Integer}
 
 readState :: Program -> IO PaneState
 readState program = do
@@ -679,13 +679,13 @@ readState program = do
     (\remaining -> remaining >>= \left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle
       program.clientExecutable R.ScalarRead) pure
   case Ascii.split ':' bytes of
-    [pid, dead, status, signal, history]
+    [pid, dead, status, signal, scrolled]
       -- tmux 3.8 prints no pid for an exited pane or a program without a terminal.
       | Bytes.null pid || maybe False (\value -> value > 0 && value <= toInteger (maxBound @CInt)) (number pid)
-      , Just historySize <- number history, dead == "0" || dead == "1"
+      , Just rowsScrolled <- number scrolled, dead == "0" || dead == "1"
       , Bytes.null status || maybe False (<= 255) (number status)
       , Bytes.all (\byte -> byte >= 65 && byte <= 90 || byte >= 48 && byte <= 57) signal ->
-          pure (PaneState (number pid) (dead == "1") (fromInteger <$> number status) signal historySize)
+          pure (PaneState (number pid) (dead == "1") (fromInteger <$> number status) signal rowsScrolled)
     _ -> throwIO (ProgramObservationLost "invalid pane state")
 
 stopGroup :: Program -> IO ()

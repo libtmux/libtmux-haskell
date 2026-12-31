@@ -198,6 +198,9 @@
 - `readProgramScreen` returns the screen of a running program that closed its
   terminal. It raised `MutationAppliedWithErrors`, because tmux 3.8 reports no
   process ID for such a pane. ([#132])
+- `historyTruncated` is `True` once rows have left the retained history. tmux
+  drops a tenth of a full history at once, and the field compared the history's
+  size with `historyLines`, so it was mostly `False` after a loss. ([#132])
 - Align `breakPaneDefaultNameQuirk` wording across `Capabilities`,
   `docs/capabilities-haskell.json`, and `docs/capabilities.md` with
   `Command.hs`, check `knownEnd` before `evalPredicate` in `waitForPane`'s

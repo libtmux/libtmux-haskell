@@ -791,7 +791,7 @@ commandArguments nonce command = case command of
     ["-t", Utf8.encodeUtf8 (Id.renderPaneId pane)] "#{pane_id}:#{pane_dead}"
   ReadTopology -> framed Topology.topologyFormat
   ReadEntityField (ProgramState _) ->
-    framed "#{pane_id}:#{pane_pid}:#{pane_dead}:#{pane_dead_status}:#{pane_dead_signal}:#{history_size}"
+    framed "#{pane_id}:#{pane_pid}:#{pane_dead}:#{pane_dead_status}:#{pane_dead_signal}:#{history_added}"
   ReadEntityField field -> let (_, receipt, value) = entityField field in
     framed (receipt <> ":" <> F.escapedFieldFormat value)
   ReadGraph generation -> display (Record.graphFormat generation nonce)
