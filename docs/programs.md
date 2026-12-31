@@ -256,6 +256,14 @@ Zombies, uninterruptible members, changed tmux ownership or failed cleanup may
 leave an incomplete owner. Processes that create a new group or session escape
 this contract. A scope does not claim exhaustive process-tree accounting.
 
+Cleanup removes the program's session only while that session holds the
+program's one pane and nothing else. If another client opened a window in it,
+split its window or swapped a pane into it, closing still stops the program,
+removes nothing from tmux and raises with a `ProgramRecovery`. End that session
+once its other panes are no longer needed, then resume cleanup. A pane that
+another client moved to, or shares with, its own session stays there after the
+program has stopped, and closing does not report it.
+
 `ProgramError` and `CapabilityError` are subtypes of `TmuxException`, so
 `tryTmux` catches both (as `ProgramFailed` and `CapabilityFailed`) while
 narrow handlers continue to work. Catch exceptions with their

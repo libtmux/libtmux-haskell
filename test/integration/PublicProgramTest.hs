@@ -554,6 +554,62 @@ applications = testGroup "enabled application operations"
           gate <- Bytes.unpack <$> Bytes.readFile opened
           Directory.doesDirectoryExist (takeDirectory gate) >>= (@?= False)
           borrowedOnly server
+  , testCase "closing or a refused start stops the program and leaves another client's panes alone" $
+      withServer $ \fixture server -> do
+        let printed arguments = do
+              (code, output, errors) <- Fixture.command fixture arguments
+              (code, errors) @?= (ExitSuccess, "")
+              pure (Bytes.unpack (Bytes.takeWhile (/= '\n') (Lazy.toStrict output)))
+            panes = "#{session_name}\t#{session_id}\t#{pane_id}\t#{pane_pid}\t#{pane_dead}\t#{window_name}"
+            rows = do
+              (code, output, errors) <- Fixture.command fixture ["list-panes", "-a", "-F", panes]
+              (code, errors) @?= (ExitSuccess, "")
+              pure (map (map Bytes.unpack . Bytes.split '\t') (Bytes.lines (Lazy.toStrict output)))
+            inside row = "libtmux-haskell-program-" `Bytes.isPrefixOf` Bytes.pack (concat (take 1 row))
+            identity pane = take 1 . map (drop 2 . take 5) . filter ((== [pane]) . take 1 . drop 2) <$> rows
+            -- Compare the other client's pane with what it was, then end the
+            -- program's session as that client would and resume cleanup.
+            settled name closed session pid other before back = do
+              after <- identity other
+              running <- Directory.doesPathExist ("/proc/" <> pid)
+              let recoveries = either (\(ExceptionWithContext context _) -> Program.programRecoveries context) (const []) closed
+              (name :: String, after, running, length recoveries) @?= (name, before, False, 1)
+              () <- back
+              configured fixture ["kill-session", "-t", session]
+              mapM_ Program.resumeProgramCleanup recoveries
+              borrowedOnly server
+            opened session _ = printed ["new-window", "-d", "-P", "-F", "#{pane_id}", "-t", session <> ":", "/bin/cat", "-"]
+            swapped _ pane = do
+              borrowed <- printed ["display-message", "-p", "-t", "fixture:", "#{pane_id}"]
+              borrowed <$ configured fixture ["swap-pane", "-d", "-s", borrowed, "-t", pane]
+        forM_ [("another window", opened, \_ _ -> pure ()),
+               ("a swapped pane", swapped, \pane other -> configured fixture ["swap-pane", "-d", "-s", pane, "-t", other])] $
+          \(name, share, back) -> do
+          shared <- newEmptyTMVarIO
+          closed <- tryWithContext @SomeException $ Tmux.withProgram server (options "/bin/cat" ["-"]) $ \_ ->
+            filter inside <$> rows >>= \case
+              [_ : session : pane : pid : _] -> do
+                other <- share session pane
+                before <- identity other
+                atomically (putTMVar shared (session, pane, pid, other, before))
+              found -> assertFailure ("the program's pane was not unique: " <> show found)
+          atomically (tryReadTMVar shared) >>= \case
+            Just (session, pane, pid, other, before) -> settled name closed session pid other before (back pane other)
+            Nothing -> either rethrowIO pure closed
+        -- Another client's window at creation refuses the start.
+        let hook = "new-window -d -n shared /bin/cat - ; wait-for -S program-shared ; wait-for program-shared-release"
+        withAsync (tryWithContext @SomeException (Tmux.runProgram server (options "/bin/cat" ["-"]))) $ \owner -> do
+          found <- bracket_ (configured fixture ["set-hook", "-g", "after-new-session", hook])
+            (configured fixture ["set-hook", "-gu", "after-new-session"])
+            (bounded (configured fixture ["wait-for", "program-shared"]) >> filter inside <$> rows)
+          case ([row | row <- found, drop 5 row == ["shared"]], [row | row <- found, drop 5 row /= ["shared"]]) of
+            ([_ : session : other : _], [_ : _ : _ : pid : _]) -> do
+              before <- identity other
+              configured fixture ["wait-for", "-S", "program-shared-release"]
+              refused <- (() <$) <$> wait owner
+              settled "a refused start" refused session pid other before (pure ())
+            _ -> configured fixture ["wait-for", "-S", "program-shared-release"]
+              >> assertFailure ("the hook did not open its window: " <> show found)
   , testCase "daemon replacement preserves the new daemon and settles the original group" $
       Fixture.withFixture $ \fixture -> Fixture.withFixture $ \replacement -> do
         let inputFile = fixture.directory </> "daemon-loss-input"
