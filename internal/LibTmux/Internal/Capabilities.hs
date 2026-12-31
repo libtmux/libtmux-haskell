@@ -5,11 +5,13 @@ module LibTmux.Internal.Capabilities
   , Capabilities
   , capabilitiesFor, daemonVersion, capabilityInfo, capabilityRegistry
   , supports, breakPaneDefaultNameQuirk, capabilityManifest, haskellCapabilityManifest
+  , quote
   ) where
 
 import Data.Text (Text)
 import Data.Text qualified as Text
 import LibTmux.Internal.Version (TmuxVersion, mkRelease, renderVersion)
+import Numeric (showHex)
 
 -- | Individually discoverable daemon operations and command flags.
 data Capability
@@ -191,8 +193,17 @@ haskellCapabilityManifest = Text.unlines
       , "    }"
       ]
 
+-- | A JSON string. The quotation mark, the backslash and every character
+-- below U+0020 are escaped, each once.
 quote :: Text -> Text
-quote value = "\"" <> Text.replace "\\" "\\\\" (Text.replace "\"" "\\\"" value) <> "\""
+quote value = "\"" <> Text.concatMap escape value <> "\""
+  where
+    escape character
+      | character == '"' = "\\\""
+      | character == '\\' = "\\\\"
+      | character == '\n' = "\\n"
+      | character < ' ' = "\\u" <> Text.justifyRight 4 '0' (Text.pack (showHex (fromEnum character) ""))
+      | otherwise = Text.singleton character
 
 array :: [Text] -> Text
 array values = "[" <> Text.intercalate ", " (map quote values) <> "]"
