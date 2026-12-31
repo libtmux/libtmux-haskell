@@ -28,7 +28,7 @@
     {
       "name": "cabal.project",
       "lang": "cabal",
-      "code": "packages: .\nindex-state: 2026-11-06T00:00:00Z\n\nsource-repository-package\n  type: git\n  location: https://github.com/libtmux/libtmux-haskell\n  tag: bf2d94753a8309b75d6f9853e5719572d57d209d\n"
+      "code": "packages: .\nindex-state: 2026-12-28T00:00:00Z\n\nsource-repository-package\n  type: git\n  location: https://github.com/libtmux/libtmux-haskell\n  tag: bf2d94753a8309b75d6f9853e5719572d57d209d\n"
     }
   ],
   "prerequisites": "Linux x86_64 with glibc 2.39+, Linux 6.5 peer pidfds and readable /proc process data; tmux 3.3a or newer; GHC and Cabal satisfying the package manifest; Git, a C11 compiler and network access for the first dependency fetch. The program owns its daemon.",

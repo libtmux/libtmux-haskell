@@ -90,7 +90,7 @@ revision that provides the shared Runtime API, and its package file:
 <!-- example-project: shared-runtime -->
 ```cabal
 packages: .
-index-state: 2026-11-06T00:00:00Z
+index-state: 2026-12-28T00:00:00Z
 
 source-repository-package
   type: git

@@ -22,7 +22,7 @@ MANIFEST = ROOT / "libtmux-haskell.cabal"
 PACKAGES = ("libtmux-haskell", "libtmux-haskell-workspace")
 PACKAGE_DIRECTORIES = (ROOT, ROOT / "workspace")
 CONSUMER_PROJECT_SETTINGS = """\
-index-state: 2026-11-06T00:00:00Z
+index-state: 2026-12-28T00:00:00Z
 tests: False
 jobs: 4
 optimization: False

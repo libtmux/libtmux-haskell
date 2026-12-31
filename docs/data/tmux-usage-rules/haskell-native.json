@@ -4,7 +4,7 @@
   "revision": "d640f1150f3b14ffe5e96d1bdf73b9a4abc8cd5c",
   "files": {
     ".tool-versions": "2c37c811b5a67d511b3fdb7a5fd270905fa35b918337711e925b440c181e289e",
-    "cabal.project": "88fa8e6f1cfaa78d58598cd24b074067cf15440477429d9b9a27f4ef3e07b9e8",
+    "cabal.project": "94846c36f3ad0760ed267e0613fc202eab417f0b013ef5e1350b13d312a5176d",
     "cbits/guardian-client.c": "1996a61ad02f9b15ec372013e1b5682a087c7425b3864e651cab340aa29ebf1d",
     "cbits/guardian.c": "1b1fb775dbd3b64664f74ff87c369c417013c361ca84cc3c8fd073f12e8ac432",
     "cbits/owned-socket.c": "45da3b706a846dcaf9e96c0649fcfb14f96cdab3f91a310f1f5e86f55d4c438d",
