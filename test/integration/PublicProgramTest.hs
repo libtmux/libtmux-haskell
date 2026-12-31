@@ -1,5 +1,6 @@
 module PublicProgramTest (tests) where
 
+import Control.Concurrent (threadDelay)
 import Control.Concurrent.Async (asyncThreadId, wait, withAsync)
 import Control.Concurrent.STM
 import Control.Exception
@@ -229,6 +230,42 @@ applications = testGroup "enabled application operations"
         atomically (tryReadTMVar observed) >>= \case
           Just (Left (Program.ProgramObservationLost _)) -> pure ()
           other -> assertFailure ("removed pane observation became " <> show other)
+        borrowedOnly server
+  , testCase "terminateProgram reports the signal that ended a running program" $
+      withServer $ \_ server -> do
+        forM_ [("", ["15", "TERM"]), ("trap '' HUP TERM; ", ["9", "KILL"])] $ \(resist, spellings) -> do
+          ended <- Tmux.withProgram server (options "/bin/sh" ["-c", resist <> "printf started; exec /bin/cat -"]) $ \program ->
+            shown program "started" >> Program.terminateProgram program
+          case ended of
+            Program.ProgramSignalled spelling ->
+              assertBool ("a terminated program reported signal " <> show spelling) (spelling `elem` spellings)
+            other -> assertFailure ("a terminated program became " <> show other)
+        borrowedOnly server
+  , testCase "terminating a Program whose pane was removed or respawned reports the lost observation" $
+      withServer $ \fixture server -> forM_
+        [ ("kill-pane", \target -> ["kill-pane", "-t", target])
+        , ("respawn-pane", \target -> ["respawn-pane", "-k", "-t", target, "/bin/cat", "-"])
+        ] $ \(name, external) -> do
+        observed <- newEmptyTMVarIO
+        selected <- newEmptyTMVarIO
+        outcome <- tryWithContext @SomeException $ Tmux.withProgram server (options "/bin/cat" ["-"]) $ \program -> do
+          snapshot <- Tmux.capture server
+          session <- case [value | value <- Tmux.sessions snapshot, value.name /= "fixture"] of
+            [value] -> pure (Text.unpack (Tmux.renderSessionId (Tmux.sessionId value.ref)))
+            _ -> fail "owned application session was not unique"
+          atomically (putTMVar selected session)
+          configured fixture (external (session <> ":"))
+          try @Program.ProgramError (Program.terminateProgram program) >>= atomically . putTMVar observed
+        case outcome of
+          Left (ExceptionWithContext context _) -> do
+            session <- atomically (readTMVar selected)
+            (present, _, _) <- Fixture.command fixture ["has-session", "-t", session]
+            if present == ExitSuccess then configured fixture ["kill-session", "-t", session] else pure ()
+            mapM_ Program.resumeProgramCleanup (Program.programRecoveries context)
+          Right () -> pure ()
+        atomically (tryReadTMVar observed) >>= \case
+          Just (Left (Program.ProgramObservationLost _)) -> pure ()
+          other -> assertFailure (name <> " before terminateProgram became " <> show other)
         borrowedOnly server
   , testCase "input and cancelled or expired observations leave the owner running" $
       withServer $ \_ server -> do
@@ -594,6 +631,13 @@ configured :: Fixture.Fixture -> [String] -> IO ()
 configured fixture args = do
   (code, _, errors) <- Fixture.command fixture args
   (code, errors) @?= (ExitSuccess, "")
+
+-- Read the screen of a running program until it shows the text.
+shown :: Program.Program -> Bytes.ByteString -> IO ()
+shown program expected = timeout 5000000 poll >>= maybe (assertFailure ("the screen never showed " <> show expected)) pure
+  where
+    poll = Program.readProgramScreen program >>= \screen ->
+      if expected `Bytes.isInfixOf` screen.screenBytes then pure () else threadDelay 10000 >> poll
 
 bounded :: IO a -> IO a
 bounded action = timeout 1000000 action >>= maybe (assertFailure "event watchdog elapsed" >> fail "unreachable") pure

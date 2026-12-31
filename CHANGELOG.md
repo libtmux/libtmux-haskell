@@ -175,6 +175,11 @@
 
 ### Fixed
 
+- `terminateProgram` raises `ProgramObservationLost` at once when another
+  client removed or respawned the Program's pane. It waited `commandTimeout`
+  and raised `ProgramCleanupIncomplete`; match `ProgramObservationLost` where
+  a handler matched that error from this call (alpha breaking change).
+  ([#132])
 - Align `breakPaneDefaultNameQuirk` wording across `Capabilities`,
   `docs/capabilities-haskell.json`, and `docs/capabilities.md` with
   `Command.hs`, check `knownEnd` before `evalPredicate` in `waitForPane`'s

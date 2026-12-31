@@ -614,13 +614,13 @@ waitProgramFor seconds program = operational $ do
   timeout (fromInteger micros) (waitProgram program)
 
 -- | Request TERM, wait up to 100ms for leader exit, then send KILL to the retained
--- process-group identity. Descendants that move to another group/session are
--- outside this ownership contract. The returned outcome belongs to the leader.
+-- process-group identity. Descendants that move to another group/session are outside this
+-- contract. The outcome is the leader's. A removed or respawned pane raises 'ProgramObservationLost'.
 terminateProgram :: Program -> IO ProgramExit
 terminateProgram program = operational $ withMVar program.gate $ \_ -> do
   checkOpen program Cap.ManagedPrograms
   stopGroup program
-  bounded program (awaitExit program)
+  bounded program (waitExitReady program >> awaitExit program)
 
 awaitExit :: Program -> IO ProgramExit
 awaitExit program = atomically (tryReadTMVar program.exitResult) >>= \case
