@@ -118,7 +118,14 @@ applications = testGroup "enabled application operations"
         forM_ [1 :: Int .. 3] $ \_ -> do
           result <- Tmux.runProgram server (options "/usr/bin/printf" ["%s", "final-output"])
           result.programExit @?= Program.ProgramExited 0
-          assertBool "final output was not drained" ("final-output" `Bytes.isPrefixOf` result.programOutput.screenBytes)
+        -- The output case keeps its program until the screen shows the text:
+        -- a retained pane can miss what a program writes right before it exits.
+        kept <- Tmux.withProgram server (options "/bin/sh" ["-c", "printf '%s' shown-output; IFS= read -r line"]) $ \program -> do
+          shown program "shown-output"
+          Program.sendProgramInput program "\n"
+          Program.waitProgram program >>= (@?= Program.ProgramExited 0)
+          Program.readProgramScreen program
+        assertBool "output shown before the exit left the screen" ("shown-output" `Bytes.isPrefixOf` kept.screenBytes)
         forM_ [(options "/bin/true" [], Program.ProgramExited 0),
                (options "/bin/sh" ["-c", "exit 137"], Program.ProgramExited 137),
                (options "/bin/sh" ["-c", "kill -KILL $$"], Program.ProgramSignalled "9")] $ \(settings, expected) ->
