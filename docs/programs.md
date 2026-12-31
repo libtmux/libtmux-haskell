@@ -209,6 +209,17 @@ at most 32 bytes per cell in released tmux 3.8. Returned bytes have the separate
 inside a UTF-8 sequence; the result is a `ByteString` with an exact omission
 count.
 
+The end of a program's output can be missing from the snapshot when the
+program exits right after writing. tmux marks the pane exited when it
+[collects the program](https://github.com/tmux/tmux/blob/3.8/server.c#L491-L515)
+and closes the terminal unless it then
+[sees bytes pending](https://github.com/tmux/tmux/blob/3.8/window.c#L495-L502).
+The shared capability contract
+([libtmux/central#32](https://github.com/libtmux/central/pull/32)) measured
+the loss on every tmux release it tested,
+[3.3a](https://github.com/tmux/tmux/blob/3.3a/server.c#L481-L502) through 3.8;
+the exit status and signal are exact.
+
 ## Cancel and recover
 
 Cancelling a wait leaves its owner running. Cancelling the owning scope or

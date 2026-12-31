@@ -54,7 +54,9 @@ each Program command with `-w`. tmux 3.8
 to the
 [3.7c command](https://github.com/tmux/tmux/blob/3.7c/cmd-wait-for.c#L37-L38).
 Below 3.8, `withProgram` and `runProgram` raise `CapabilityUnavailable`
-before they create a session.
+before they create a session. The claim covers a bounded screen and not the
+end of the output: [Programs](programs.md#observe-and-send-input) states when
+tmux can lose it.
 
 `pane-exit-event` covers `waitProgram` and `waitProgramFor`. They wait on a
 `pane-died` waiter registered for the Program's own pane before the
