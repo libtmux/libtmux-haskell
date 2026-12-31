@@ -201,7 +201,14 @@ application values.
 | `readProgramScreen` | A bounded rendered snapshot with retained history, `omittedBytes` for this snapshot and `historyTruncated` when earlier history may be lost. |
 | `waitProgram` | The real leader exit or signal, returned after tmux's last read of the pane's terminal. That read can still miss the end of the output. Signal text preserves tmux's name or decimal spelling. |
 | `waitProgramFor` | Bounds observation and returns `Nothing` without stopping the program. |
-| `terminateProgram` | TERM, up to 100ms for leader exit, then group KILL and the leader outcome. A pane that another client removed or respawned raises `ProgramObservationLost`. |
+| `terminateProgram` | TERM, up to 100ms for leader exit, then group KILL and the leader outcome. |
+
+`waitProgram`, `waitProgramFor` and `terminateProgram` raise
+`ProgramObservationLost` when another client removes or respawns the pane
+before the library has read the exit. That holds for a running program, for one
+that had already exited, and for a change during the call. None of them waits
+`commandTimeout` for a pane that is gone. The `Program` keeps the first answer:
+later calls raise the same loss, or return the outcome read before the change.
 
 Window removal or adding another pane invalidates exit observation. A resize
 of the single owned pane keeps its exit wait valid; capture still requires the

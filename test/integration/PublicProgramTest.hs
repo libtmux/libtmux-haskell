@@ -4,9 +4,10 @@ import Control.Concurrent (threadDelay)
 import Control.Concurrent.Async (asyncThreadId, wait, withAsync)
 import Control.Concurrent.STM
 import Control.Exception
-import Control.Monad (forM_)
+import Control.Monad (forM, forM_)
 import Data.ByteString.Char8 qualified as Bytes
 import Data.ByteString.Lazy qualified as Lazy
+import Data.List (group)
 import Data.Maybe (isJust)
 import Data.Text qualified as Text
 import Fixture qualified
@@ -189,7 +190,6 @@ applications = testGroup "enabled application operations"
       Fixture.withFixture $ \fixture -> do
         let wrapper = fixture.directory </> "logging-client"
             calls = fixture.directory </> "client-calls"
-            shellWord value = "'" <> concatMap (\character -> if character == '\'' then "'\\''" else [character]) value <> "'"
         Bytes.writeFile calls ""
         Bytes.writeFile wrapper (Bytes.pack ("#!/bin/sh\nprintf '%s\\n' \"$*\" >> " <> shellWord calls
           <> "\nexec " <> shellWord fixture.executable <> " \"$@\"\n"))
@@ -262,31 +262,50 @@ applications = testGroup "enabled application operations"
               assertBool ("a terminated program reported signal " <> show spelling) (spelling `elem` spellings)
             other -> assertFailure ("a terminated program became " <> show other)
         borrowedOnly server
-  , testCase "terminating a Program whose pane was removed or respawned reports the lost observation" $
-      withServer $ \fixture server -> forM_
-        [ ("kill-pane", \target -> ["kill-pane", "-t", target])
-        , ("respawn-pane", \target -> ["respawn-pane", "-k", "-t", target, "/bin/cat", "-"])
-        ] $ \(name, external) -> do
-        observed <- newEmptyTMVarIO
-        selected <- newEmptyTMVarIO
-        outcome <- tryWithContext @SomeException $ Tmux.withProgram server (options "/bin/cat" ["-"]) $ \program -> do
-          snapshot <- Tmux.capture server
-          session <- case [value | value <- Tmux.sessions snapshot, value.name /= "fixture"] of
-            [value] -> pure (Text.unpack (Tmux.renderSessionId (Tmux.sessionId value.ref)))
-            _ -> fail "owned application session was not unique"
-          atomically (putTMVar selected session)
-          configured fixture (external (session <> ":"))
-          try @Program.ProgramError (Program.terminateProgram program) >>= atomically . putTMVar observed
-        case outcome of
-          Left (ExceptionWithContext context _) -> do
-            session <- atomically (readTMVar selected)
-            (present, _, _) <- Fixture.command fixture ["has-session", "-t", session]
-            if present == ExitSuccess then configured fixture ["kill-session", "-t", session] else pure ()
-            mapM_ Program.resumeProgramCleanup (Program.programRecoveries context)
-          Right () -> pure ()
-        atomically (tryReadTMVar observed) >>= \case
-          Just (Left (Program.ProgramObservationLost _)) -> pure ()
-          other -> assertFailure (name <> " before terminateProgram became " <> show other)
+  , testCase "a pane removed or respawned before or during terminateProgram is a prompt, lasting loss" $
+      withServer $ \fixture server -> do
+        let running = options "/bin/cat" ["-"]
+            exiting = options "/bin/sh" ["-c", "exit 5"]
+            now = configured fixture
+            -- The daemon makes the change as it records the exit, before the
+            -- call can read it.
+            recorded command = configured fixture ["set-hook", "-g", "pane-died", unwords (map shellWord command)]
+            cases = [(verb <> " " <> order, settings, \target -> change target [verb, "-t", target])
+              | verb <- ["kill-pane", "kill-window", "kill-session"]
+              , (order, settings, change) <-
+                  [ ("before the call, program running", running, const now)
+                  , ("before the call, program exited", exiting, \target command -> paneDied fixture target >> now command)
+                  , ("during the call", running, const recorded)
+                  ]]
+              <> [("respawn-pane before the call", running, \target -> now ["respawn-pane", "-k", "-t", target, "/bin/cat", "-"])]
+            wrong = \case
+              answers@(Just (Left (Tmux.ProgramFailed (Program.ProgramObservationLost _))) : _) -> not (same answers)
+              _ -> True
+        answered <- forM cases $ \(order, settings, before) ->
+          (order,) <$> terminating fixture server settings before (const (pure ()))
+            `finally` configured fixture ["set-hook", "-gu", "pane-died"]
+        allRight [entry | entry@(_, answers) <- answered, wrong answers]
+  , testCase "a pane removed after terminateProgram leaves its outcome in place" $
+      withServer $ \fixture server -> do
+        let wrong = \case answers@(Just (Right (Program.ProgramSignalled _)) : _) -> not (same answers); _ -> True
+        answered <- forM ["kill-pane", "kill-window", "kill-session"] $ \removal ->
+          (removal,) <$> terminating fixture server (options "/bin/cat" ["-"]) (const (pure ()))
+            (\target -> configured fixture [removal, "-t", target])
+        allRight [entry | entry@(_, answers) <- answered, wrong answers]
+  , testCase "cancelled reads of an exit leave it readable" $
+      withServer $ \fixture server -> do
+        Tmux.withProgram server (options "/bin/sh" ["-c", "exit 5"]) $ \program -> do
+          bracket_
+            (configured fixture ["set-hook", "-g", "after-display-message", "wait-for -S program-state-read ; wait-for program-state-held"])
+            (configured fixture ["set-hook", "-gu", "after-display-message"]) $
+            forM_ [1 .. 3 :: Int] $ \_ ->
+              withAsync (try @AsyncException (Program.waitProgram program)) $ \observer -> do
+                bounded (configured fixture ["wait-for", "program-state-read"])
+                throwTo (asyncThreadId observer) ThreadKilled
+                bounded (wait observer) >>= (@?= Left ThreadKilled)
+          tryWithContext @SomeException (Program.waitProgram program) >>= \case
+            Right status -> status @?= Program.ProgramExited 5
+            Left (ExceptionWithContext _ problem) -> assertFailure ("an exit after cancelled reads became " <> show problem)
         borrowedOnly server
   , testCase "input and cancelled or expired observations leave the owner running" $
       withServer $ \_ server -> do
@@ -308,7 +327,6 @@ applications = testGroup "enabled application operations"
             targetFile = fixture.directory </> "replacement-target"
             armFile = fixture.directory </> "replace-before-input"
             reportFile = fixture.directory </> "replacement-input"
-            shellWord value = "'" <> concatMap (\character -> if character == '\'' then "'\\''" else [character]) value <> "'"
             native = shellWord fixture.executable <> " -N -S " <> shellWord fixture.socket
             replacement = "stty -echo -icanon min 1 time 0; " <> native <> " wait-for -S program-replacement-ready; "
               <> native <> " wait-for program-replacement-release; IFS= read -r -t 0.1 -N 1 received; printf '%s' \"$received\" > "
@@ -652,6 +670,58 @@ configured :: Fixture.Fixture -> [String] -> IO ()
 configured fixture args = do
   (code, _, errors) <- Fixture.command fixture args
   (code, errors) @?= (ExitSuccess, "")
+
+shellWord :: String -> String
+shellWord value = "'" <> concatMap (\character -> if character == '\'' then "'\\''" else [character]) value <> "'"
+
+-- Nothing is an answer that took more than half of commandTimeout.
+type Answer = Maybe (Either Tmux.TmuxException Program.ProgramExit)
+
+same :: [Answer] -> Bool
+same answers = length (group (map show answers)) == 1
+
+allRight :: [(String, [Answer])] -> IO ()
+allRight wrong = if null wrong then pure () else
+  assertFailure (unlines [order <> " became " <> show answers | (order, answers) <- wrong])
+
+-- Change the owned session around a terminateProgram call. Return the call's
+-- answer, then those of four more calls and a wait. A replacement is removed
+-- here before cleanup resumes.
+terminating
+  :: Fixture.Fixture -> Tmux.Server -> Program.ProgramOptions -> (String -> IO ()) -> (String -> IO ())
+  -> IO [Answer]
+terminating fixture server settings before after = do
+  answers <- newEmptyTMVarIO
+  selected <- newEmptyTMVarIO
+  outcome <- tryWithContext @SomeException $ Tmux.withProgram server settings {Program.commandTimeout = 10} $ \program -> do
+    snapshot <- Tmux.capture server
+    session <- case [value | value <- Tmux.sessions snapshot, value.name /= "fixture"] of
+      [value] -> pure (Text.unpack (Tmux.renderSessionId (Tmux.sessionId value.ref)))
+      _ -> fail "owned application session was not unique"
+    atomically (putTMVar selected session)
+    let prompt = timeout 5000000 . try
+    before (session <> ":")
+    first <- prompt (Program.terminateProgram program)
+    after (session <> ":")
+    later <- mapM prompt (replicate 4 (Program.terminateProgram program) <> [Program.waitProgram program])
+    atomically (putTMVar answers (first : later))
+  case outcome of
+    Left failure@(ExceptionWithContext context _) -> do
+      atomically (tryReadTMVar selected) >>= mapM_ (\session -> do
+        (present, _, _) <- Fixture.command fixture ["has-session", "-t", session]
+        if present == ExitSuccess then configured fixture ["kill-session", "-t", session] else pure ())
+      mapM_ Program.resumeProgramCleanup (Program.programRecoveries context)
+      answered <- atomically (tryReadTMVar answers)
+      if isJust answered then pure () else rethrowIO failure
+    Right () -> pure ()
+  borrowedOnly server
+  atomically (readTMVar answers)
+
+paneDied :: Fixture.Fixture -> String -> IO ()
+paneDied fixture target = bounded poll
+  where
+    poll = Fixture.command fixture ["display-message", "-p", "-t", target, "#{pane_dead}"] >>= \(_, dead, _) ->
+      if dead == "1\n" then pure () else threadDelay 10000 >> poll
 
 -- Read the screen of a running program until it shows the text.
 shown :: Program.Program -> Bytes.ByteString -> IO Program.ProgramScreen

@@ -152,7 +152,7 @@ data Program = Program
   , processId :: !(IORef (Maybe Integer))
   , eventWaiter :: !(TVar (Maybe P.Ticket))
   , lossWaiters :: !(TVar [P.Ticket])
-  , exitResult :: !(TMVar ProgramExit)
+  , exitResult :: !(TMVar (Either Text ProgramExit))
   , buffers :: !(IORef [ByteString])
   , creations :: !(IORef [Create.CreationRecovery])
   , mutations :: !(IORef [M.MutationRecovery])
@@ -512,7 +512,7 @@ ensureGeneration program = do
   current <- currentGeneration program
   registered <- inspectNative program ["wait-for", "-E", "-l", "pane-created"]
   unless (current.clientName `elem` Ascii.lines registered.output)
-    (throwIO (ProgramObservationLost "pane process generation changed"))
+    (lose program "pane process generation changed")
 
 guardIdentity :: Program -> IO C.ProgramIdentity
 guardIdentity program = do
@@ -624,17 +624,17 @@ terminateProgram program = operational $ withMVar program.gate $ \_ -> do
 
 awaitExit :: Program -> IO ProgramExit
 awaitExit program = atomically (tryReadTMVar program.exitResult) >>= \case
-  Just result -> pure result
+  Just settled -> either (throwIO . ProgramObservationLost) pure settled
   Nothing -> do
     ticket <- atomically (readTVar program.eventWaiter) >>= maybe
       (throwIO (ProgramObservationLost "no exit observation was registered")) pure
     completed <- waitExitReady program >> P.await ticket
     unless (completed.exit == Just (N.Exited 0) && Bytes.null completed.errors)
-      (throwIO (ProgramObservationLost "exit observation failed"))
+      (lose program "exit observation failed")
     ensureGeneration program
     state <- readState program
     unless state.dead
-      (throwIO (ProgramObservationLost "retained pane no longer identifies the application"))
+      (lose program "retained pane no longer identifies the application")
     ensureGeneration program
     startup <- readIORef program.errorFile >>= maybe (pure "") (flip readBoundedFile 64)
     result <- if Bytes.null startup then case (state.status, state.signal) of
@@ -650,24 +650,24 @@ awaitExit program = atomically (tryReadTMVar program.exitResult) >>= \case
           "claim" -> pure (ProgramStartFailed (StartFailure Bootstrap (fromInteger value)))
           _ -> throwIO (ProgramObservationLost "unrecognized startup phase")
         _ -> throwIO (ProgramObservationLost "invalid startup evidence")
-    atomically (void (tryPutTMVar program.exitResult result))
+    atomically (void (tryPutTMVar program.exitResult (Right result)))
     pure result
 
 waitExitReady :: Program -> IO ()
-waitExitReady program = atomically $ do
+waitExitReady program = (>>= either (throwIO . ProgramObservationLost) pure) $ atomically $ do
   selected <- readTVar program.eventWaiter >>= maybe (throwSTM (ProgramObservationLost "exit observer unavailable")) pure
-  let exited = void (readTMVar selected.result)
+  let settled = void <$> readTMVar program.exitResult
+      exited = Right () <$ readTMVar selected.result
       replaced = do
-        busy <- readTVar program.handoff
-        check (not busy)
+        readTVar program.handoff >>= check . not
         current <- readTVar program.generation >>= maybe (throwSTM ProgramClosed) pure
         void (readTMVar current.ticket.result)
-        throwSTM (ProgramObservationLost "pane process generation changed")
+        loss "pane process generation changed"
       lost = do
-        tickets <- readTVar program.lossWaiters
-        foldr orElse retry [void (readTMVar ticket.result) | ticket <- tickets]
-        throwSTM (ProgramObservationLost "owned pane layout or window lifetime changed")
-  exited `orElse` replaced `orElse` lost
+        readTVar program.lossWaiters >>= foldr (\ticket -> orElse (void (readTMVar ticket.result))) retry
+        loss "owned pane layout or window lifetime changed"
+      loss reason = Left reason <$ tryPutTMVar program.exitResult (Left reason)
+  settled `orElse` exited `orElse` replaced `orElse` lost
 
 data PaneState = PaneState {pid :: !(Maybe Integer), dead :: !Bool, status :: !(Maybe Int), signal :: !ByteString, history :: !Integer}
 
@@ -675,7 +675,7 @@ readState :: Program -> IO PaneState
 readState program = do
   handle <- requireBackend program
   (_, pane) <- identities program
-  bytes <- tracked program $ M.performRequest program.duration program.runtime handle
+  bytes <- tracked program $ paneRead program $ M.performRequest program.duration program.runtime handle
     (\remaining -> remaining >>= \left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle
       program.clientExecutable R.ScalarRead) pure
   case Ascii.split ':' bytes of
@@ -831,6 +831,23 @@ inspectProcess program spec = do
 nativeSpec :: Program -> R.ServerHandle -> [ByteString] -> N.Spec
 nativeSpec program handle args = N.spec program.clientExecutable
   ([program.clientExecutable, "-u", "-N", "-S", Pin.pinPath (R.serverPin handle)] <> args)
+
+-- The first settled answer stays, so every later wait or termination repeats
+-- this loss without asking tmux again.
+lose :: Program -> Text -> IO a
+lose program reason = do
+  atomically (void (tryPutTMVar program.exitResult (Left reason)))
+  throwIO (ProgramObservationLost reason)
+
+-- A state read changes nothing in tmux, so a failed or cancelled one gives up
+-- its scheduler permit. Three retained reads would block every later one.
+paneRead :: Program -> IO a -> IO a
+paneRead program action = catchNoPropagate action $ \failure@(ExceptionWithContext context (problem :: SomeException)) -> do
+  atomically (mapM_ M.detachRecovery (Context.getExceptionAnnotations context))
+  case fromException problem of
+    Just R.InvalidEntityReceipt -> lose program "owned pane was removed"
+    Just (R.ReadExit _) -> throwIO (ProgramObservationLost "pane state read failed")
+    _ -> rethrowIO failure
 
 checkOpen :: Program -> Cap.Capability -> IO ()
 checkOpen program capability = do

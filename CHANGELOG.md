@@ -175,11 +175,19 @@
 
 ### Fixed
 
-- `terminateProgram` raises `ProgramObservationLost` at once when another
-  client removed or respawned the Program's pane. It waited `commandTimeout`
-  and raised `ProgramCleanupIncomplete`; match `ProgramObservationLost` where
-  a handler matched that error from this call (alpha breaking change).
-  ([#132])
+- `terminateProgram`, `waitProgram` and `waitProgramFor` raise
+  `ProgramObservationLost` without waiting `commandTimeout` when another
+  client removed or respawned the Program's pane before its exit was read,
+  whether the program was still running or had exited. Later calls on the same
+  `Program` raise the same loss. For a running program `terminateProgram`
+  raised `ProgramCleanupIncomplete` after `commandTimeout`. For an exited one
+  these calls raised `OperationFailed`, then waited `commandTimeout` for
+  `ProgramCleanupIncomplete` or `MutationTimedOut`. Match
+  `ProgramObservationLost` where a handler matched one of those (alpha
+  breaking change). ([#132])
+- `waitProgram` reads the exit after earlier waits were cancelled during that
+  read. Three such cancellations made every later wait on the `Program` raise
+  `MutationTimedOut`. ([#132])
 - Align `breakPaneDefaultNameQuirk` wording across `Capabilities`,
   `docs/capabilities-haskell.json`, and `docs/capabilities.md` with
   `Command.hs`, check `knownEnd` before `evalPredicate` in `waitForPane`'s
