@@ -76,7 +76,7 @@ Put the following settings in `cabal.project`.
 <!-- example-project: capture-graph -->
 ```cabal
 packages: .
-index-state: 2026-11-06T00:00:00Z
+index-state: 2026-12-28T00:00:00Z
 
 source-repository-package
   type: git

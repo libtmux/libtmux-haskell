@@ -43,7 +43,7 @@ def write_checksums(directory: Path) -> None:
 def release_root(tmp_path: Path) -> Path:
     """A checkout whose Cabal file, changelog and project agree on 0.0.1.0."""
     (tmp_path / "libtmux-haskell.cabal").write_text("name: libtmux-haskell\nversion: 0.0.1.0\n")
-    (tmp_path / "cabal.project").write_text("packages: .\nindex-state: 2026-11-06T00:00:00Z\n")
+    (tmp_path / "cabal.project").write_text("packages: .\nindex-state: 2026-12-28T00:00:00Z\n")
     (tmp_path / "CHANGELOG.md").write_text(
         "# Changelog\n\n## Unreleased\n\n## 0.0.1.0\n\n- Initial release.\n"
     )
@@ -392,7 +392,7 @@ elif args in [["build", "exe:typed-values"], ["list-bin", "exe:typed-values"]]:
     assert (root / "Main.hs").is_file()
     assert "packages: . source.tar.gz" in (root / "cabal.project").read_text()
     assert "constraints: libtmux-haskell ==0.0.1.0" in (root / "cabal.project").read_text()
-    assert ("index-state: 2026-11-06T00:00:00Z" in (root / "cabal.project").read_text()) == offline
+    assert ("index-state: 2026-12-28T00:00:00Z" in (root / "cabal.project").read_text()) == offline
     if args[0] == "list-bin":
         print({str(program)!r})
 else:
