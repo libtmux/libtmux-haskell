@@ -60,10 +60,10 @@ import System.Posix.Temp (mkdtemp)
 import System.Posix.Types (Fd (..))
 import System.Timeout (timeout)
 
--- | A literal executable and its arguments. The record has no Show instance: command and
--- environment values may contain credentials. Both are still arguments of the tmux client and of
--- the Bash bootstrap until exec. The working directory defaults to the caller's directory;
--- environment values override the daemon's inherited application environment. Start from 'programOptions'.
+-- | A literal executable and its arguments. The record has no Show instance:
+-- command and environment values may contain credentials. The working
+-- directory defaults to the caller's directory; environment values override
+-- the daemon's inherited application environment. Start from 'programOptions'.
 data ProgramOptions = ProgramOptions
   { executable :: !PosixString -- ^ Nonempty executable, resolved on the application's PATH when relative.
   , arguments :: ![PosixString] -- ^ Literal non-NUL bytes; an empty list is valid.
@@ -614,8 +614,8 @@ waitProgramFor seconds program = operational $ do
   timeout (fromInteger micros) (waitProgram program)
 
 -- | Request TERM, wait up to 100ms for leader exit, then send KILL to the retained
--- process-group identity. Descendants that move to another group/session are outside this
--- contract. The outcome is the leader's. A removed or respawned pane raises 'ProgramObservationLost'.
+-- process-group identity. Descendants that move to another group/session are
+-- outside this ownership contract. The returned outcome belongs to the leader.
 terminateProgram :: Program -> IO ProgramExit
 terminateProgram program = operational $ withMVar program.gate $ \_ -> do
   checkOpen program Cap.ManagedPrograms
