@@ -680,9 +680,9 @@ readState program = do
       program.clientExecutable R.ScalarRead) pure
   case Ascii.split ':' bytes of
     [pid, dead, status, signal, history]
-      | Bytes.null pid && dead == "1" || maybe False (\value -> value > 0 && value <= toInteger (maxBound @CInt)) (number pid)
-      , Just historySize <- number history
-      , dead == "0" || dead == "1"
+      -- tmux 3.8 prints no pid for an exited pane or a program without a terminal.
+      | Bytes.null pid || maybe False (\value -> value > 0 && value <= toInteger (maxBound @CInt)) (number pid)
+      , Just historySize <- number history, dead == "0" || dead == "1"
       , Bytes.null status || maybe False (<= 255) (number status)
       , Bytes.all (\byte -> byte >= 65 && byte <= 90 || byte >= 48 && byte <= 57) signal ->
           pure (PaneState (number pid) (dead == "1") (fromInteger <$> number status) signal historySize)

@@ -427,6 +427,31 @@ applications = testGroup "enabled application operations"
         (code, buffers, errors) <- Fixture.command fixture ["list-buffers", "-F", "#{buffer_name}"]
         (code, buffers, errors) @?= (ExitSuccess, "", "")
         borrowedOnly server
+  , testCase "a program that ignores SIGHUP and closed its terminal is read, then ended by terminateProgram or its scope" $
+      withServer $ \fixture server -> forM_ [True, False] $ \explicit -> do
+        let own = fixture.directory </> "closed-terminal-pid"
+            closing = options "/bin/sh" ["-c", "printf %s \"$$\" > \"$1\"; printf started; IFS= read -r line; "
+              <> "trap '' HUP; exec 0<&- 1>&- 2>&-; exec /bin/sleep 30", "app", own]
+            -- tmux 3.8 prints no process ID for a live program without a terminal.
+            detached = Fixture.command fixture ["list-panes", "-a", "-F", "#{session_name}:#{pane_dead}:#{pane_pid}"] >>= \(_, rows, _) ->
+              if any (\row -> "libtmux-haskell-program-" `Bytes.isPrefixOf` row && ":0:" `Bytes.isSuffixOf` row) (Bytes.lines (Lazy.toStrict rows))
+                then pure () else threadDelay 10000 >> detached
+        pid <- Tmux.withProgram server closing $ \program -> do
+          _ <- shown program "started"
+          Program.sendProgramInput program "\n"
+          bounded detached
+          pid <- Bytes.unpack <$> Bytes.readFile own
+          Directory.doesPathExist ("/proc/" <> pid) >>= (@?= True)
+          refusedOnly "input without a terminal" (Program.sendProgramInput program "late\n")
+          _ <- shown program "started"
+          if not explicit then pure () else do
+            Program.terminateProgram program >>= \case
+              Program.ProgramSignalled spelling -> assertBool ("reported signal " <> show spelling) (spelling `elem` ["15", "TERM"])
+              other -> assertFailure ("a terminated program became " <> show other)
+            Directory.doesPathExist ("/proc/" <> pid) >>= (@?= False)
+          pure pid
+        Directory.doesPathExist ("/proc/" <> pid) >>= (@?= False)
+        borrowedOnly server
   , testCase "invalid settings refuse before new sessions" $
       withServer $ \_ server ->
         forM_ [(options "/bin/true" []) {Program.arguments = [Os.fromBytestring "bad\NULarg"]},

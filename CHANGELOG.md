@@ -195,6 +195,9 @@
   next ones: a read works again once a resized window has its size back. The
   first refusal made every later read and input on the `Program` raise
   `OperationFailed ResourceLimit`. ([#132])
+- `readProgramScreen` returns the screen of a running program that closed its
+  terminal. It raised `MutationAppliedWithErrors`, because tmux 3.8 reports no
+  process ID for such a pane. ([#132])
 - Align `breakPaneDefaultNameQuirk` wording across `Capabilities`,
   `docs/capabilities-haskell.json`, and `docs/capabilities.md` with
   `Command.hs`, check `knownEnd` before `evalPredicate` in `waitForPane`'s

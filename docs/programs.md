@@ -245,6 +245,13 @@ the exit status and signal are exact. This repository has no script that
 reproduces the loss. Its example and its output test read the screen while
 the program still runs.
 
+A program that closes its standard input, output and error keeps running
+without a terminal. `readProgramScreen` still returns what it wrote before, and
+`terminateProgram` or the end of the scope stops it, also when it ignores
+SIGHUP. `sendProgramInput` has no terminal to write to: it raises
+`MutationAppliedWithErrors` with a message that names a `libtmux-refused`
+session, as every refused Program command does.
+
 ## Cancel and recover
 
 Cancelling a wait leaves its owner running. Cancelling the owning scope or

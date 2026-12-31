@@ -815,10 +815,12 @@ resizeArguments widthKey heightKey = \case
 
 -- The claim and effect run in one daemon queue. Nonce acknowledgements belong
 -- to the composite operation; arbitrary hook output is not parsed as framing.
+-- Cleanup ends a session that holds only the program's pane, never the pane by
+-- ID: kill-pane would destroy another client's session grouped with this one.
 compileProgramMutation :: Frame.Nonce -> ProgramCommand -> Either ArgumentError [ByteString]
 compileProgramMutation nonce command = do
   values <- case command of
-    ProgramGuarded identity client live action -> do
+    ProgramGuarded (ProgramIdentity session window pane pid) client live action -> do
       unless (validClient client) (Left (InvalidOperand "program" "invalid witness client"))
       actionArgs <- case action of
         ProgramHistory {} -> compileProgramCommand action
@@ -829,23 +831,21 @@ compileProgramMutation nonce command = do
         ProgramInputBytes {} -> compileProgramCommand action
         ProgramKillSession {} -> compileProgramCommand action
         _ -> Left (InvalidOperand "program" "unsupported guarded action")
-      let ProgramIdentity session window pane pid = identity
-          equals key value = "#{==:#{" <> key <> "}," <> value <> "}"
+      let equals key value = "#{==:#{" <> key <> "}," <> value <> "}"
           both left right = "#{&&:" <> left <> "," <> right <> "}"
-          process = if live then both (equals "pane_dead" "0") (equals "pane_pid" (Ascii.pack (show pid)))
-            else "#{||:#{pane_dead}," <> equals "pane_pid" (Ascii.pack (show pid)) <> "}"
-          captureBounds = case action of
-            ProgramCapture _ _ _ columns rows ->
-              [equals "pane_width" (Ascii.pack (show columns)), equals "pane_height" (Ascii.pack (show rows))]
-            _ -> []
-          condition = foldr1 both
-            ([ equals "session_id" (Utf8.encodeUtf8 (Id.renderSessionId session))
-            , equals "window_id" (Utf8.encodeUtf8 (Id.renderWindowId window))
-            , equals "pane_id" (Utf8.encodeUtf8 (Id.renderPaneId pane))
-            , equals "session_windows" "1", equals "window_panes" "1", process ] <> captureBounds)
+          owner = equals "pane_pid" (Ascii.pack (show pid))
+          ownerOrDead = "#{||:#{pane_dead}," <> owner <> "}"
+          process = case action of
+            _ | live -> [equals "pane_dead" "0", owner]
+            -- No pane_pid is a program without a terminal. The claim excludes a respawn.
+            ProgramCapture _ _ _ columns rows -> ["#{||:" <> equals "pane_pid" "" <> "," <> ownerOrDead <> "}",
+              equals "pane_width" (Ascii.pack (show columns)), equals "pane_height" (Ascii.pack (show rows))]
+            _ -> [ownerOrDead]
+          condition = foldr1 both ([equals "session_id" (Utf8.encodeUtf8 (Id.renderSessionId session)),
+            equals "window_id" (Utf8.encodeUtf8 (Id.renderWindowId window)), equals "pane_id" (Utf8.encodeUtf8 (Id.renderPaneId pane)),
+            equals "session_windows" "1", equals "window_panes" "1"] <> process)
           failure = renderArguments ["has-session", "-t", "=libtmux-refused-" <> Frame.recordMarker nonce]
-      pure (["wait-for", "-E", "-w", client, "pane-created", ";"]
-        <> acknowledge "claimed" <> [";", "if-shell", "-F", "-t",
+      pure (["wait-for", "-E", "-w", client, "pane-created", ";"] <> acknowledge "claimed" <> [";", "if-shell", "-F", "-t",
           Utf8.encodeUtf8 (Id.renderSessionId session) <> ":", condition, renderArguments actionArgs, failure]
         <> [";"] <> acknowledge "applied")
     _ -> (<> ([";"] <> acknowledge "applied")) <$> compileProgramCommand command
