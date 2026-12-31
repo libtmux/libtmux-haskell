@@ -756,7 +756,7 @@ cleanup program = withMVar program.gate $ \_ -> mask $ \restore -> do
       readIORef program.watch >>= mapM_ N.close
       writeIORef program.watch Nothing
     readIORef program.files >>= mapM_ (\(path, _, _) -> removePrivateFile program path)
-    readIORef program.directory >>= mapM_ Directory.removeDirectory
+    readIORef program.directory >>= mapM_ (removePrivateDirectory program)
     writeIORef program.retired True
   report <- restore (R.shutdown program.runtime)
   unless (nativeComplete report) (throwIO ProgramCleanupIncomplete)
@@ -848,6 +848,17 @@ paneRead program action = catchNoPropagate action $ \failure@(ExceptionWithConte
     Just R.InvalidEntityReceipt -> lose program "owned pane was removed"
     Just (R.ReadExit _) -> throwIO (ProgramObservationLost "pane state read failed")
     _ -> rethrowIO failure
+
+-- A bootstrap that opens its gate after the pipe is gone creates a regular
+-- file there, then writes its status. It does each once, so this ends.
+removePrivateDirectory :: Program -> FilePath -> IO ()
+removePrivateDirectory program root = do
+  late <- ((root </> "gate") :) . maybe [] pure <$> readIORef program.errorFile
+  forM_ late $ \path -> Directory.removeFile path `catch` \problem ->
+    unless (isDoesNotExistError problem) (throwIO problem)
+  Directory.removeDirectory root `catch` \problem -> do
+    written <- or <$> mapM Directory.doesPathExist late
+    if written then removePrivateDirectory program root else throwIO (problem :: IOException)
 
 checkOpen :: Program -> Cap.Capability -> IO ()
 checkOpen program capability = do

@@ -188,6 +188,9 @@
 - `waitProgram` reads the exit after earlier waits were cancelled during that
   read. Three such cancellations made every later wait on the `Program` raise
   `MutationTimedOut`. ([#132])
+- Cleanup removes a Program's private directory in `/tmp` when the bootstrap
+  opens its gate after cleanup removed the pipe. It left the directory behind
+  and failed with `Directory not empty`. ([#132])
 - Align `breakPaneDefaultNameQuirk` wording across `Capabilities`,
   `docs/capabilities-haskell.json`, and `docs/capabilities.md` with
   `Command.hs`, check `knownEnd` before `evalPredicate` in `waitForPane`'s

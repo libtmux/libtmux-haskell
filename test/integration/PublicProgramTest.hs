@@ -19,7 +19,7 @@ import LibTmux.Program qualified as Program
 import System.Environment (lookupEnv)
 import System.Exit (ExitCode (..))
 import System.Directory qualified as Directory
-import System.FilePath ((</>))
+import System.FilePath ((</>), takeDirectory)
 import System.Posix.Files qualified as File
 import System.Posix.IO qualified as Posix
 import System.Posix.Types (Fd (..))
@@ -536,6 +536,24 @@ applications = testGroup "enabled application operations"
                     other -> assertFailure ("startup cancellation became " <> show other)
               Directory.doesFileExist marker >>= (@?= False)
             borrowedOnly server
+  , testCase "a bootstrap that opens its gate after cleanup leaves no private directory" $
+      Fixture.withFixture $ \fixture -> do
+        let shell = fixture.directory </> "late-bootstrap"
+            opened = fixture.directory </> "gate-path"
+        -- The preflight runs Bash at once. The bootstrap records its gate and
+        -- starts Bash once cleanup has removed the pipe.
+        Bytes.writeFile shell $ Bytes.pack $ "#!/bin/sh\nif [ \"$6\" = libtmux-program ]; then\n  printf %s \"$9\" > "
+          <> shellWord opened <> "\n  while [ -e \"$9\" ]; do /bin/sleep 0.01; done\nfi\nexec /bin/bash \"$@\"\n"
+        File.setFileMode shell 0o700
+        Tmux.withServer (config fixture) $ \server -> do
+          tryWithContext @SomeException (Tmux.runProgram server
+            (options "/bin/true" []) {Program.bootstrapShell = Os.fromBytestring (Bytes.pack shell)}) >>= \case
+            Left (ExceptionWithContext context _) ->
+              map (fmap displayException . Program.programCleanupFailure) (Program.programRecoveries context) @?= []
+            Right _ -> assertFailure "an application ran without its bootstrap claim"
+          gate <- Bytes.unpack <$> Bytes.readFile opened
+          Directory.doesDirectoryExist (takeDirectory gate) >>= (@?= False)
+          borrowedOnly server
   , testCase "daemon replacement preserves the new daemon and settles the original group" $
       Fixture.withFixture $ \fixture -> Fixture.withFixture $ \replacement -> do
         let inputFile = fixture.directory </> "daemon-loss-input"
