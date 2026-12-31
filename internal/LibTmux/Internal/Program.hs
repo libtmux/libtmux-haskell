@@ -620,7 +620,7 @@ terminateProgram :: Program -> IO ProgramExit
 terminateProgram program = operational $ withMVar program.gate $ \_ -> do
   checkOpen program Cap.ManagedPrograms
   stopGroup program
-  bounded program (waitExitReady program >> awaitExit program)
+  bounded program (awaitExit program)
 
 awaitExit :: Program -> IO ProgramExit
 awaitExit program = atomically (tryReadTMVar program.exitResult) >>= \case
@@ -628,7 +628,7 @@ awaitExit program = atomically (tryReadTMVar program.exitResult) >>= \case
   Nothing -> do
     ticket <- atomically (readTVar program.eventWaiter) >>= maybe
       (throwIO (ProgramObservationLost "no exit observation was registered")) pure
-    completed <- P.await ticket
+    completed <- waitExitReady program >> P.await ticket
     unless (completed.exit == Just (N.Exited 0) && Bytes.null completed.errors)
       (throwIO (ProgramObservationLost "exit observation failed"))
     ensureGeneration program
