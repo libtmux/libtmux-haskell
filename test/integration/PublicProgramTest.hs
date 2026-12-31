@@ -580,7 +580,7 @@ applications = testGroup "enabled application operations"
           gate <- Bytes.unpack <$> Bytes.readFile opened
           Directory.doesDirectoryExist (takeDirectory gate) >>= (@?= False)
           borrowedOnly server
-  , testCase "closing or a refused start stops the program and leaves another client's panes alone" $
+  , testCase "closing, a refused start or a cancelled start stops the program and leaves another client's panes alone" $
       withServer $ \fixture server -> do
         let printed arguments = do
               (code, output, errors) <- Fixture.command fixture arguments
@@ -636,6 +636,26 @@ applications = testGroup "enabled application operations"
               settled "a refused start" refused session pid other before (pure ())
             _ -> configured fixture ["wait-for", "-S", "program-shared-release"]
               >> assertFailure ("the hook did not open its window: " <> show found)
+        -- A start is cancelled while it waits for its bootstrap, which starts
+        -- Bash once cleanup has removed the gate.
+        let shell = fixture.directory </> "held-bootstrap"
+            ran = fixture.directory </> "cancelled-application"
+            waiting = Fixture.command fixture ["wait-for", "-E", "-l", "window-layout-changed"] >>= \(_, waiters, _) ->
+              if Lazy.null waiters then threadDelay 10000 >> waiting else pure ()
+        Bytes.writeFile shell "#!/bin/sh\nif [ \"$6\" = libtmux-program ]; then\n  while [ -e \"$9\" ]; do /bin/sleep 0.01; done\nfi\nexec /bin/bash \"$@\"\n"
+        File.setFileMode shell 0o700
+        withAsync (tryWithContext @SomeException (Tmux.runProgram server (options "/bin/sh" ["-c", "printf ran > \"$1\"", "app", ran])
+          {Program.bootstrapShell = Os.fromBytestring (Bytes.pack shell), Program.commandTimeout = 10})) $ \owner -> do
+            timeout 5000000 waiting >>= maybe (assertFailure "the start never waited for its bootstrap") pure
+            filter inside <$> rows >>= \case
+              [_ : session : pane : pid : _] -> do
+                other <- opened session pane
+                before <- identity other
+                throwTo (asyncThreadId owner) ThreadKilled
+                cancelled <- (() <$) <$> wait owner
+                settled "a cancelled start" cancelled session pid other before (pure ())
+              found -> assertFailure ("the held start's pane was not unique: " <> show found)
+        Directory.doesFileExist ran >>= (@?= False)
   , testCase "daemon replacement preserves the new daemon and settles the original group" $
       Fixture.withFixture $ \fixture -> Fixture.withFixture $ \replacement -> do
         let inputFile = fixture.directory </> "daemon-loss-input"
