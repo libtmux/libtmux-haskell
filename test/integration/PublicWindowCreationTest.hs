@@ -12,7 +12,9 @@ import LibTmux qualified as Tmux
 import LibTmux.Recovery qualified as Recovery
 import LibTmux.Creation qualified as Creation
 import System.Exit (ExitCode (..))
+import System.FilePath ((</>))
 import System.OsString.Posix qualified as Os
+import System.Posix.Files qualified as File
 import System.Timeout (timeout)
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit
@@ -375,19 +377,19 @@ tests = testGroup "public creation and pane relocation"
 
   , testCase "a direct command's space, dollar, trailing semicolon and empty arguments stay literal" $
       withBase $ \fixture server base -> do
+        -- The probe records its own argv in a file: a retained pane can miss
+        -- the end of what a program writes just before it exits.
+        let probe = fixture.directory </> "argv-probe"
+        Bytes.writeFile probe "#!/bin/sh\nprintf '[%s]\\n' \"$@\" > \"$0.argv\"\n"
+        File.setFileMode probe 0o700
         configured fixture ["set-option", "-g", "remain-on-exit", "on"]
         withHook fixture "pane-died" "wait-for -S direct-argv" $ do
           created <- Tmux.createWindow server (Creation.NextFree base.session) Creation.defaultWindowOptions
-            { Creation.windowProcess = Creation.DirectCommand (Os.fromBytestring "/usr/bin/printf")
-                (fmap Os.fromBytestring ("[%s]\\n" :| ["two words", "$HOME", "tail;", ""])) }
+            { Creation.windowProcess = Creation.DirectCommand (Os.fromBytestring (Bytes.pack probe))
+                (fmap Os.fromBytestring ("two words" :| ["$HOME", "tail;", ""])) }
           flip finally (void (Fixture.command fixture ["kill-pane", "-t", paneTarget created.pane])) $ do
             bounded (configured fixture ["wait-for", "direct-argv"])
-            -- The dead-pane notice scrolls the first line into history.
-            (code, screen, errors) <- Fixture.command fixture
-              ["capture-pane", "-p", "-S", "-", "-t", paneTarget created.pane]
-            (code, errors) @?= (ExitSuccess, "")
-            assertBool ("argv changed: " <> show screen)
-              ("[two words]\n[$HOME]\n[tail;]\n[]\n" `Lazy.isPrefixOf` screen)
+            Bytes.readFile (probe <> ".argv") >>= (@?= "[two words]\n[$HOME]\n[tail;]\n[]\n")
   ]
 
 windowOptions :: Creation.WindowOptions

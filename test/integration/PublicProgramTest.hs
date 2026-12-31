@@ -147,18 +147,21 @@ applications = testGroup "enabled application operations"
         map (.ref) (Tmux.panes after) @?= map (.ref) (Tmux.panes before)
   , testCase "a space, a dollar, an empty argument, a trailing semicolon and a lone executable stay literal" $
       withServer $ \fixture server -> do
-        several <- Tmux.runProgram server
-          (options "/usr/bin/printf" ["[%s]\\n", "two words", "$HOME", "", "tail;"])
+        -- Each probe records its own argv in a file: a retained pane can miss
+        -- the end of what a program writes just before it exits.
+        let probe = fixture.directory </> "argv-probe"
+            alone = fixture.directory </> "one $HOME word;"
+            record path line = do
+              Bytes.writeFile path ("#!/bin/sh\n" <> line <> " > \"$0.argv\"\n")
+              File.setFileMode path 0o700
+        record probe "printf '[%s]\\n' \"$@\""
+        record alone "printf '%s:%s\\n' \"$#\" \"$0\""
+        several <- Tmux.runProgram server (options probe ["two words", "$HOME", "", "tail;"])
         several.programExit @?= Program.ProgramExited 0
-        assertBool ("argv changed: " <> show several.programOutput.screenBytes)
-          ("[two words]\n[$HOME]\n[]\n[tail;]\n" `Bytes.isPrefixOf` several.programOutput.screenBytes)
-        let alone = fixture.directory </> "one $HOME word;"
-        Bytes.writeFile alone "#!/bin/sh\nprintf '%s:%s\\n' \"$#\" \"$0\"\n"
-        File.setFileMode alone 0o700
+        Bytes.readFile (probe <> ".argv") >>= (@?= "[two words]\n[$HOME]\n[]\n[tail;]\n")
         single <- Tmux.runProgram server (options alone [])
         single.programExit @?= Program.ProgramExited 0
-        assertBool ("a one-element argv changed: " <> show single.programOutput.screenBytes)
-          (Bytes.pack ("0:" <> alone <> "\n") `Bytes.isPrefixOf` single.programOutput.screenBytes)
+        Bytes.readFile (alone <> ".argv") >>= (@?= Bytes.pack ("0:" <> alone <> "\n"))
         borrowedOnly server
   , testCase "an exit wait runs no tmux command until its pane dies, and an immediate exit is observed" $
       Fixture.withFixture $ \fixture -> do
