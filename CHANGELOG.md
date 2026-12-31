@@ -4,6 +4,10 @@
 
 ### Added
 
+- List the shared `program-argv`, `program-owned` and `pane-exit-event` claims
+  in `capabilities.json` and `capabilityManifest`. Each starts at tmux 3.8 and
+  names `CapabilityUnavailable`, which `withProgram` and `runProgram` raise
+  below that release. ([#41], [#132])
 - Add `docs/capabilities-haskell.json` (`libtmux-haskell.capabilities/1`,
   checked byte for byte against `haskellCapabilityManifest`), document the
   capability registry in a table in `docs/capabilities.md`, add an entry-point
@@ -281,3 +285,4 @@
 [#108]: https://github.com/libtmux/libtmux-haskell/pull/108
 [#109]: https://github.com/libtmux/libtmux-haskell/pull/109
 [#110]: https://github.com/libtmux/libtmux-haskell/pull/110
+[#132]: https://github.com/libtmux/libtmux-haskell/pull/132
