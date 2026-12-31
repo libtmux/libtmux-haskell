@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "repository": "libtmux/libtmux-haskell",
-  "revision": "160a0e97a6f5dd0cdaf9613deec2b982abe6397b",
+  "revision": "d640f1150f3b14ffe5e96d1bdf73b9a4abc8cd5c",
   "files": {
-    ".tool-versions": "13c8a19b336b86a161f4d5ea74347960e884e2c0887d399fe752d84eecfd35e7",
+    ".tool-versions": "2c37c811b5a67d511b3fdb7a5fd270905fa35b918337711e925b440c181e289e",
     "cabal.project": "88fa8e6f1cfaa78d58598cd24b074067cf15440477429d9b9a27f4ef3e07b9e8",
     "cbits/guardian-client.c": "1996a61ad02f9b15ec372013e1b5682a087c7425b3864e651cab340aa29ebf1d",
     "cbits/guardian.c": "1b1fb775dbd3b64664f74ff87c369c417013c361ca84cc3c8fd073f12e8ac432",
@@ -12,7 +12,7 @@
     "cbits/process.h": "f4237c7427c70b7b756246f96ae5ebc407422ac7799be9034dd877b1195e18d8",
     "internal/LibTmux/Internal/Budget.hs": "b9d5e202feac125b518f22bb200d695c11afde8c8e0f93eb7043a8076570ba91",
     "internal/LibTmux/Internal/Buffer.hs": "9edccf9adfbf4edd3bba9ac235a99aefad4a1ebd89a3615ac05db3c5ed65ed20",
-    "internal/LibTmux/Internal/Capabilities.hs": "b6eb9f0473442947b1adaa676f46ce0a02b942909aafa3a17585e73722fe0970",
+    "internal/LibTmux/Internal/Capabilities.hs": "054141e22777bf281bc241014232a022c034a001ad1d75a2985294797090eacc",
     "internal/LibTmux/Internal/Capture.hs": "f57a663039cd0154e728d293322534954e96434a961be89ed032f7bbc1395c9c",
     "internal/LibTmux/Internal/Command.hs": "6ebf1e62f60fab5d9c01ac69fd81dea5000b6fcc77f5c953886c533a5ad9d131",
     "internal/LibTmux/Internal/Control.hs": "1dd6f69778dd629c69d46df3787418abf6c131db114667ff4f5ee416be362dae",
@@ -978,12 +978,5 @@
       ]
     }
   ],
-  "modelSha256": "0ced306dc505455e55f84a1267237ca54b354679fe09365373d66b5ec574c2fe",
-  "rebuilds": [
-    {
-      "revision": "5f1b352235f0c189bcf244a63fdf7d2d356a17c7",
-      "toolVersionsSha256": "2c37c811b5a67d511b3fdb7a5fd270905fa35b918337711e925b440c181e289e",
-      "modelSha256": "ccb771770dc657920ccbaca3573d9a02d7fb01f125d7ca651d85afd6633b48b2"
-    }
-  ]
+  "modelSha256": "ccc4096700b623da99abbcd5165c5f83d708b8193851868e061a314960322261"
 }
