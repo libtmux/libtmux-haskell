@@ -20,8 +20,10 @@ It records this port, its admission floor and the shared claim IDs this port
 handles, as the pinned
 [capability claims contract](https://github.com/libtmux/central/blob/a774f3b3a74db3dfbe19405bde3294efba37fce7/docs/decisions/0003-capability-claims.md)
 defines them. The three program IDs are the ones
-[libtmux/central#32](https://github.com/libtmux/central/pull/32) adds to that
-contract. The other Haskell capability IDs are outside the shared vocabulary;
+[libtmux/central#32](https://github.com/libtmux/central/pull/32), a draft,
+adds to that contract; this port read them at
+[commit c06b928](https://github.com/libtmux/central/blob/c06b928e680fe5863de7371c118066cf5d6327d6/docs/decisions/0003-capability-claims.md).
+The other Haskell capability IDs are outside the shared vocabulary;
 query the [Haskell registry](#haskell-capability-registry) for those
 operations.
 
@@ -54,9 +56,14 @@ each Program command with `-w`. tmux 3.8
 to the
 [3.7c command](https://github.com/tmux/tmux/blob/3.7c/cmd-wait-for.c#L37-L38).
 Below 3.8, `withProgram` and `runProgram` raise `CapabilityUnavailable`
-before they create a session. The claim covers a bounded screen and not the
-end of the output: [Programs](programs.md#observe-and-send-input) states when
-tmux can lose it.
+before they create a session. On 3.8 the same calls also need a local Linux
+daemon, process-group pidfd signaling from Linux 6.9, procfs and Bash. A host
+without that signaling raises `ProgramHostUnsupported`, and a `bootstrapShell`
+that is missing or is not a usable Bash raises `ProgramBootstrapUnavailable`,
+both before a session exists. The manifest has no field for a host
+requirement, so its entries state the tmux release alone. The claim covers
+a bounded screen and not the end of the output:
+[Programs](programs.md#observe-and-send-input) states when tmux can lose it.
 
 `pane-exit-event` covers `waitProgram` and `waitProgramFor`. They wait on a
 `pane-died` waiter registered for the Program's own pane before the

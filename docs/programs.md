@@ -218,18 +218,24 @@ works. The selected history and screen cover at most one million cells, with
 at most 32 bytes per cell in released tmux 3.8. Returned bytes have the separate
 `outputLimit` bound. stdout and stderr share the PTY. Capture may clip bytes
 inside a UTF-8 sequence; the result is a `ByteString` with an exact omission
-count.
+count. The snapshot is `capture-pane -J` from the retained history down, with
+no `-e`: text without the escape sequences that set colour or attributes,
+wrapped lines joined, and one line for each row of the screen, empty rows
+included.
 
 The end of a program's output can be missing from the snapshot when the
 program exits right after writing. tmux marks the pane exited when it
 [collects the program](https://github.com/tmux/tmux/blob/3.8/server.c#L491-L515)
 and closes the terminal unless it then
 [sees bytes pending](https://github.com/tmux/tmux/blob/3.8/window.c#L495-L502).
-A probe run on Linux for the shared capability contract
-([libtmux/central#32](https://github.com/libtmux/central/pull/32)) measured
-the loss on every tmux release it tested,
+The shared capability contract, read at
+[commit c06b928](https://github.com/libtmux/central/blob/c06b928e680fe5863de7371c118066cf5d6327d6/docs/decisions/0003-capability-claims.md)
+of [libtmux/central#32](https://github.com/libtmux/central/pull/32), records
+the loss as measured on Linux on every tmux release from
 [3.3a](https://github.com/tmux/tmux/blob/3.3a/server.c#L481-L502) through 3.8;
-the exit status and signal are exact.
+the exit status and signal are exact. This repository has no script that
+reproduces the loss. Its example and its output test read the screen while
+the program still runs.
 
 ## Cancel and recover
 
