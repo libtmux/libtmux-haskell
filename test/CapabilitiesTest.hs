@@ -12,7 +12,7 @@ import Test.Tasty.HUnit
 tests :: TestTree
 tests = testGroup "daemon capabilities"
   [ testCase "the released event-wait boundary rejects candidates and older patches" $
-      forM_ ["3.3a", "3.7", "3.7z", "next-3.8", "3.8-rc", "3.8-rc10"] $ \raw -> do
+      forM_ ["3.3a", "3.7", "3.7c", "3.7z", "next-3.8", "3.8-rc", "3.8-rc10"] $ \raw -> do
         version <- release raw
         forM_ [ManagedPrograms, ProgramInput, RenderedScreen, ProgramExitEvents] $ \feature -> do
           supports (capabilitiesFor version) feature @?= False

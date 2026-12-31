@@ -27,12 +27,28 @@ import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit
 
 -- The floor daemon executes refusal. Enabled workloads are assembled from an
--- actual daemon probe; they are absent, rather than passing empty, below 3.8.
+-- actual daemon probe; they are absent, rather than passing empty, below 3.8,
+-- where the refusal case takes their place.
 tests :: IO TestTree
 tests = do
   enabled <- withServer $ \_ server ->
     pure (Cap.supports (Tmux.serverCapabilities server) Cap.ManagedPrograms)
-  pure (testGroup "public Program API" (discovery : [applications | enabled]))
+  pure (testGroup "public Program API" [discovery, if enabled then applications else belowRelease])
+
+belowRelease :: TestTree
+belowRelease = testCase "a daemon below the Program release refuses every start before a pane exists" $
+  withServer $ \_ server -> do
+    before <- Tmux.capture server
+    let unavailable = Cap.CapabilityUnavailable Cap.ManagedPrograms (Tmux.serverInfo before).version
+    try @Cap.CapabilityError (Tmux.runProgram server (options "/bin/true" [])) >>= \case
+      Left problem -> problem @?= unavailable
+      Right _ -> assertFailure "an unsupported daemon ran a Program"
+    try @Cap.CapabilityError (Tmux.withProgram server (options "/bin/cat" ["-"]) (const (pure ()))) >>= \case
+      Left problem -> problem @?= unavailable
+      Right () -> assertFailure "an unsupported daemon started a Program"
+    after <- Tmux.capture server
+    map (.ref) (Tmux.sessions after) @?= map (.ref) (Tmux.sessions before)
+    map (.ref) (Tmux.panes after) @?= map (.ref) (Tmux.panes before)
 
 discovery :: TestTree
 discovery = testCase "daemon discovery and refusal precede application effects" $
@@ -110,6 +126,63 @@ applications = testGroup "enabled application operations"
               assertBool "KILL status lost its native signal spelling" (actual `elem` ["9", "KILL"])
             _ -> result.programExit @?= expected
         borrowedOnly server
+  , testCase "exit 7, a signal and an immediate exit are reported, and cleanup removes only the owned pane" $
+      withServer $ \_ server -> do
+        before <- Tmux.capture server
+        seven <- Tmux.runProgram server (options "/bin/sh" ["-c", "exit 7"])
+        seven.programExit @?= Program.ProgramExited 7
+        signalled <- Tmux.runProgram server (options "/bin/sh" ["-c", "kill -TERM $$"])
+        case signalled.programExit of
+          Program.ProgramSignalled spelling ->
+            assertBool "TERM lost its native signal spelling" (spelling `elem` ["15", "TERM"])
+          other -> assertFailure ("a signalled program became " <> show other)
+        immediate <- Tmux.runProgram server (options "/bin/false" [])
+        immediate.programExit @?= Program.ProgramExited 1
+        owned <- Tmux.withProgram server (options "/bin/cat" ["-"]) $ \_ -> do
+          during <- Tmux.capture server
+          pure [pane.ref | pane <- Tmux.panes during, pane.ref `notElem` map (.ref) (Tmux.panes before)]
+        length owned @?= 1
+        after <- Tmux.capture server
+        map (.ref) (Tmux.sessions after) @?= map (.ref) (Tmux.sessions before)
+        map (.ref) (Tmux.panes after) @?= map (.ref) (Tmux.panes before)
+  , testCase "a space, a dollar, an empty argument, a trailing semicolon and a lone executable stay literal" $
+      withServer $ \fixture server -> do
+        several <- Tmux.runProgram server
+          (options "/usr/bin/printf" ["[%s]\\n", "two words", "$HOME", "", "tail;"])
+        several.programExit @?= Program.ProgramExited 0
+        assertBool ("argv changed: " <> show several.programOutput.screenBytes)
+          ("[two words]\n[$HOME]\n[]\n[tail;]\n" `Bytes.isPrefixOf` several.programOutput.screenBytes)
+        let alone = fixture.directory </> "one $HOME word;"
+        Bytes.writeFile alone "#!/bin/sh\nprintf '%s:%s\\n' \"$#\" \"$0\"\n"
+        File.setFileMode alone 0o700
+        single <- Tmux.runProgram server (options alone [])
+        single.programExit @?= Program.ProgramExited 0
+        assertBool ("a one-element argv changed: " <> show single.programOutput.screenBytes)
+          (Bytes.pack ("0:" <> alone <> "\n") `Bytes.isPrefixOf` single.programOutput.screenBytes)
+        borrowedOnly server
+  , testCase "an exit wait runs no tmux command until its pane dies, and an immediate exit is observed" $
+      Fixture.withFixture $ \fixture -> do
+        let wrapper = fixture.directory </> "logging-client"
+            calls = fixture.directory </> "client-calls"
+            shellWord value = "'" <> concatMap (\character -> if character == '\'' then "'\\''" else [character]) value <> "'"
+        Bytes.writeFile calls ""
+        Bytes.writeFile wrapper (Bytes.pack ("#!/bin/sh\nprintf '%s\\n' \"$*\" >> " <> shellWord calls
+          <> "\nexec " <> shellWord fixture.executable <> " \"$@\"\n"))
+        File.setFileMode wrapper 0o700
+        Tmux.withServer ((config fixture) {Tmux.executable = Os.fromBytestring (Bytes.pack wrapper)}) $ \server -> do
+          Tmux.withProgram server (options "/bin/sh" ["-c", "IFS= read -r line; exit 7"]) $ \program -> do
+            armed <- Bytes.readFile calls
+            assertBool ("no pane-died waiter was armed: " <> show armed)
+              (any (\call -> "wait-for -E -F" `Bytes.isInfixOf` call && "pane-died" `Bytes.isSuffixOf` call) (Bytes.lines armed))
+            Program.waitProgramFor 0.25 program >>= (@?= Nothing)
+            waited <- Bytes.readFile calls
+            assertBool ("the wait ran tmux: " <> show (Bytes.drop (Bytes.length armed) waited)) (waited == armed)
+            withAsync (Program.waitProgram program) $ \observer -> do
+              Program.sendProgramInput program "exit\n"
+              bounded (wait observer) >>= (@?= Program.ProgramExited 7)
+          Tmux.withProgram server (options "/bin/false" []) $ \program ->
+            bounded (Program.waitProgram program) >>= (@?= Program.ProgramExited 1)
+          borrowedOnly server
   , testCase "strict cwd and failed exec differ from application exit 127" $
       withServer $ \_ server -> do
         missingCwd <- Tmux.runProgram server (options "/bin/true" [])

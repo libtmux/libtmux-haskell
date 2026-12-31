@@ -7,7 +7,6 @@ module LibTmux.Internal.Capabilities
   , supports, breakPaneDefaultNameQuirk, capabilityManifest, haskellCapabilityManifest
   ) where
 
-import Data.Maybe (mapMaybe)
 import Data.Text (Text)
 import Data.Text qualified as Text
 import LibTmux.Internal.Version (TmuxVersion, mkRelease, renderVersion)
@@ -54,10 +53,7 @@ capabilityRegistry = map capabilityInfo [minBound .. maxBound]
 
 -- | The authoritative requirement for an operation.
 capabilityInfo :: Capability -> CapabilityInfo
-capabilityInfo = fst . registryEntry
-
-registryEntry :: Capability -> (CapabilityInfo, Maybe Text)
-registryEntry selected = case selected of
+capabilityInfo selected = case selected of
   ManagedPrograms -> program "program-execution" ["withProgram", "runProgram", "terminateProgram"] ["new-session", "wait-for -E"]
   ProgramInput -> program "program-input" ["sendProgramInput"] ["send-keys -H", "wait-for -E"]
   RenderedScreen -> program "program-screen" ["readProgramScreen"] ["capture-pane", "save-buffer", "wait-for -E"]
@@ -67,8 +63,51 @@ registryEntry selected = case selected of
   ControlNotifications -> entry "control-notifications" (mkRelease 3 2 Nothing) Refuse ["withControl", "waitForPane", "waitForPaneState"] ["attach-session -f"]
   where
     program key = entry key (mkRelease 3 8 Nothing) Refuse
-    entry key minimumRelease policy publicApis nativeCommands =
-      (CapabilityInfo selected key minimumRelease policy publicApis nativeCommands, Nothing)
+    entry = CapabilityInfo selected
+
+-- | One claim in the shared @libtmux-capabilities/1@ vocabulary.
+data SharedClaim = SharedClaim
+  { identifier :: !Text
+  , name :: !Text
+  , summary :: !Text
+  , since :: !TmuxVersion
+  , handling :: !CapabilityHandling
+  , refusal :: !Text
+  , apis :: ![Text]
+  , commands :: ![(Text, [Text])]
+  }
+
+-- | The shared claims this port publishes. Each takes its release and
+-- handling from the registry rows its refusals read, so a claim cannot name
+-- another release than the one the library checks.
+sharedClaims :: [SharedClaim]
+sharedClaims =
+  [ claimed "program-argv" "Literal program arguments"
+      "Start a program from an executable and literal arguments, a lone executable included, with no shell reading them."
+      ManagedPrograms []
+      ["LibTmux.Program.programOptions", "LibTmux.Server.withProgram", "LibTmux.Server.runProgram"]
+      [("new-session", [])]
+  , gated "program-owned" "Owned programs"
+      "Run a program in a session the call creates, wait for its exit status or signal, read a bounded screen, end it on request and remove only what the call created."
+      ManagedPrograms [ProgramInput, RenderedScreen, ProgramExitEvents]
+      [("wait-for", ["-E", "-F", "-l", "-w"])]
+  , gated "pane-exit-event" "Pane exit events"
+      "Wait for an owned program's pane to exit through an event waiter armed before the program starts, with no timer and no hook."
+      ProgramExitEvents [] [("wait-for", ["-E", "-F", "-l"])]
+  ]
+  where
+    -- A claim that lists every operation of its registry rows.
+    gated key title sentence primary others = claimed key title sentence primary others
+      (concatMap (map exported . (.apis) . capabilityInfo) (primary : others))
+    claimed key title sentence primary others =
+      let info = capabilityInfo primary
+      in SharedClaim key title sentence (foldr (max . (.since) . capabilityInfo) info.since others)
+           info.handling "LibTmux.Capabilities.CapabilityUnavailable"
+    -- Registry rows name an operation alone; the shared manifest adds the
+    -- module that exports it.
+    exported operation
+      | operation `elem` ["withProgram", "runProgram"] = "LibTmux.Server." <> operation
+      | otherwise = "LibTmux.Program." <> operation
 
 -- | Whether this complete operation is available. This is a version check;
 -- host process-group support and endpoint liveness are checked separately.
@@ -82,17 +121,38 @@ breakPaneDefaultNameQuirk :: Capabilities -> Bool
 breakPaneDefaultNameQuirk available =
   daemonVersion available == mkRelease 3 7 Nothing
 
--- | The shared @libtmux-capabilities/1@ projection of the runtime registry.
--- Its vocabulary currently names none of this port's gated operations, so
--- both claim arrays are empty. 'capabilityRegistry' still reports every
--- Haskell operation and 'supports' checks the connected daemon's release.
--- The unit suite checks the packaged @capabilities.json@ against this value.
+-- | The shared @libtmux-capabilities/1@ manifest: the admission floor and
+-- this port's claims in that vocabulary. 'capabilityRegistry' reports every
+-- Haskell operation, including the ones the shared vocabulary does not name,
+-- and 'supports' checks the connected daemon's release. The unit suite checks
+-- the packaged @capabilities.json@ against this value byte for byte.
 capabilityManifest :: Text
-capabilityManifest = "{\n  \"schema\": \"libtmux-capabilities/1\",\n  \"port\": \"haskell\",\n"
-  <> "  \"floor\": {\"minimum\": \"3.3a\"},\n  \"capabilities\": ["
-  <> Text.intercalate ", " shared <> "],\n  \"workarounds\": []\n}\n"
+capabilityManifest = Text.unlines
+  [ "{"
+  , "  \"schema\": \"libtmux-capabilities/1\","
+  , "  \"port\": \"haskell\","
+  , "  \"floor\": {\"minimum\": \"3.3a\"},"
+  , "  \"capabilities\": ["
+  , Text.intercalate ",\n" (map renderClaim sharedClaims)
+  , "  ],"
+  , "  \"workarounds\": []"
+  , "}"
+  ]
   where
-    shared = mapMaybe (snd . registryEntry . (.capability)) capabilityRegistry
+    renderClaim claim = Text.intercalate "\n"
+      [ "    {"
+      , "      \"id\": " <> quote claim.identifier <> ","
+      , "      \"name\": " <> quote claim.name <> ","
+      , "      \"summary\": " <> quote claim.summary <> ","
+      , "      \"since\": " <> quote (renderVersion claim.since) <> ","
+      , "      \"handling\": " <> quote (handlingText claim.handling) <> ","
+      , "      \"error\": " <> quote claim.refusal <> ","
+      , "      \"apis\": " <> array claim.apis <> ","
+      , "      \"commands\": [" <> Text.intercalate ", " (map renderCommand claim.commands) <> "]"
+      , "    }"
+      ]
+    renderCommand (command, flags) = "{\"command\": " <> quote command
+      <> (if null flags then "" else ", \"flags\": " <> array flags) <> "}"
 
 -- | Machine-readable JSON projection of the complete Haskell capability
 -- registry and release quirks. Unlike 'capabilityManifest' (the shared
@@ -119,10 +179,6 @@ haskellCapabilityManifest = Text.unlines
   , "}"
   ]
   where
-    quote value = "\"" <> Text.replace "\\" "\\\\" (Text.replace "\"" "\\\"" value) <> "\""
-    array values = "[" <> Text.intercalate ", " (map quote values) <> "]"
-    handlingText Refuse = "refuse"
-    handlingText Fallback = "fallback"
     renderCapability info = Text.intercalate "\n"
       [ "    {"
       , "      \"identifier\": " <> quote info.identifier <> ","
@@ -132,3 +188,13 @@ haskellCapabilityManifest = Text.unlines
       , "      \"commands\": " <> array info.commands
       , "    }"
       ]
+
+quote :: Text -> Text
+quote value = "\"" <> Text.replace "\\" "\\\\" (Text.replace "\"" "\\\"" value) <> "\""
+
+array :: [Text] -> Text
+array values = "[" <> Text.intercalate ", " (map quote values) <> "]"
+
+handlingText :: CapabilityHandling -> Text
+handlingText Refuse = "refuse"
+handlingText Fallback = "fallback"

@@ -373,6 +373,21 @@ tests = testGroup "public creation and pane relocation"
             links <- require (Tmux.linksForSession fresh alias.session)
             any (\link -> link.index == sourceIndex && link.window == base.window) links @?= not sole
 
+  , testCase "a direct command's space, dollar, trailing semicolon and empty arguments stay literal" $
+      withBase $ \fixture server base -> do
+        configured fixture ["set-option", "-g", "remain-on-exit", "on"]
+        withHook fixture "pane-died" "wait-for -S direct-argv" $ do
+          created <- Tmux.createWindow server (Creation.NextFree base.session) Creation.defaultWindowOptions
+            { Creation.windowProcess = Creation.DirectCommand (Os.fromBytestring "/usr/bin/printf")
+                (fmap Os.fromBytestring ("[%s]\\n" :| ["two words", "$HOME", "tail;", ""])) }
+          flip finally (void (Fixture.command fixture ["kill-pane", "-t", paneTarget created.pane])) $ do
+            bounded (configured fixture ["wait-for", "direct-argv"])
+            -- The dead-pane notice scrolls the first line into history.
+            (code, screen, errors) <- Fixture.command fixture
+              ["capture-pane", "-p", "-S", "-", "-t", paneTarget created.pane]
+            (code, errors) @?= (ExitSuccess, "")
+            assertBool ("argv changed: " <> show screen)
+              ("[two words]\n[$HOME]\n[tail;]\n[]\n" `Lazy.isPrefixOf` screen)
   ]
 
 windowOptions :: Creation.WindowOptions
