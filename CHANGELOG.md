@@ -191,6 +191,10 @@
 - Cleanup removes a Program's private directory in `/tmp` when the bootstrap
   opens its gate after cleanup removed the pipe. It left the directory behind
   and failed with `Directory not empty`. ([#132])
+- A refused `readProgramScreen` or `sendProgramInput` no longer blocks the
+  next ones: a read works again once a resized window has its size back. The
+  first refusal made every later read and input on the `Program` raise
+  `OperationFailed ResourceLimit`. ([#132])
 - Align `breakPaneDefaultNameQuirk` wording across `Capabilities`,
   `docs/capabilities-haskell.json`, and `docs/capabilities.md` with
   `Command.hs`, check `knownEnd` before `evalPredicate` in `waitForPane`'s

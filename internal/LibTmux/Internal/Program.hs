@@ -540,7 +540,7 @@ transfer program live action = mask $ \restore -> do
           Right () -> promote >> restore (closeObserver program previous) >> ensureGeneration program
           Left failure@(ExceptionWithContext _ problem) -> do
             case fromException problem of
-              Just (MutationAppliedWithErrors _) -> promote
+              Just (MutationAppliedWithErrors _) -> promote >> restore (closeObserver program previous)
               _ -> pure ()
             rethrowIO failure
   run `finally` atomically (writeTVar program.handoff False)

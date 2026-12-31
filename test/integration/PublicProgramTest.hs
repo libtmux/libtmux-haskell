@@ -420,9 +420,10 @@ applications = testGroup "enabled application operations"
             [value] -> pure (Text.unpack (Tmux.renderSessionId (Tmux.sessionId value.ref)))
             _ -> fail "owned application session was not unique"
           configured fixture ["resize-window", "-t", session <> ":", "-x", "501", "-y", "201"]
-          try @Tmux.TmuxException (Program.readProgramScreen program) >>= \case
-            Left (Tmux.MutationAppliedWithErrors _) -> pure ()
-            _ -> assertFailure "capture ignored the changed terminal bounds"
+          refusedOnly "a capture of changed terminal bounds" (Program.readProgramScreen program)
+          configured fixture ["resize-window", "-t", session <> ":", "-x", "80", "-y", "24"]
+          Program.sendProgramInput program "after refusals\n"
+          () <$ shown program "after refusals"
         (code, buffers, errors) <- Fixture.command fixture ["list-buffers", "-F", "#{buffer_name}"]
         (code, buffers, errors) @?= (ExitSuccess, "", "")
         borrowedOnly server
@@ -796,6 +797,15 @@ paneDied fixture target = bounded poll
   where
     poll = Fixture.command fixture ["display-message", "-p", "-t", target, "#{pane_dead}"] >>= \(_, dead, _) ->
       if dead == "1\n" then pure () else threadDelay 10000 >> poll
+
+-- More refusals than a Program has event observers. Each keeps its own error.
+refusedOnly :: String -> IO a -> IO ()
+refusedOnly name action = do
+  answers <- forM [1 .. 8 :: Int] (const (try @Tmux.TmuxException action))
+  forM_ answers $ \case
+    Left (Tmux.MutationAppliedWithErrors _) -> pure ()
+    Left problem -> assertFailure (name <> " raised " <> show problem)
+    Right _ -> assertFailure (name <> " was accepted")
 
 -- Read the screen of a running program until it shows the text.
 shown :: Program.Program -> Bytes.ByteString -> IO Program.ProgramScreen

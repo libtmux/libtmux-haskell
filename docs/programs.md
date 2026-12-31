@@ -220,15 +220,16 @@ queue as the operation. An external respawn refuses the stale operation. An
 uncertain submitted input is never replayed. Capture uses an owned named buffer
 and bounded local spool; tmux hook stdout cannot become application output.
 The native capture guard requires the configured geometry before allocating
-its buffer. An external resize raises a mutation refusal; owning cleanup still
-works. The selected history and screen cover at most one million cells, with
-at most 32 bytes per cell in released tmux 3.8. Returned bytes have the separate
-`outputLimit` bound. stdout and stderr share the PTY. Capture may clip bytes
-inside a UTF-8 sequence; the result is a `ByteString` with an exact omission
-count. The snapshot is `capture-pane -J` from the retained history down, with
-no `-e`: text without the escape sequences that set colour or attributes,
-wrapped lines joined, and one line for each row of the screen, empty rows
-included.
+its buffer. An external resize raises a mutation refusal, reads work again once
+the size is back, and owning cleanup works either way. A refused read or input
+takes nothing from the calls after it. The selected history and screen cover at
+most one million cells, with at most 32 bytes per cell in released tmux 3.8.
+Returned bytes have the separate `outputLimit` bound. stdout and stderr share
+the PTY. Capture may clip bytes inside a UTF-8 sequence; the result is a
+`ByteString` with an exact omission count. The snapshot is `capture-pane -J`
+from the retained history down, with no `-e`: text without the escape sequences
+that set colour or attributes, wrapped lines joined, and one line for each row
+of the screen, empty rows included.
 
 The end of a program's output can be missing from the snapshot when the
 program exits right after writing. tmux marks the pane exited when it
