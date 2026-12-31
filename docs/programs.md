@@ -173,7 +173,11 @@ phases; normal application exit 127 is still `ProgramExited 127`.
 The combined argv, environment and cwd limit is 8192 bytes, with at most 4096
 argv entries and 4096 environment entries. Invalid inputs refuse before
 application creation. Options have no `Show` instance because they may contain
-credentials.
+credentials. That keeps them out of logs, not off the host: the argv and each
+`NAME=value` override are arguments of the tmux client that creates the
+session and of the Bash bootstrap until it execs, and the overrides are also
+arguments of the preflight Bash. Linux shows a process's arguments to other
+local users in `/proc/<pid>/cmdline` unless procfs is mounted with `hidepid`.
 
 Environment names are ASCII shell identifiers. `_`, `SHLVL`, `POSIXLY_CORRECT`,
 `BASH_COMPAT`, `LIBTMUX_PROGRAM_TOKEN` and the `__libtmux_` prefix are reserved.
