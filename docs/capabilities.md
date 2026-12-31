@@ -80,7 +80,10 @@ check for `break-pane` in `LibTmux.Capabilities`. `ExactBufferDelete` gates `del
 requested name is absent.
 
 The unit suite compares the generated manifest byte for byte. The integration
-suite checks daemon-bound discovery and Program refusal before effects.
+suite checks daemon-bound discovery and Program refusal before effects. CI
+runs that refusal on tmux 3.3a. On 3.7c, the newest release below 3.8, it has
+only been run by hand
+([issue 135](https://github.com/libtmux/libtmux-haskell/issues/135)).
 Old-daemon lanes independently observe the actual releases 3.0a, 3.1c, 3.2a
 and 3.3, then verify refusal, untouched resources and configured hooks.
 The 3.0a daemon rejects the 3.3a client's wire protocol before a version query;
