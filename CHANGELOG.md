@@ -185,11 +185,23 @@
   `ProgramCleanupIncomplete` or `MutationTimedOut`. Match
   `ProgramObservationLost` where a handler matched one of those (alpha
   breaking change). ([#132])
+- `waitProgram`, `runProgram` and `terminateProgram` return the exit of a
+  program whose child keeps writing to the terminal. They waited for the child,
+  and `terminateProgram` raised `ProgramCleanupIncomplete`. They still wait for
+  a `pipe-pane` command that is behind, for at most 30 seconds. ([#132])
+- Cleanup that has begun finishes when an exception or a `timeout` reaches
+  `withProgram`, `runProgram` or `resumeProgramCleanup`. It stopped there and
+  could leave the pane, the program, descriptors and threads. ([#132])
+- `readProgramScreen` and `runProgram` work on a server with
+  `pane-border-status` or `pane-scrollbars`. They raised
+  `MutationAppliedWithErrors`, because the pane is smaller than `columns` by
+  `rows`. ([#132])
 - A cancelled start, `readProgramScreen`, `sendProgramInput` or `waitProgram`
-  gives its tmux request up. Later calls on the same `Program` raised
-  `OperationFailed ResourceLimit` or `MutationTimedOut`, and closing could
-  leave a `ProgramRecovery` that no `resumeProgramCleanup` cleared, with the
-  session and a directory in `/tmp`. ([#132])
+  gives its tmux request up, also when more exceptions follow. Later calls on
+  the same `Program` raised `OperationFailed ResourceLimit` or
+  `MutationTimedOut`, and closing could leave a `ProgramRecovery` that no
+  `resumeProgramCleanup` cleared, with the session and a directory in `/tmp`.
+  ([#132])
 - Closing a `Program` removes its own pane by ID, also when the session holds
   other panes or another client has moved the pane. Other panes stay, and they
   keep the session. Closing raised with a `ProgramRecovery` and left the
@@ -206,8 +218,9 @@
   process ID for such a pane. ([#132])
 - `historyTruncated` is `True` when earlier rows can be missing: once rows have
   left the retained history, after the history was cleared or rewrapped by a
-  new width, and on the alternate screen. It was mostly `False` after such a
-  loss. ([#132])
+  new width, on the alternate screen, on a server whose global `history-limit`
+  is 0, and while a child still writes after the program's exit. It was mostly
+  `False` after such a loss. ([#132])
 - `withProgram` and `runProgram` start beside the panes and windows that a hook
   or another client brings into the new session, for example an
   `after-new-session` hook that splits a layout. Every such start was refused,
@@ -219,6 +232,10 @@
   capture entities read their replies past such notifications too. ([#132])
 - A start that a failing hook refuses leaves no `ProgramRecovery` behind when
   its pane ended by itself. ([#132])
+- A start or a `readProgramScreen` that fails by a hook raises
+  `MutationAppliedWithErrors` with the hook's message, also when a later hook of
+  the same event works. It then raised `OperationFailed InvalidCommandReply`.
+  ([#132])
 - A `Program` whose environment names a locale that is not installed starts.
   It raised `ProgramBootstrapUnavailable`. ([#132])
 - `terminateProgram` directly after the start returns `ProgramSignalled`. When
