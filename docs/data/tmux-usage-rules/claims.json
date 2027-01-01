@@ -1864,7 +1864,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:691",
+        "at": "internal/LibTmux/Internal/Command.hs:692",
         "has": [
           "withOperand (target \"rename-session\""
         ]
@@ -2005,7 +2005,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:691",
+        "at": "internal/LibTmux/Internal/Command.hs:692",
         "has": [
           "withOperand (target \"rename-session\""
         ]
@@ -2146,7 +2146,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:694",
+        "at": "internal/LibTmux/Internal/Command.hs:695",
         "has": [
           "withOperand (target \"rename-window\""
         ]
@@ -2287,7 +2287,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:694",
+        "at": "internal/LibTmux/Internal/Command.hs:695",
         "has": [
           "withOperand (target \"rename-window\""
         ]
@@ -2428,7 +2428,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:697",
+        "at": "internal/LibTmux/Internal/Command.hs:698",
         "has": [
           "withOperand (target \"select-pane\""
         ]
@@ -2569,7 +2569,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:697",
+        "at": "internal/LibTmux/Internal/Command.hs:698",
         "has": [
           "withOperand (target \"select-pane\""
         ]
@@ -2710,7 +2710,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:699",
+        "at": "internal/LibTmux/Internal/Command.hs:700",
         "has": [
           "Right (target \"kill-session\""
         ]
@@ -2851,7 +2851,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:699",
+        "at": "internal/LibTmux/Internal/Command.hs:700",
         "has": [
           "Right (target \"kill-session\""
         ]
@@ -2992,7 +2992,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:700",
+        "at": "internal/LibTmux/Internal/Command.hs:701",
         "has": [
           "Right (target \"kill-window\""
         ]
@@ -3133,7 +3133,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:700",
+        "at": "internal/LibTmux/Internal/Command.hs:701",
         "has": [
           "Right (target \"kill-window\""
         ]
@@ -3274,7 +3274,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:701",
+        "at": "internal/LibTmux/Internal/Command.hs:702",
         "has": [
           "Right (target \"kill-pane\""
         ]
@@ -3415,7 +3415,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:701",
+        "at": "internal/LibTmux/Internal/Command.hs:702",
         "has": [
           "Right (target \"kill-pane\""
         ]
@@ -3556,7 +3556,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:786",
+        "at": "internal/LibTmux/Internal/Command.hs:787",
         "has": [
           "literalArguments \"pane.input\" (target \"send-keys\""
         ]
@@ -3697,7 +3697,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:786",
+        "at": "internal/LibTmux/Internal/Command.hs:787",
         "has": [
           "literalArguments \"pane.input\" (target \"send-keys\""
         ]
@@ -3838,7 +3838,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:705",
+        "at": "internal/LibTmux/Internal/Command.hs:706",
         "has": [
           "pure [\"link-window\", \"-d\", \"-s\", from, \"-t\", to]"
         ]
@@ -3979,7 +3979,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:705",
+        "at": "internal/LibTmux/Internal/Command.hs:706",
         "has": [
           "pure [\"link-window\", \"-d\", \"-s\", from, \"-t\", to]"
         ]
@@ -4120,7 +4120,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:708",
+        "at": "internal/LibTmux/Internal/Command.hs:709",
         "has": [
           "pure [\"unlink-window\", \"-t\", slot]"
         ]
@@ -4261,7 +4261,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:708",
+        "at": "internal/LibTmux/Internal/Command.hs:709",
         "has": [
           "pure [\"unlink-window\", \"-t\", slot]"
         ]
@@ -4402,7 +4402,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:711",
+        "at": "internal/LibTmux/Internal/Command.hs:712",
         "has": [
           "pure [\"select-window\", \"-t\", slot]"
         ]
@@ -4543,7 +4543,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:711",
+        "at": "internal/LibTmux/Internal/Command.hs:712",
         "has": [
           "pure [\"select-window\", \"-t\", slot]"
         ]
@@ -4684,7 +4684,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:714",
+        "at": "internal/LibTmux/Internal/Command.hs:715",
         "has": [
           "pure [\"select-pane\", \"-t\", slot]"
         ]
@@ -4825,7 +4825,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:714",
+        "at": "internal/LibTmux/Internal/Command.hs:715",
         "has": [
           "pure [\"select-pane\", \"-t\", slot]"
         ]
@@ -4966,7 +4966,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:723",
+        "at": "internal/LibTmux/Internal/Command.hs:724",
         "has": [
           "pure [\"select-layout\", \"-t\", slot, \"--\", name]"
         ]
@@ -5107,7 +5107,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:723",
+        "at": "internal/LibTmux/Internal/Command.hs:724",
         "has": [
           "pure [\"select-layout\", \"-t\", slot, \"--\", name]"
         ]
@@ -5248,7 +5248,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:730",
+        "at": "internal/LibTmux/Internal/Command.hs:731",
         "has": [
           "literalArguments \"environment\" ([\"set-environment\"]"
         ]
@@ -5389,7 +5389,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:730",
+        "at": "internal/LibTmux/Internal/Command.hs:731",
         "has": [
           "literalArguments \"environment\" ([\"set-environment\"]"
         ]
@@ -5530,7 +5530,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:730",
+        "at": "internal/LibTmux/Internal/Command.hs:731",
         "has": [
           "literalArguments \"environment\" ([\"set-environment\"]"
         ]
@@ -5671,7 +5671,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:730",
+        "at": "internal/LibTmux/Internal/Command.hs:731",
         "has": [
           "literalArguments \"environment\" ([\"set-environment\"]"
         ]
@@ -5812,7 +5812,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:730",
+        "at": "internal/LibTmux/Internal/Command.hs:731",
         "has": [
           "literalArguments \"environment\" ([\"set-environment\"]"
         ]
@@ -5953,7 +5953,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:730",
+        "at": "internal/LibTmux/Internal/Command.hs:731",
         "has": [
           "literalArguments \"environment\" ([\"set-environment\"]"
         ]
@@ -6094,7 +6094,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:756",
+        "at": "internal/LibTmux/Internal/Command.hs:757",
         "has": [
           "(target \"resize-pane\" (Id.renderPaneId ident) <>)"
         ]
@@ -6235,7 +6235,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:756",
+        "at": "internal/LibTmux/Internal/Command.hs:757",
         "has": [
           "(target \"resize-pane\" (Id.renderPaneId ident) <>)"
         ]
@@ -6376,7 +6376,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:770",
+        "at": "internal/LibTmux/Internal/Command.hs:771",
         "has": [
           "(target \"resize-window\" (Id.renderWindowId ident) <>)"
         ]
@@ -6517,7 +6517,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:770",
+        "at": "internal/LibTmux/Internal/Command.hs:771",
         "has": [
           "(target \"resize-window\" (Id.renderWindowId ident) <>)"
         ]
@@ -6658,7 +6658,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:733",
+        "at": "internal/LibTmux/Internal/Command.hs:734",
         "has": [
           "SetOptionValue value -> (\"set-option\", [], [name, value])"
         ]
@@ -6799,7 +6799,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:733",
+        "at": "internal/LibTmux/Internal/Command.hs:734",
         "has": [
           "SetOptionValue value -> (\"set-option\", [], [name, value])"
         ]
@@ -6940,7 +6940,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:734",
+        "at": "internal/LibTmux/Internal/Command.hs:735",
         "has": [
           "UnsetOptionValue -> (\"set-option\", [\"-u\"], [name])"
         ]
@@ -7081,7 +7081,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:734",
+        "at": "internal/LibTmux/Internal/Command.hs:735",
         "has": [
           "UnsetOptionValue -> (\"set-option\", [\"-u\"], [name])"
         ]
@@ -7222,7 +7222,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:741",
+        "at": "internal/LibTmux/Internal/Command.hs:742",
         "has": [
           "(\"set-hook\", [], [name <> \"[\" <> Ascii.pack (show index) <> \"]\", source])"
         ]
@@ -7363,7 +7363,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:741",
+        "at": "internal/LibTmux/Internal/Command.hs:742",
         "has": [
           "(\"set-hook\", [], [name <> \"[\" <> Ascii.pack (show index) <> \"]\", source])"
         ]
@@ -7504,7 +7504,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:742",
+        "at": "internal/LibTmux/Internal/Command.hs:743",
         "has": [
           "UnsetHookEntry -> (\"set-hook\", [\"-u\"], [name])"
         ]
@@ -7645,7 +7645,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:742",
+        "at": "internal/LibTmux/Internal/Command.hs:743",
         "has": [
           "UnsetHookEntry -> (\"set-hook\", [\"-u\"], [name])"
         ]
@@ -7786,7 +7786,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:752",
+        "at": "internal/LibTmux/Internal/Command.hs:753",
         "has": [
           "(target \"paste-buffer\" (Id.renderPaneId pane)"
         ]
@@ -7927,7 +7927,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:752",
+        "at": "internal/LibTmux/Internal/Command.hs:753",
         "has": [
           "(target \"paste-buffer\" (Id.renderPaneId pane)"
         ]
@@ -7966,7 +7966,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:1044",
+        "at": "internal/LibTmux/Internal/Command.hs:1045",
         "has": [
           "literalArguments \"pane.key\" [\"list-keys\", \"-T\", keyProbeTable nonce, \"--\"] [operand]"
         ]
@@ -8104,7 +8104,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:1044",
+        "at": "internal/LibTmux/Internal/Command.hs:1045",
         "has": [
           "literalArguments \"pane.key\" [\"list-keys\", \"-T\", keyProbeTable nonce, \"--\"] [operand]"
         ]
@@ -8242,7 +8242,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:623",
+        "at": "internal/LibTmux/Internal/Command.hs:624",
         "has": [
           "pure ([\"capture-pane\", \"-p\", \"-t\""
         ]
@@ -8378,7 +8378,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:623",
+        "at": "internal/LibTmux/Internal/Command.hs:624",
         "has": [
           "pure ([\"capture-pane\", \"-p\", \"-t\""
         ]
@@ -8652,7 +8652,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:930",
+        "at": "internal/LibTmux/Internal/Command.hs:931",
         "has": [
           "([\"show-environment\"] <> environmentScope scope <> visibilityFlag visibility <> [\"--\"]) [name]"
         ]
@@ -8889,7 +8889,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:935",
+        "at": "internal/LibTmux/Internal/Command.hs:936",
         "has": [
           "ReadScalar effective -> (\"show-options\", [\"-v\"] <> [\"-A\" | effective])"
         ]
@@ -9030,7 +9030,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:937",
+        "at": "internal/LibTmux/Internal/Command.hs:938",
         "has": [
           "ReadHookListing -> (\"show-hooks\", [])"
         ]
@@ -9171,7 +9171,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:744",
+        "at": "internal/LibTmux/Internal/Command.hs:745",
         "has": [
           "LoadBuffer name file -> bufferTransfer \"load-buffer\" name file"
         ]
@@ -9312,7 +9312,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:744",
+        "at": "internal/LibTmux/Internal/Command.hs:745",
         "has": [
           "LoadBuffer name file -> bufferTransfer \"load-buffer\" name file"
         ]
@@ -9447,7 +9447,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:745",
+        "at": "internal/LibTmux/Internal/Command.hs:746",
         "has": [
           "SaveBuffer name file -> bufferTransfer \"save-buffer\" name file"
         ]
@@ -9475,7 +9475,7 @@
         "within": "withOwnedProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:361",
+        "at": "internal/LibTmux/Internal/Program.hs:379",
         "has": [
           "(restore (Create.performCreation P.defaultHooks program.duration program.runtime handle program.clientExecutable options))"
         ]
@@ -9628,13 +9628,13 @@
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:380",
+        "at": "internal/LibTmux/Internal/Program.hs:404",
         "has": [
           "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
+        "at": "internal/LibTmux/Internal/Program.hs:786",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -9748,7 +9748,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:885",
+        "at": "internal/LibTmux/Internal/Command.hs:886",
         "has": [
           "ProgramRemain pane -> [\"set-option\""
         ]
@@ -9769,13 +9769,13 @@
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:380",
+        "at": "internal/LibTmux/Internal/Program.hs:404",
         "has": [
           "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
+        "at": "internal/LibTmux/Internal/Program.hs:786",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -9889,9 +9889,150 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:889",
+        "at": "internal/LibTmux/Internal/Command.hs:890",
         "has": [
           "[\"resize-window\", \"-t\""
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Server#v:withProgram",
+    "command": "resize-pane",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Core.hs:331",
+        "has": [
+          "Program.withOwnedProgram handle executable available"
+        ],
+        "in": "LibTmux.Server#v:withProgram"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:404",
+        "has": [
+          "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:786",
+        "has": [
+          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:664",
+        "has": [
+          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:933",
+        "has": [
+          "arguments <- Command.compileProgramMutation nonce command"
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
+        "has": [
+          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:865",
+        "has": [
+          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:1091",
+        "has": [
+          "ProgramGeometry {} -> [arguments, [\"resize-pane\", \"-t\", target]"
         ]
       }
     ]
@@ -9910,7 +10051,7 @@
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:450",
+        "at": "internal/LibTmux/Internal/Program.hs:477",
         "has": [
           "let args = [\"wait-for\", \"-E\", \"-F\", predicate, event]"
         ]
@@ -10000,13 +10141,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:827",
+        "at": "internal/LibTmux/Internal/Program.hs:864",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:833",
+        "at": "internal/LibTmux/Internal/Program.hs:870",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -10034,14 +10175,14 @@
         "within": "withOwnedProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:368",
+        "at": "internal/LibTmux/Internal/Program.hs:386",
         "has": [
           "state <- readState program"
         ],
-        "within": "setup"
+        "within": "launch"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:679",
+        "at": "internal/LibTmux/Internal/Program.hs:701",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -10177,7 +10318,7 @@
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:791",
+        "at": "internal/LibTmux/Internal/Program.hs:816",
         "has": [
           "completed <- inspectNativeAny program [\"has-session\", \"-t\""
         ]
@@ -10267,26 +10408,146 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:827",
+        "at": "internal/LibTmux/Internal/Program.hs:864",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:833",
+        "at": "internal/LibTmux/Internal/Program.hs:870",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
       }
     ],
     "conditional": true,
-    "when": "when an owned creation receipt was retained",
+    "when": "when removing the owned pane failed",
     "incidental": true
   },
   {
     "port": "haskell",
     "symbol": "LibTmux.Server#v:withProgram",
-    "command": "kill-session",
+    "command": "list-panes",
+    "scope": "server",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Core.hs:331",
+        "has": [
+          "Program.withOwnedProgram handle executable available"
+        ],
+        "in": "LibTmux.Server#v:withProgram"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:830",
+        "has": [
+          "listed <- inspectNative program [\"list-panes\", \"-a\""
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:864",
+        "has": [
+          "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:870",
+        "has": [
+          "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
+        ]
+      }
+    ],
+    "conditional": true,
+    "when": "when a cancelled creation returned no receipt",
+    "incidental": true
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Server#v:withProgram",
+    "command": "kill-pane",
     "scope": null,
     "evidence": [
       {
@@ -10297,13 +10558,13 @@
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:739",
+        "at": "internal/LibTmux/Internal/Program.hs:754",
         "has": [
-          "(mutation program (C.ProgramGuarded identity previous.clientName False (C.ProgramKillSession session)))"
+          "(void (mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane))))"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
+        "at": "internal/LibTmux/Internal/Program.hs:786",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -10417,14 +10678,14 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:896",
+        "at": "internal/LibTmux/Internal/Command.hs:897",
         "has": [
-          "ProgramKillSession session -> [\"kill-session\""
+          "ProgramKillPane pane -> [\"kill-pane\""
         ]
       }
     ],
     "conditional": true,
-    "when": "when the owned session still exists"
+    "when": "when a pane was created"
   },
   {
     "port": "haskell",
@@ -10440,1689 +10701,13 @@
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:741",
+        "at": "internal/LibTmux/Internal/Program.hs:756",
         "has": [
           "readIORef program.buffers >>= mapM_ (deleteBuffer program)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
-        "has": [
-          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:664",
-        "has": [
-          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:933",
-        "has": [
-          "arguments <- Command.compileProgramMutation nonce command"
-        ]
-      },
-      {
-        "at": "cbits/process.c:133",
-        "has": [
-          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
-        "has": [
-          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
-        "has": [
-          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
-        "has": [
-          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:107",
-        "has": [
-          "N.launch N.waitChild"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:248",
-        "has": [
-          "native <- prepared.startPrepared"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:245",
-        "has": [
-          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:246",
-        "has": [
-          "Just backend -> backend.prepareBackend ticket.allocation spec"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
-        "has": [
-          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:294",
-        "has": [
-          "mapM_ (P.bindBackend pool) runtime.backend"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
-        "has": [
-          "pointer <- cPrepare file argv environment cwd"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
-        "has": [
-          "send domain 10 key pointer (-1)"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:343",
-        "has": [
-          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:317",
-        "has": [
-          "rc = R3(SYS_execve, file, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
-        "has": [
-          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:865",
-        "has": [
-          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Command.hs:893",
-        "has": [
-          "ProgramDeleteBuffer buffer -> [\"delete-buffer\""
-        ]
-      }
-    ],
-    "conditional": true,
-    "when": "when a captured buffer remains owned"
-  },
-  {
-    "port": "haskell",
-    "symbol": "LibTmux.Server#v:runProgram",
-    "command": "new-session",
-    "scope": null,
-    "evidence": [
-      {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
-        "has": [
-          "Program.runOwnedProgram handle executable available"
-        ],
-        "in": "LibTmux.Server#v:runProgram"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:255",
-        "has": [
-          "setup program"
-        ],
-        "within": "withOwnedProgram"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:361",
-        "has": [
-          "(restore (Create.performCreation P.defaultHooks program.duration program.runtime handle program.clientExecutable options))"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Creation.hs:61",
-        "has": [
-          "performCommandCreation hooks duration runtime server executable (C.NewSession options)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Creation.hs:94",
-        "has": [
-          "M.performRequest duration runtime server submit decode"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Creation.hs:77",
-        "has": [
-          "(R.createWith hooks left runtime server context command) retain"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:722",
-        "has": [
-          "(startNative (Create context command journal) hooks duration runtime client context.file ScalarRead)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:956",
-        "has": [
-          "arguments <- Command.compileCreation nonce command"
-        ]
-      },
-      {
-        "at": "cbits/process.c:133",
-        "has": [
-          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
-        "has": [
-          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
-        "has": [
-          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
-        "has": [
-          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:107",
-        "has": [
-          "N.launch N.waitChild"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:248",
-        "has": [
-          "native <- prepared.startPrepared"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:245",
-        "has": [
-          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:246",
-        "has": [
-          "Just backend -> backend.prepareBackend ticket.allocation spec"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
-        "has": [
-          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:294",
-        "has": [
-          "mapM_ (P.bindBackend pool) runtime.backend"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
-        "has": [
-          "pointer <- cPrepare file argv environment cwd"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
-        "has": [
-          "send domain 10 key pointer (-1)"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:343",
-        "has": [
-          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:317",
-        "has": [
-          "rc = R3(SYS_execve, file, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
-        "has": [
-          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:865",
-        "has": [
-          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Command.hs:238",
-        "has": [
-          "[\"new-session\", \"-d\", \"-P\", \"-F\", sessionCreationFormat nonce]"
-        ]
-      }
-    ]
-  },
-  {
-    "port": "haskell",
-    "symbol": "LibTmux.Server#v:runProgram",
-    "command": "set-option",
-    "scope": null,
-    "evidence": [
-      {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
-        "has": [
-          "Program.runOwnedProgram handle executable available"
-        ],
-        "in": "LibTmux.Server#v:runProgram"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:380",
-        "has": [
-          "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
-        "has": [
-          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:664",
-        "has": [
-          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:933",
-        "has": [
-          "arguments <- Command.compileProgramMutation nonce command"
-        ]
-      },
-      {
-        "at": "cbits/process.c:133",
-        "has": [
-          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
-        "has": [
-          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
-        "has": [
-          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
-        "has": [
-          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:107",
-        "has": [
-          "N.launch N.waitChild"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:248",
-        "has": [
-          "native <- prepared.startPrepared"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:245",
-        "has": [
-          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:246",
-        "has": [
-          "Just backend -> backend.prepareBackend ticket.allocation spec"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
-        "has": [
-          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:294",
-        "has": [
-          "mapM_ (P.bindBackend pool) runtime.backend"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
-        "has": [
-          "pointer <- cPrepare file argv environment cwd"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
-        "has": [
-          "send domain 10 key pointer (-1)"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:343",
-        "has": [
-          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:317",
-        "has": [
-          "rc = R3(SYS_execve, file, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
-        "has": [
-          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:865",
-        "has": [
-          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Command.hs:885",
-        "has": [
-          "ProgramRemain pane -> [\"set-option\""
-        ]
-      }
-    ]
-  },
-  {
-    "port": "haskell",
-    "symbol": "LibTmux.Server#v:runProgram",
-    "command": "resize-window",
-    "scope": null,
-    "evidence": [
-      {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
-        "has": [
-          "Program.runOwnedProgram handle executable available"
-        ],
-        "in": "LibTmux.Server#v:runProgram"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:380",
-        "has": [
-          "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
-        "has": [
-          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:664",
-        "has": [
-          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:933",
-        "has": [
-          "arguments <- Command.compileProgramMutation nonce command"
-        ]
-      },
-      {
-        "at": "cbits/process.c:133",
-        "has": [
-          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
-        "has": [
-          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
-        "has": [
-          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
-        "has": [
-          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:107",
-        "has": [
-          "N.launch N.waitChild"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:248",
-        "has": [
-          "native <- prepared.startPrepared"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:245",
-        "has": [
-          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:246",
-        "has": [
-          "Just backend -> backend.prepareBackend ticket.allocation spec"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
-        "has": [
-          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:294",
-        "has": [
-          "mapM_ (P.bindBackend pool) runtime.backend"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
-        "has": [
-          "pointer <- cPrepare file argv environment cwd"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
-        "has": [
-          "send domain 10 key pointer (-1)"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:343",
-        "has": [
-          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:317",
-        "has": [
-          "rc = R3(SYS_execve, file, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
-        "has": [
-          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:865",
-        "has": [
-          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Command.hs:889",
-        "has": [
-          "[\"resize-window\", \"-t\""
-        ]
-      }
-    ]
-  },
-  {
-    "port": "haskell",
-    "symbol": "LibTmux.Server#v:runProgram",
-    "command": "wait-for",
-    "scope": null,
-    "evidence": [
-      {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
-        "has": [
-          "Program.runOwnedProgram handle executable available"
-        ],
-        "in": "LibTmux.Server#v:runProgram"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:450",
-        "has": [
-          "let args = [\"wait-for\", \"-E\", \"-F\", predicate, event]"
-        ]
-      },
-      {
-        "at": "cbits/process.c:133",
-        "has": [
-          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
-        "has": [
-          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
-        "has": [
-          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
-        "has": [
-          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:107",
-        "has": [
-          "N.launch N.waitChild"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:248",
-        "has": [
-          "native <- prepared.startPrepared"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:245",
-        "has": [
-          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:246",
-        "has": [
-          "Just backend -> backend.prepareBackend ticket.allocation spec"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
-        "has": [
-          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:294",
-        "has": [
-          "mapM_ (P.bindBackend pool) runtime.backend"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
-        "has": [
-          "pointer <- cPrepare file argv environment cwd"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
-        "has": [
-          "send domain 10 key pointer (-1)"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:343",
-        "has": [
-          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:317",
-        "has": [
-          "rc = R3(SYS_execve, file, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:827",
-        "has": [
-          "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:833",
-        "has": [
-          "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
-        ]
-      }
-    ]
-  },
-  {
-    "port": "haskell",
-    "symbol": "LibTmux.Server#v:runProgram",
-    "command": "display-message",
-    "scope": null,
-    "evidence": [
-      {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
-        "has": [
-          "Program.runOwnedProgram handle executable available"
-        ],
-        "in": "LibTmux.Server#v:runProgram"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:255",
-        "has": [
-          "setup program"
-        ],
-        "within": "withOwnedProgram"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:368",
-        "has": [
-          "state <- readState program"
-        ],
-        "within": "setup"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:679",
-        "has": [
-          "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:793",
-        "has": [
-          "ReadEntityField (ProgramState _) ->"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:794",
-        "has": [
-          "framed \"#{pane_id}:#{pane_pid}:#{pane_dead}"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:803",
-        "has": [
-          "display format = [\"display-message\", \"-p\"]"
-        ]
-      },
-      {
-        "at": "cbits/process.c:133",
-        "has": [
-          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
-        "has": [
-          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
-        "has": [
-          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
-        "has": [
-          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:107",
-        "has": [
-          "N.launch N.waitChild"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:248",
-        "has": [
-          "native <- prepared.startPrepared"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:245",
-        "has": [
-          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:246",
-        "has": [
-          "Just backend -> backend.prepareBackend ticket.allocation spec"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
-        "has": [
-          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:294",
-        "has": [
-          "mapM_ (P.bindBackend pool) runtime.backend"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
-        "has": [
-          "pointer <- cPrepare file argv environment cwd"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
-        "has": [
-          "send domain 10 key pointer (-1)"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:343",
-        "has": [
-          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:317",
-        "has": [
-          "rc = R3(SYS_execve, file, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
-        "has": [
-          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:865",
-        "has": [
-          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
-        ]
-      }
-    ],
-    "incidental": true
-  },
-  {
-    "port": "haskell",
-    "symbol": "LibTmux.Server#v:runProgram",
-    "command": "has-session",
-    "scope": null,
-    "evidence": [
-      {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
-        "has": [
-          "Program.runOwnedProgram handle executable available"
-        ],
-        "in": "LibTmux.Server#v:runProgram"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:791",
-        "has": [
-          "completed <- inspectNativeAny program [\"has-session\", \"-t\""
-        ]
-      },
-      {
-        "at": "cbits/process.c:133",
-        "has": [
-          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
-        "has": [
-          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
-        "has": [
-          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
-        "has": [
-          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:107",
-        "has": [
-          "N.launch N.waitChild"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:248",
-        "has": [
-          "native <- prepared.startPrepared"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:245",
-        "has": [
-          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:246",
-        "has": [
-          "Just backend -> backend.prepareBackend ticket.allocation spec"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
-        "has": [
-          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:294",
-        "has": [
-          "mapM_ (P.bindBackend pool) runtime.backend"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
-        "has": [
-          "pointer <- cPrepare file argv environment cwd"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
-        "has": [
-          "send domain 10 key pointer (-1)"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:343",
-        "has": [
-          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:317",
-        "has": [
-          "rc = R3(SYS_execve, file, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:827",
-        "has": [
-          "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:833",
-        "has": [
-          "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
-        ]
-      }
-    ],
-    "conditional": true,
-    "when": "when an owned creation receipt was retained",
-    "incidental": true
-  },
-  {
-    "port": "haskell",
-    "symbol": "LibTmux.Server#v:runProgram",
-    "command": "kill-session",
-    "scope": null,
-    "evidence": [
-      {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
-        "has": [
-          "Program.runOwnedProgram handle executable available"
-        ],
-        "in": "LibTmux.Server#v:runProgram"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:739",
-        "has": [
-          "(mutation program (C.ProgramGuarded identity previous.clientName False (C.ProgramKillSession session)))"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
-        "has": [
-          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:664",
-        "has": [
-          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:933",
-        "has": [
-          "arguments <- Command.compileProgramMutation nonce command"
-        ]
-      },
-      {
-        "at": "cbits/process.c:133",
-        "has": [
-          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
-        "has": [
-          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
-        "has": [
-          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
-        "has": [
-          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:107",
-        "has": [
-          "N.launch N.waitChild"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:248",
-        "has": [
-          "native <- prepared.startPrepared"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:245",
-        "has": [
-          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:246",
-        "has": [
-          "Just backend -> backend.prepareBackend ticket.allocation spec"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
-        "has": [
-          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:294",
-        "has": [
-          "mapM_ (P.bindBackend pool) runtime.backend"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
-        "has": [
-          "pointer <- cPrepare file argv environment cwd"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
-        "has": [
-          "send domain 10 key pointer (-1)"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:343",
-        "has": [
-          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:317",
-        "has": [
-          "rc = R3(SYS_execve, file, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
-        "has": [
-          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:865",
-        "has": [
-          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Command.hs:896",
-        "has": [
-          "ProgramKillSession session -> [\"kill-session\""
-        ]
-      }
-    ],
-    "conditional": true,
-    "when": "when the owned session still exists"
-  },
-  {
-    "port": "haskell",
-    "symbol": "LibTmux.Server#v:runProgram",
-    "command": "capture-pane",
-    "scope": null,
-    "evidence": [
-      {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
-        "has": [
-          "Program.runOwnedProgram handle executable available"
-        ],
-        "in": "LibTmux.Server#v:runProgram"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:271",
-        "has": [
-          "programOutput <- readProgramScreen program"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
-        "has": [
-          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:664",
-        "has": [
-          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:933",
-        "has": [
-          "arguments <- Command.compileProgramMutation nonce command"
-        ]
-      },
-      {
-        "at": "cbits/process.c:133",
-        "has": [
-          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
-        "has": [
-          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
-        "has": [
-          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
-        "has": [
-          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:107",
-        "has": [
-          "N.launch N.waitChild"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:248",
-        "has": [
-          "native <- prepared.startPrepared"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:245",
-        "has": [
-          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:246",
-        "has": [
-          "Just backend -> backend.prepareBackend ticket.allocation spec"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
-        "has": [
-          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:294",
-        "has": [
-          "mapM_ (P.bindBackend pool) runtime.backend"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
-        "has": [
-          "pointer <- cPrepare file argv environment cwd"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
-        "has": [
-          "send domain 10 key pointer (-1)"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:343",
-        "has": [
-          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:317",
-        "has": [
-          "rc = R3(SYS_execve, file, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
-        "has": [
-          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:865",
-        "has": [
-          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Command.hs:891",
-        "has": [
-          "[\"capture-pane\", \"-J\""
-        ]
-      }
-    ]
-  },
-  {
-    "port": "haskell",
-    "symbol": "LibTmux.Server#v:runProgram",
-    "command": "save-buffer",
-    "scope": null,
-    "evidence": [
-      {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
-        "has": [
-          "Program.runOwnedProgram handle executable available"
-        ],
-        "in": "LibTmux.Server#v:runProgram"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:271",
-        "has": [
-          "programOutput <- readProgramScreen program"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
-        "has": [
-          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:664",
-        "has": [
-          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:933",
-        "has": [
-          "arguments <- Command.compileProgramMutation nonce command"
-        ]
-      },
-      {
-        "at": "cbits/process.c:133",
-        "has": [
-          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
-        "has": [
-          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
-        "has": [
-          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
-        "has": [
-          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:107",
-        "has": [
-          "N.launch N.waitChild"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:248",
-        "has": [
-          "native <- prepared.startPrepared"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:245",
-        "has": [
-          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:246",
-        "has": [
-          "Just backend -> backend.prepareBackend ticket.allocation spec"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
-        "has": [
-          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:294",
-        "has": [
-          "mapM_ (P.bindBackend pool) runtime.backend"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
-        "has": [
-          "pointer <- cPrepare file argv environment cwd"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
-        "has": [
-          "send domain 10 key pointer (-1)"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:343",
-        "has": [
-          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:317",
-        "has": [
-          "rc = R3(SYS_execve, file, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
-        "has": [
-          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:865",
-        "has": [
-          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Command.hs:892",
-        "has": [
-          "ProgramSave buffer path -> [\"save-buffer\""
-        ]
-      }
-    ]
-  },
-  {
-    "port": "haskell",
-    "symbol": "LibTmux.Server#v:runProgram",
-    "command": "delete-buffer",
-    "scope": null,
-    "evidence": [
-      {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
-        "has": [
-          "Program.runOwnedProgram handle executable available"
-        ],
-        "in": "LibTmux.Server#v:runProgram"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:271",
-        "has": [
-          "programOutput <- readProgramScreen program"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
-        "has": [
-          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:664",
-        "has": [
-          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:933",
-        "has": [
-          "arguments <- Command.compileProgramMutation nonce command"
-        ]
-      },
-      {
-        "at": "cbits/process.c:133",
-        "has": [
-          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
-        "has": [
-          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
-        "has": [
-          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
-        "has": [
-          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:107",
-        "has": [
-          "N.launch N.waitChild"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:248",
-        "has": [
-          "native <- prepared.startPrepared"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:245",
-        "has": [
-          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:246",
-        "has": [
-          "Just backend -> backend.prepareBackend ticket.allocation spec"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
-        "has": [
-          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:294",
-        "has": [
-          "mapM_ (P.bindBackend pool) runtime.backend"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
-        "has": [
-          "pointer <- cPrepare file argv environment cwd"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
-        "has": [
-          "send domain 10 key pointer (-1)"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:343",
-        "has": [
-          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:317",
-        "has": [
-          "rc = R3(SYS_execve, file, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
-        "has": [
-          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:865",
-        "has": [
-          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Command.hs:893",
-        "has": [
-          "ProgramDeleteBuffer buffer -> [\"delete-buffer\""
-        ]
-      }
-    ]
-  },
-  {
-    "port": "haskell",
-    "symbol": "LibTmux.Program#v:resumeProgramCleanup",
-    "command": "display-message",
-    "scope": null,
-    "evidence": [
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:199",
-        "has": [
-          "retaining recovery (operational (cleanup program))"
-        ],
-        "in": "LibTmux.Program#v:resumeProgramCleanup"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:522",
-        "has": [
-          "Nothing -> maybe 0 id . (.pid) <$> readState program"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:679",
-        "has": [
-          "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:793",
-        "has": [
-          "ReadEntityField (ProgramState _) ->"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:794",
-        "has": [
-          "framed \"#{pane_id}:#{pane_pid}:#{pane_dead}"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:803",
-        "has": [
-          "display format = [\"display-message\", \"-p\"]"
-        ]
-      },
-      {
-        "at": "cbits/process.c:133",
-        "has": [
-          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
-        "has": [
-          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
-        "has": [
-          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
-        "has": [
-          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:107",
-        "has": [
-          "N.launch N.waitChild"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:248",
-        "has": [
-          "native <- prepared.startPrepared"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:245",
-        "has": [
-          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:246",
-        "has": [
-          "Just backend -> backend.prepareBackend ticket.allocation spec"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
-        "has": [
-          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:294",
-        "has": [
-          "mapM_ (P.bindBackend pool) runtime.backend"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
-        "has": [
-          "pointer <- cPrepare file argv environment cwd"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
-        "has": [
-          "send domain 10 key pointer (-1)"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:343",
-        "has": [
-          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:317",
-        "has": [
-          "rc = R3(SYS_execve, file, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
-        "has": [
-          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:865",
-        "has": [
-          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
-        ]
-      }
-    ],
-    "conditional": true,
-    "when": "when startup left the process identity unobserved",
-    "incidental": true
-  },
-  {
-    "port": "haskell",
-    "symbol": "LibTmux.Program#v:sendProgramInput",
-    "command": "send-keys",
-    "scope": null,
-    "evidence": [
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:573",
-        "has": [
-          "transfer program True (C.ProgramInputBytes pane bytes)"
-        ],
-        "in": "LibTmux.Program#v:sendProgramInput"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
+        "at": "internal/LibTmux/Internal/Program.hs:786",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12238,28 +10823,194 @@
       {
         "at": "internal/LibTmux/Internal/Command.hs:894",
         "has": [
-          "ProgramInputBytes pane bytes -> [\"send-keys\""
+          "ProgramDeleteBuffer buffer -> [\"delete-buffer\""
         ]
       }
     ],
     "conditional": true,
-    "when": "when input is nonempty"
+    "when": "when a captured buffer remains owned"
   },
   {
     "port": "haskell",
-    "symbol": "LibTmux.Program#v:readProgramScreen",
-    "command": "capture-pane",
+    "symbol": "LibTmux.Server#v:runProgram",
+    "command": "new-session",
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:587",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
         "has": [
-          "transfer program False (C.ProgramCapture pane buffer program.settings.historyLines"
+          "Program.runOwnedProgram handle executable available"
         ],
-        "in": "LibTmux.Program#v:readProgramScreen"
+        "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
+        "at": "internal/LibTmux/Internal/Program.hs:255",
+        "has": [
+          "setup program"
+        ],
+        "within": "withOwnedProgram"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:379",
+        "has": [
+          "(restore (Create.performCreation P.defaultHooks program.duration program.runtime handle program.clientExecutable options))"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Creation.hs:61",
+        "has": [
+          "performCommandCreation hooks duration runtime server executable (C.NewSession options)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Creation.hs:94",
+        "has": [
+          "M.performRequest duration runtime server submit decode"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Creation.hs:77",
+        "has": [
+          "(R.createWith hooks left runtime server context command) retain"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:722",
+        "has": [
+          "(startNative (Create context command journal) hooks duration runtime client context.file ScalarRead)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:956",
+        "has": [
+          "arguments <- Command.compileCreation nonce command"
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
+        "has": [
+          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:865",
+        "has": [
+          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:238",
+        "has": [
+          "[\"new-session\", \"-d\", \"-P\", \"-F\", sessionCreationFormat nonce]"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Server#v:runProgram",
+    "command": "set-option",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "has": [
+          "Program.runOwnedProgram handle executable available"
+        ],
+        "in": "LibTmux.Server#v:runProgram"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:404",
+        "has": [
+          "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:786",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12373,28 +11124,966 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:891",
+        "at": "internal/LibTmux/Internal/Command.hs:886",
         "has": [
-          "[\"capture-pane\", \"-J\""
+          "ProgramRemain pane -> [\"set-option\""
         ]
       }
     ]
   },
   {
     "port": "haskell",
-    "symbol": "LibTmux.Program#v:readProgramScreen",
-    "command": "save-buffer",
+    "symbol": "LibTmux.Server#v:runProgram",
+    "command": "resize-window",
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:587",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
         "has": [
-          "transfer program False (C.ProgramCapture pane buffer program.settings.historyLines"
+          "Program.runOwnedProgram handle executable available"
         ],
-        "in": "LibTmux.Program#v:readProgramScreen"
+        "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
+        "at": "internal/LibTmux/Internal/Program.hs:404",
+        "has": [
+          "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:786",
+        "has": [
+          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:664",
+        "has": [
+          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:933",
+        "has": [
+          "arguments <- Command.compileProgramMutation nonce command"
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
+        "has": [
+          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:865",
+        "has": [
+          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:890",
+        "has": [
+          "[\"resize-window\", \"-t\""
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Server#v:runProgram",
+    "command": "resize-pane",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "has": [
+          "Program.runOwnedProgram handle executable available"
+        ],
+        "in": "LibTmux.Server#v:runProgram"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:404",
+        "has": [
+          "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:786",
+        "has": [
+          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:664",
+        "has": [
+          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:933",
+        "has": [
+          "arguments <- Command.compileProgramMutation nonce command"
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
+        "has": [
+          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:865",
+        "has": [
+          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:1091",
+        "has": [
+          "ProgramGeometry {} -> [arguments, [\"resize-pane\", \"-t\", target]"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Server#v:runProgram",
+    "command": "wait-for",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "has": [
+          "Program.runOwnedProgram handle executable available"
+        ],
+        "in": "LibTmux.Server#v:runProgram"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:477",
+        "has": [
+          "let args = [\"wait-for\", \"-E\", \"-F\", predicate, event]"
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:864",
+        "has": [
+          "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:870",
+        "has": [
+          "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Server#v:runProgram",
+    "command": "display-message",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "has": [
+          "Program.runOwnedProgram handle executable available"
+        ],
+        "in": "LibTmux.Server#v:runProgram"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:255",
+        "has": [
+          "setup program"
+        ],
+        "within": "withOwnedProgram"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:386",
+        "has": [
+          "state <- readState program"
+        ],
+        "within": "launch"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:701",
+        "has": [
+          "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:793",
+        "has": [
+          "ReadEntityField (ProgramState _) ->"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:794",
+        "has": [
+          "framed \"#{pane_id}:#{pane_pid}:#{pane_dead}"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:803",
+        "has": [
+          "display format = [\"display-message\", \"-p\"]"
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
+        "has": [
+          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:865",
+        "has": [
+          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
+        ]
+      }
+    ],
+    "incidental": true
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Server#v:runProgram",
+    "command": "has-session",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "has": [
+          "Program.runOwnedProgram handle executable available"
+        ],
+        "in": "LibTmux.Server#v:runProgram"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:816",
+        "has": [
+          "completed <- inspectNativeAny program [\"has-session\", \"-t\""
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:864",
+        "has": [
+          "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:870",
+        "has": [
+          "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
+        ]
+      }
+    ],
+    "conditional": true,
+    "when": "when removing the owned pane failed",
+    "incidental": true
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Server#v:runProgram",
+    "command": "list-panes",
+    "scope": "server",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "has": [
+          "Program.runOwnedProgram handle executable available"
+        ],
+        "in": "LibTmux.Server#v:runProgram"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:830",
+        "has": [
+          "listed <- inspectNative program [\"list-panes\", \"-a\""
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:864",
+        "has": [
+          "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:870",
+        "has": [
+          "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
+        ]
+      }
+    ],
+    "conditional": true,
+    "when": "when a cancelled creation returned no receipt",
+    "incidental": true
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Server#v:runProgram",
+    "command": "kill-pane",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "has": [
+          "Program.runOwnedProgram handle executable available"
+        ],
+        "in": "LibTmux.Server#v:runProgram"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:754",
+        "has": [
+          "(void (mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane))))"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:786",
+        "has": [
+          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:664",
+        "has": [
+          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:933",
+        "has": [
+          "arguments <- Command.compileProgramMutation nonce command"
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
+        "has": [
+          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:865",
+        "has": [
+          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:897",
+        "has": [
+          "ProgramKillPane pane -> [\"kill-pane\""
+        ]
+      }
+    ],
+    "conditional": true,
+    "when": "when a pane was created"
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Server#v:runProgram",
+    "command": "capture-pane",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "has": [
+          "Program.runOwnedProgram handle executable available"
+        ],
+        "in": "LibTmux.Server#v:runProgram"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:271",
+        "has": [
+          "programOutput <- readProgramScreen program"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:786",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12510,26 +12199,32 @@
       {
         "at": "internal/LibTmux/Internal/Command.hs:892",
         "has": [
-          "ProgramSave buffer path -> [\"save-buffer\""
+          "[\"capture-pane\", \"-J\""
         ]
       }
     ]
   },
   {
     "port": "haskell",
-    "symbol": "LibTmux.Program#v:readProgramScreen",
-    "command": "delete-buffer",
+    "symbol": "LibTmux.Server#v:runProgram",
+    "command": "save-buffer",
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:587",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
         "has": [
-          "transfer program False (C.ProgramCapture pane buffer program.settings.historyLines"
+          "Program.runOwnedProgram handle executable available"
         ],
-        "in": "LibTmux.Program#v:readProgramScreen"
+        "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
+        "at": "internal/LibTmux/Internal/Program.hs:271",
+        "has": [
+          "programOutput <- readProgramScreen program"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:786",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12645,6 +12340,833 @@
       {
         "at": "internal/LibTmux/Internal/Command.hs:893",
         "has": [
+          "ProgramSave buffer path -> [\"save-buffer\""
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Server#v:runProgram",
+    "command": "delete-buffer",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "has": [
+          "Program.runOwnedProgram handle executable available"
+        ],
+        "in": "LibTmux.Server#v:runProgram"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:271",
+        "has": [
+          "programOutput <- readProgramScreen program"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:786",
+        "has": [
+          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:664",
+        "has": [
+          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:933",
+        "has": [
+          "arguments <- Command.compileProgramMutation nonce command"
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
+        "has": [
+          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:865",
+        "has": [
+          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:894",
+        "has": [
+          "ProgramDeleteBuffer buffer -> [\"delete-buffer\""
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Program#v:resumeProgramCleanup",
+    "command": "display-message",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:199",
+        "has": [
+          "retaining recovery (operational (cleanup program))"
+        ],
+        "in": "LibTmux.Program#v:resumeProgramCleanup"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:754",
+        "has": [
+          "(void (mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane))))"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:786",
+        "has": [
+          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:664",
+        "has": [
+          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:933",
+        "has": [
+          "arguments <- Command.compileProgramMutation nonce command"
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
+        "has": [
+          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:865",
+        "has": [
+          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:856",
+        "has": [
+          "acknowledge stage = [\"display-message\", \"-p\", Frame.scalarFormat nonce stage]"
+        ]
+      }
+    ],
+    "conditional": true,
+    "when": "when a pane was created",
+    "incidental": true
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Program#v:sendProgramInput",
+    "command": "send-keys",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:595",
+        "has": [
+          "transfer program True (C.ProgramInputBytes pane bytes)"
+        ],
+        "in": "LibTmux.Program#v:sendProgramInput"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:786",
+        "has": [
+          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:664",
+        "has": [
+          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:933",
+        "has": [
+          "arguments <- Command.compileProgramMutation nonce command"
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
+        "has": [
+          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:865",
+        "has": [
+          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:895",
+        "has": [
+          "ProgramInputBytes pane bytes -> [\"send-keys\""
+        ]
+      }
+    ],
+    "conditional": true,
+    "when": "when input is nonempty"
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Program#v:readProgramScreen",
+    "command": "capture-pane",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:609",
+        "has": [
+          "transfer program False (C.ProgramCapture pane buffer program.settings.historyLines"
+        ],
+        "in": "LibTmux.Program#v:readProgramScreen"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:786",
+        "has": [
+          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:664",
+        "has": [
+          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:933",
+        "has": [
+          "arguments <- Command.compileProgramMutation nonce command"
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
+        "has": [
+          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:865",
+        "has": [
+          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:892",
+        "has": [
+          "[\"capture-pane\", \"-J\""
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Program#v:readProgramScreen",
+    "command": "save-buffer",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:609",
+        "has": [
+          "transfer program False (C.ProgramCapture pane buffer program.settings.historyLines"
+        ],
+        "in": "LibTmux.Program#v:readProgramScreen"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:786",
+        "has": [
+          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:664",
+        "has": [
+          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:933",
+        "has": [
+          "arguments <- Command.compileProgramMutation nonce command"
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
+        "has": [
+          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:865",
+        "has": [
+          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:893",
+        "has": [
+          "ProgramSave buffer path -> [\"save-buffer\""
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Program#v:readProgramScreen",
+    "command": "delete-buffer",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:609",
+        "has": [
+          "transfer program False (C.ProgramCapture pane buffer program.settings.historyLines"
+        ],
+        "in": "LibTmux.Program#v:readProgramScreen"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:786",
+        "has": [
+          "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:664",
+        "has": [
+          "startNative (ProgramMutate command) hooks duration runtime client executable ScalarRead"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:933",
+        "has": [
+          "arguments <- Command.compileProgramMutation nonce command"
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
+        "has": [
+          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:865",
+        "has": [
+          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:894",
+        "has": [
           "ProgramDeleteBuffer buffer -> [\"delete-buffer\""
         ]
       }
@@ -12657,7 +13179,7 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:592",
+        "at": "internal/LibTmux/Internal/Program.hs:614",
         "has": [
           "state <- readState program"
         ],
@@ -12665,7 +13187,7 @@
         "within": "readProgramScreen"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:679",
+        "at": "internal/LibTmux/Internal/Program.hs:701",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -12794,21 +13316,21 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:605",
+        "at": "internal/LibTmux/Internal/Program.hs:628",
         "has": [
           "withMVar program.gate $ \\_ -> checkOpen program Cap.ProgramExitEvents >> awaitExit program"
         ],
         "in": "LibTmux.Program#v:waitProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:634",
+        "at": "internal/LibTmux/Internal/Program.hs:657",
         "has": [
           "ensureGeneration program"
         ],
         "within": "awaitExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:513",
+        "at": "internal/LibTmux/Internal/Program.hs:539",
         "has": [
           "registered <- inspectNative program [\"wait-for\", \"-E\", \"-l\", \"pane-created\"]"
         ]
@@ -12898,13 +13420,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:827",
+        "at": "internal/LibTmux/Internal/Program.hs:864",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:833",
+        "at": "internal/LibTmux/Internal/Program.hs:870",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -12921,21 +13443,21 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:605",
+        "at": "internal/LibTmux/Internal/Program.hs:628",
         "has": [
           "withMVar program.gate $ \\_ -> checkOpen program Cap.ProgramExitEvents >> awaitExit program"
         ],
         "in": "LibTmux.Program#v:waitProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:635",
+        "at": "internal/LibTmux/Internal/Program.hs:658",
         "has": [
           "state <- readState program"
         ],
         "within": "awaitExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:679",
+        "at": "internal/LibTmux/Internal/Program.hs:701",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -13066,21 +13588,21 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:614",
+        "at": "internal/LibTmux/Internal/Program.hs:637",
         "has": [
           "timeout (fromInteger micros) (waitProgram program)"
         ],
         "in": "LibTmux.Program#v:waitProgramFor"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:634",
+        "at": "internal/LibTmux/Internal/Program.hs:657",
         "has": [
           "ensureGeneration program"
         ],
         "within": "awaitExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:513",
+        "at": "internal/LibTmux/Internal/Program.hs:539",
         "has": [
           "registered <- inspectNative program [\"wait-for\", \"-E\", \"-l\", \"pane-created\"]"
         ]
@@ -13170,13 +13692,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:827",
+        "at": "internal/LibTmux/Internal/Program.hs:864",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:833",
+        "at": "internal/LibTmux/Internal/Program.hs:870",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -13193,21 +13715,21 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:614",
+        "at": "internal/LibTmux/Internal/Program.hs:637",
         "has": [
           "timeout (fromInteger micros) (waitProgram program)"
         ],
         "in": "LibTmux.Program#v:waitProgramFor"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:635",
+        "at": "internal/LibTmux/Internal/Program.hs:658",
         "has": [
           "state <- readState program"
         ],
         "within": "awaitExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:679",
+        "at": "internal/LibTmux/Internal/Program.hs:701",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -13338,21 +13860,21 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:623",
+        "at": "internal/LibTmux/Internal/Program.hs:646",
         "has": [
           "bounded program (awaitExit program)"
         ],
         "in": "LibTmux.Program#v:terminateProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:634",
+        "at": "internal/LibTmux/Internal/Program.hs:657",
         "has": [
           "ensureGeneration program"
         ],
         "within": "awaitExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:513",
+        "at": "internal/LibTmux/Internal/Program.hs:539",
         "has": [
           "registered <- inspectNative program [\"wait-for\", \"-E\", \"-l\", \"pane-created\"]"
         ]
@@ -13442,13 +13964,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:827",
+        "at": "internal/LibTmux/Internal/Program.hs:864",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:833",
+        "at": "internal/LibTmux/Internal/Program.hs:870",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -13465,21 +13987,21 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:623",
+        "at": "internal/LibTmux/Internal/Program.hs:646",
         "has": [
           "bounded program (awaitExit program)"
         ],
         "in": "LibTmux.Program#v:terminateProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:635",
+        "at": "internal/LibTmux/Internal/Program.hs:658",
         "has": [
           "state <- readState program"
         ],
         "within": "awaitExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:679",
+        "at": "internal/LibTmux/Internal/Program.hs:701",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -13617,7 +14139,7 @@
         "in": "LibTmux.Program#v:resumeProgramCleanup"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:791",
+        "at": "internal/LibTmux/Internal/Program.hs:816",
         "has": [
           "completed <- inspectNativeAny program [\"has-session\", \"-t\""
         ]
@@ -13707,26 +14229,146 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:827",
+        "at": "internal/LibTmux/Internal/Program.hs:864",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:833",
+        "at": "internal/LibTmux/Internal/Program.hs:870",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
       }
     ],
     "conditional": true,
-    "when": "when an owned creation receipt was retained",
+    "when": "when removing the owned pane failed",
     "incidental": true
   },
   {
     "port": "haskell",
     "symbol": "LibTmux.Program#v:resumeProgramCleanup",
-    "command": "kill-session",
+    "command": "list-panes",
+    "scope": "server",
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:199",
+        "has": [
+          "retaining recovery (operational (cleanup program))"
+        ],
+        "in": "LibTmux.Program#v:resumeProgramCleanup"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:830",
+        "has": [
+          "listed <- inspectNative program [\"list-panes\", \"-a\""
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:864",
+        "has": [
+          "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:870",
+        "has": [
+          "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
+        ]
+      }
+    ],
+    "conditional": true,
+    "when": "when a cancelled creation returned no receipt",
+    "incidental": true
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Program#v:resumeProgramCleanup",
+    "command": "kill-pane",
     "scope": null,
     "evidence": [
       {
@@ -13737,13 +14379,13 @@
         "in": "LibTmux.Program#v:resumeProgramCleanup"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:739",
+        "at": "internal/LibTmux/Internal/Program.hs:754",
         "has": [
-          "(mutation program (C.ProgramGuarded identity previous.clientName False (C.ProgramKillSession session)))"
+          "(void (mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane))))"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
+        "at": "internal/LibTmux/Internal/Program.hs:786",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -13857,14 +14499,14 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:896",
+        "at": "internal/LibTmux/Internal/Command.hs:897",
         "has": [
-          "ProgramKillSession session -> [\"kill-session\""
+          "ProgramKillPane pane -> [\"kill-pane\""
         ]
       }
     ],
     "conditional": true,
-    "when": "when the owned session still exists"
+    "when": "when a pane was created"
   },
   {
     "port": "haskell",
@@ -13880,13 +14522,13 @@
         "in": "LibTmux.Program#v:resumeProgramCleanup"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:741",
+        "at": "internal/LibTmux/Internal/Program.hs:756",
         "has": [
           "readIORef program.buffers >>= mapM_ (deleteBuffer program)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:776",
+        "at": "internal/LibTmux/Internal/Program.hs:786",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -14000,7 +14642,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:893",
+        "at": "internal/LibTmux/Internal/Command.hs:894",
         "has": [
           "ProgramDeleteBuffer buffer -> [\"delete-buffer\""
         ]
@@ -14762,7 +15404,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:469",
+        "at": "internal/LibTmux/Internal/Command.hs:470",
         "has": [
           "guarded target predicate action = [\"if-shell\", \"-F\", \"-t\", target, predicate, renderArguments action]"
         ]
@@ -14819,13 +15461,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:448",
+        "at": "internal/LibTmux/Internal/Command.hs:449",
         "has": [
           "pure (from, guarded destination (exact to) arguments)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:443",
+        "at": "internal/LibTmux/Internal/Command.hs:444",
         "has": [
           "let verb = case operation of Move -> \"move-pane\"; Join -> \"join-pane\""
         ]
@@ -14878,7 +15520,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:469",
+        "at": "internal/LibTmux/Internal/Command.hs:470",
         "has": [
           "guarded target predicate action = [\"if-shell\", \"-F\", \"-t\", target, predicate, renderArguments action]"
         ]
@@ -14929,13 +15571,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:448",
+        "at": "internal/LibTmux/Internal/Command.hs:449",
         "has": [
           "pure (from, guarded destination (exact to) arguments)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:443",
+        "at": "internal/LibTmux/Internal/Command.hs:444",
         "has": [
           "let verb = case operation of Move -> \"move-pane\"; Join -> \"join-pane\""
         ]
@@ -14994,7 +15636,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:469",
+        "at": "internal/LibTmux/Internal/Command.hs:470",
         "has": [
           "guarded target predicate action = [\"if-shell\", \"-F\", \"-t\", target, predicate, renderArguments action]"
         ]
@@ -15051,13 +15693,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:448",
+        "at": "internal/LibTmux/Internal/Command.hs:449",
         "has": [
           "pure (from, guarded destination (exact to) arguments)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:443",
+        "at": "internal/LibTmux/Internal/Command.hs:444",
         "has": [
           "let verb = case operation of Move -> \"move-pane\"; Join -> \"join-pane\""
         ]
@@ -15110,7 +15752,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:469",
+        "at": "internal/LibTmux/Internal/Command.hs:470",
         "has": [
           "guarded target predicate action = [\"if-shell\", \"-F\", \"-t\", target, predicate, renderArguments action]"
         ]
@@ -15161,13 +15803,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:448",
+        "at": "internal/LibTmux/Internal/Command.hs:449",
         "has": [
           "pure (from, guarded destination (exact to) arguments)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:443",
+        "at": "internal/LibTmux/Internal/Command.hs:444",
         "has": [
           "let verb = case operation of Move -> \"move-pane\"; Join -> \"join-pane\""
         ]
@@ -15226,7 +15868,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:469",
+        "at": "internal/LibTmux/Internal/Command.hs:470",
         "has": [
           "guarded target predicate action = [\"if-shell\", \"-F\", \"-t\", target, predicate, renderArguments action]"
         ]
@@ -15283,13 +15925,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:462",
+        "at": "internal/LibTmux/Internal/Command.hs:463",
         "has": [
           "pure (from, guarded (creationSessionTarget session <> \":\") (both exactSession vacant) action)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:454",
+        "at": "internal/LibTmux/Internal/Command.hs:455",
         "has": [
           "let arguments = [\"break-pane\", \"-d\", \"-s\", sourceTarget, \"-t\", destination,"
         ]
@@ -15342,7 +15984,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:469",
+        "at": "internal/LibTmux/Internal/Command.hs:470",
         "has": [
           "guarded target predicate action = [\"if-shell\", \"-F\", \"-t\", target, predicate, renderArguments action]"
         ]
@@ -15393,13 +16035,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:462",
+        "at": "internal/LibTmux/Internal/Command.hs:463",
         "has": [
           "pure (from, guarded (creationSessionTarget session <> \":\") (both exactSession vacant) action)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:454",
+        "at": "internal/LibTmux/Internal/Command.hs:455",
         "has": [
           "let arguments = [\"break-pane\", \"-d\", \"-s\", sourceTarget, \"-t\", destination,"
         ]
@@ -17062,7 +17704,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:711",
+        "at": "internal/LibTmux/Internal/Command.hs:712",
         "has": [
           "pure [\"select-window\", \"-t\", slot]"
         ]
@@ -17209,7 +17851,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:711",
+        "at": "internal/LibTmux/Internal/Command.hs:712",
         "has": [
           "pure [\"select-window\", \"-t\", slot]"
         ]
@@ -17362,7 +18004,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:714",
+        "at": "internal/LibTmux/Internal/Command.hs:715",
         "has": [
           "pure [\"select-pane\", \"-t\", slot]"
         ]
@@ -17509,7 +18151,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:714",
+        "at": "internal/LibTmux/Internal/Command.hs:715",
         "has": [
           "pure [\"select-pane\", \"-t\", slot]"
         ]
@@ -17656,7 +18298,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:775",
+        "at": "internal/LibTmux/Internal/Command.hs:776",
         "has": [
           "pure [\"swap-pane\", \"-d\", \"-s\", Utf8.encodeUtf8 (Id.renderPaneId source),"
         ]
@@ -17797,7 +18439,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:775",
+        "at": "internal/LibTmux/Internal/Command.hs:776",
         "has": [
           "pure [\"swap-pane\", \"-d\", \"-s\", Utf8.encodeUtf8 (Id.renderPaneId source),"
         ]
@@ -17946,7 +18588,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:784",
+        "at": "internal/LibTmux/Internal/Command.hs:785",
         "has": [
           "pure [\"swap-window\", \"-s\", from, \"-t\", to]"
         ]
@@ -18089,7 +18731,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:784",
+        "at": "internal/LibTmux/Internal/Command.hs:785",
         "has": [
           "pure [\"swap-window\", \"-s\", from, \"-t\", to]"
         ]
@@ -18236,7 +18878,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:766",
+        "at": "internal/LibTmux/Internal/Command.hs:767",
         "has": [
           "pure (target \"resize-pane\" (Id.renderPaneId ident) <> [flag, Ascii.pack (show (Value.dimensionValue amount))])"
         ]
@@ -18377,7 +19019,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:766",
+        "at": "internal/LibTmux/Internal/Command.hs:767",
         "has": [
           "pure (target \"resize-pane\" (Id.renderPaneId ident) <> [flag, Ascii.pack (show (Value.dimensionValue amount))])"
         ]
@@ -18524,7 +19166,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:768",
+        "at": "internal/LibTmux/Internal/Command.hs:769",
         "has": [
           "Right (target \"resize-pane\" (Id.renderPaneId ident) <> [\"-Z\"])"
         ]
@@ -18665,7 +19307,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:768",
+        "at": "internal/LibTmux/Internal/Command.hs:769",
         "has": [
           "Right (target \"resize-pane\" (Id.renderPaneId ident) <> [\"-Z\"])"
         ]
@@ -18812,7 +19454,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:748",
+        "at": "internal/LibTmux/Internal/Command.hs:749",
         "has": [
           "literalArguments \"buffer.name\" [\"delete-buffer\", \"-b\"] [name]"
         ]
@@ -18953,7 +19595,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:748",
+        "at": "internal/LibTmux/Internal/Command.hs:749",
         "has": [
           "literalArguments \"buffer.name\" [\"delete-buffer\", \"-b\"] [name]"
         ]
@@ -19100,7 +19742,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:735",
+        "at": "internal/LibTmux/Internal/Command.hs:736",
         "has": [
           "SetOptionArrayElement index value ->",
           "(\"set-option\", [], [name <> \"[\" <> Ascii.pack (show index) <> \"]\", value])"
@@ -19243,7 +19885,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:735",
+        "at": "internal/LibTmux/Internal/Command.hs:736",
         "has": [
           "SetOptionArrayElement index value ->",
           "(\"set-option\", [], [name <> \"[\" <> Ascii.pack (show index) <> \"]\", value])"
@@ -19392,7 +20034,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:737",
+        "at": "internal/LibTmux/Internal/Command.hs:738",
         "has": [
           "AppendOptionArrayElement value -> (\"set-option\", [\"-a\"], [name, value])"
         ]
@@ -19533,7 +20175,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:737",
+        "at": "internal/LibTmux/Internal/Command.hs:738",
         "has": [
           "AppendOptionArrayElement value -> (\"set-option\", [\"-a\"], [name, value])"
         ]
@@ -19680,7 +20322,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:738",
+        "at": "internal/LibTmux/Internal/Command.hs:739",
         "has": [
           "UnsetOptionArrayElement index ->",
           "(\"set-option\", [\"-u\"], [name <> \"[\" <> Ascii.pack (show index) <> \"]\"])"
@@ -19823,7 +20465,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:738",
+        "at": "internal/LibTmux/Internal/Command.hs:739",
         "has": [
           "UnsetOptionArrayElement index ->",
           "(\"set-option\", [\"-u\"], [name <> \"[\" <> Ascii.pack (show index) <> \"]\"])"
@@ -19980,7 +20622,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:733",
+        "at": "internal/LibTmux/Internal/Command.hs:734",
         "has": [
           "SetOptionValue value -> (\"set-option\", [], [name, value])"
         ]
@@ -20129,7 +20771,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:733",
+        "at": "internal/LibTmux/Internal/Command.hs:734",
         "has": [
           "SetOptionValue value -> (\"set-option\", [], [name, value])"
         ]
@@ -20282,7 +20924,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:734",
+        "at": "internal/LibTmux/Internal/Command.hs:735",
         "has": [
           "UnsetOptionValue -> (\"set-option\", [\"-u\"], [name])"
         ]
@@ -20429,7 +21071,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:734",
+        "at": "internal/LibTmux/Internal/Command.hs:735",
         "has": [
           "UnsetOptionValue -> (\"set-option\", [\"-u\"], [name])"
         ]
@@ -20576,7 +21218,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:935",
+        "at": "internal/LibTmux/Internal/Command.hs:936",
         "has": [
           "ReadScalar effective -> (\"show-options\", [\"-v\"] <> [\"-A\" | effective])"
         ]
@@ -20717,7 +21359,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:936",
+        "at": "internal/LibTmux/Internal/Command.hs:937",
         "has": [
           "ReadArrayListing effective -> (\"show-options\", [\"-A\" | effective])"
         ]
@@ -20852,7 +21494,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:944",
+        "at": "internal/LibTmux/Internal/Command.hs:945",
         "has": [
           "Right [\"list-buffers\", \"-F\", \"#{buffer_size} #{buffer_created} #{buffer_name}\"]"
         ]
