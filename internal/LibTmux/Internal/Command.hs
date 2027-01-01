@@ -136,11 +136,11 @@ data ProgramCommand
   | ProgramSave !ByteString !ByteString
   | ProgramDeleteBuffer !ByteString
   | ProgramInputBytes !Id.PaneId !ByteString
-  | ProgramKillSession !Id.SessionId | ProgramKillPane !Id.SessionId !Id.PaneId
+  | ProgramKillPane !Id.PaneId
   | ProgramGuarded !ProgramIdentity !ByteString !Bool !ProgramCommand
   deriving stock Eq
 
-data ProgramIdentity = ProgramIdentity !Id.SessionId !Id.WindowId !Id.PaneId !Integer
+data ProgramIdentity = ProgramIdentity !Id.PaneId !Integer
   deriving stock (Eq, Show)
 
 instance Show ProgramCommand where
@@ -155,7 +155,7 @@ data ArgumentError
 -- | Closed creation requests. The public facade checks every generation;
 -- the compiler retains exact contextual targets without observing the daemon.
 data CreationCommand
-  = NewSession !SessionOptions | RecordPanes !CreationCommand
+  = NewSession !SessionOptions
   | NewWindow !WindowPlacement !Creation.WindowOptions
   | SplitPane !Id.SessionId !Value.WindowIndex !Id.PaneId !Creation.SplitOptions
   deriving stock (Eq)
@@ -169,14 +169,14 @@ data WindowPlacement
 
 compileCreation :: Frame.Nonce -> CreationCommand -> Either ArgumentError [ByteString]
 compileCreation nonce (NewSession options) = compileSessionCreation nonce options
-compileCreation nonce (RecordPanes command) = (<> recordPanes command) <$> compileCreation nonce command
 compileCreation nonce (NewWindow placement options) = do
   (target, insertion) <- case placement of
     NextFree session -> Right (creationSessionTarget session <> ":", [])
     At session index -> (, []) <$> slotBytes session index
     Before session index -> (, ["-b"]) <$> slotBytes session index
     After session index -> do
-      when (Value.windowIndexValue index == 2147483647) (Left (InvalidOperand "window.index" "cannot insert after 2147483647"))
+      when (Value.windowIndexValue index == 2147483647)
+        (Left (InvalidOperand "window.index" "cannot insert after 2147483647"))
       (, ["-a"]) <$> slotBytes session index
   compileSpawn "window.creation"
     (map (literal "window.creation")
@@ -815,12 +815,12 @@ resizeArguments widthKey heightKey = \case
 
 -- The claim and effect run in one daemon queue. Nonce acknowledgements belong
 -- to the composite operation; arbitrary hook output is not parsed as framing.
--- Cleanup ends a session that holds only the program's pane, never the pane by
--- ID: kill-pane would destroy another client's session grouped with this one.
+-- Every action addresses the program's own pane by ID, wherever it is. Other
+-- panes and windows of its session belong to hooks or other clients.
 compileProgramMutation :: Frame.Nonce -> ProgramCommand -> Either ArgumentError [ByteString]
 compileProgramMutation nonce command = do
   values <- case command of
-    ProgramGuarded (ProgramIdentity session window pane pid) client live action -> do
+    ProgramGuarded (ProgramIdentity pane pid) client live action -> do
       unless (validClient client) (Left (InvalidOperand "program" "invalid witness client"))
       actionArgs <- case action of
         ProgramHistory {} -> compileProgramCommand action
@@ -829,25 +829,25 @@ compileProgramMutation nonce command = do
         ProgramGeometry {} -> compileProgramCommand action
         ProgramCapture {} -> compileProgramCommand action
         ProgramInputBytes {} -> compileProgramCommand action
-        ProgramKillSession {} -> compileProgramCommand action
+        ProgramKillPane {} -> compileProgramCommand action
         _ -> Left (InvalidOperand "program" "unsupported guarded action")
       let equals key value = "#{==:#{" <> key <> "}," <> value <> "}"
           both left right = "#{&&:" <> left <> "," <> right <> "}"
           owner = equals "pane_pid" (Ascii.pack (show pid))
-          ownerOrDead = "#{||:#{pane_dead}," <> owner <> "}"
+          target = Utf8.encodeUtf8 (Id.renderPaneId pane)
           process = case action of
             _ | live -> [equals "pane_dead" "0", owner]
             -- No pane_pid is a program without a terminal. The claim excludes a respawn.
-            ProgramCapture _ _ _ columns rows -> ["#{||:" <> equals "pane_pid" "" <> "," <> ownerOrDead <> "}",
+            ProgramCapture _ _ _ columns rows -> ["#{||:" <> equals "pane_pid" "" <> ",#{||:#{pane_dead}," <> owner <> "}}",
               equals "pane_width" (Ascii.pack (show columns)), equals "pane_height" (Ascii.pack (show rows))]
-            _ -> [ownerOrDead]
-          condition = foldr1 both ([equals "session_id" (Utf8.encodeUtf8 (Id.renderSessionId session)),
-            equals "window_id" (Utf8.encodeUtf8 (Id.renderWindowId window)), equals "pane_id" (Utf8.encodeUtf8 (Id.renderPaneId pane)),
-            equals "session_windows" "1", equals "window_panes" "1"] <> process)
-          failure = renderArguments ["has-session", "-t", "=libtmux-refused-" <> Frame.recordMarker nonce]
-      pure (["wait-for", "-E", "-w", client, "pane-created", ";"] <> acknowledge "claimed" <> [";", "if-shell", "-F", "-t",
-          Utf8.encodeUtf8 (Id.renderSessionId session) <> ":", condition, renderArguments actionArgs, failure]
-        <> [";"] <> acknowledge "applied")
+            _ -> []
+          effect = ["if-shell", "-F", "-t", target, foldr1 both (equals "pane_id" target : process),
+            renderCommands (programEffects target action actionArgs),
+            renderArguments ["has-session", "-t", "=libtmux-refused-" <> Frame.recordMarker nonce]]
+          claim = ["wait-for", "-E", "-w", client, "pane-created"]
+          -- No hook comes between the claim and the removal, so neither happens alone.
+          steps = case action of ProgramKillPane {} -> [claim, effect, acknowledge "claimed"]; _ -> [claim, acknowledge "claimed", effect]
+      pure (concatMap (<> [";"]) steps <> acknowledge "applied")
     _ -> (<> ([";"] <> acknowledge "applied")) <$> compileProgramCommand command
   checkProgramCost values
   pure values
@@ -893,12 +893,12 @@ compileProgramCommand command = do
         ProgramDeleteBuffer buffer -> ["delete-buffer", "-b", buffer]
         ProgramInputBytes pane bytes -> ["send-keys", "-H", "-t", paneBytes pane]
           <> map hexByte (Bytes.unpack bytes)
-        ProgramKillSession session -> ["kill-session", "-t", sessionBytes session]
-        ProgramKillPane session pane -> ["if-shell", "-F", "-t", paneBytes pane,
-          "#{==:#{session_id}," <> sessionBytes session <> "}", renderArguments ["kill-pane", "-t", paneBytes pane]]
+        ProgramKillPane pane -> ["kill-pane", "-t", paneBytes pane]
         ProgramGuarded {} -> []
   case command of ProgramGuarded {} -> Left (InvalidOperand "program" "nested lifetime gate"); _ -> pure ()
-  let lowered = map protectSeparator values in lowered <$ checkProgramCost lowered
+  let lowered = map protectSeparator values
+  checkProgramCost lowered
+  pure lowered
   where
     paneBytes = Utf8.encodeUtf8 . Id.renderPaneId
     sessionBytes = Utf8.encodeUtf8 . Id.renderSessionId
@@ -1078,14 +1078,15 @@ protectSeparator value
 endsSeparator :: ByteString -> Bool
 endsSeparator value = not (Bytes.null value) && Bytes.last value == 59
 
--- Hooks of new-session run before the rest of its queue, so the option names
--- the panes they opened and none that another client opens later. It stays
--- unset when a hook renamed the session.
-recordPanes :: CreationCommand -> [ByteString]
-recordPanes = \case
-  NewSession options | Just name <- options.name -> [";", "set-option", "-q", "-F", "-t",
-    "=" <> Utf8.encodeUtf8 name <> ":", "@libtmux_haskell_panes", "#{W:#{P:#{pane_id} }}"]
-  _ -> []
+renderCommands :: [[ByteString]] -> ByteString
+renderCommands = Bytes.intercalate " ; " . map renderArguments
+
+-- A hook of the creation can have split the window. The pane is then zoomed to
+-- the whole window: the first resize ends any zoom there is.
+programEffects :: ByteString -> ProgramCommand -> [ByteString] -> [[ByteString]]
+programEffects target action arguments = case action of
+  ProgramGeometry {} -> [arguments, ["resize-pane", "-t", target], ["resize-pane", "-Z", "-t", target]]
+  _ -> [arguments]
 
 -- Control mode writes notifications outside the guards, so another client's new
 -- session or buffer can put some before a reply.

@@ -398,7 +398,7 @@ create options server@(Server runtime handle executable _ _ _) generations comma
   when closed (throwIO ServerClosed)
   unless (all (== serverGeneration server) generations)
     (throwIO InvalidTarget)
-  Create.performCommandCreation P.defaultHooks duration runtime handle executable command False
+  Create.performCommandCreation P.defaultHooks duration runtime handle executable command
 
 mutate :: MutationOptions -> Server -> Generation -> Command.Mutation -> IO ()
 mutate options server generation = mutateTargets options server [generation]

@@ -30,7 +30,7 @@ import Data.Text.Encoding qualified as Utf8
 import Data.Time.Clock (NominalDiffTime)
 import Foreign.C.Error (eSRCH)
 import Foreign.C.Types (CInt)
-import GHC.Clock (getMonotonicTimeNSec); import GHC.Conc (threadWaitRead)
+import GHC.Conc (threadWaitRead)
 import LibTmux.Capabilities qualified as Cap
 import LibTmux.Creation qualified as Creation
 import LibTmux.Id qualified as Id
@@ -118,7 +118,7 @@ data ProgramResult = ProgramResult
   deriving stock (Eq, Show)
 
 data Observer = Observer
-  { ticket :: !P.Ticket, clientName :: !ByteString, lease :: !B.ByteLease }
+  { ticket :: !P.Ticket, clientName :: !ByteString, lease :: !B.ByteLease, beside :: ![ByteString] }
 
 data PendingObserver = PendingObserver !P.Ticket !B.ByteLease
 
@@ -143,7 +143,6 @@ data Program = Program
   , candidate :: !(IORef (Maybe (CInt, Integer)))
   , successor :: !(IORef (Maybe Observer))
   , generation :: !(TVar (Maybe Observer))
-  , handoff :: !(TVar Bool)
   , observers :: !(TVar [PendingObserver])
   , released :: !(IORef Bool)
   , files :: !(IORef [(FilePath, Integer, Integer)])
@@ -222,7 +221,6 @@ withOwnedProgram source executable available options action = mask $ \restore ->
   candidate <- newIORef Nothing
   successor <- newIORef Nothing
   generation <- newTVarIO Nothing
-  handoff <- newTVarIO False
   observers <- newTVarIO []
   released <- newIORef False
   files <- newIORef []
@@ -240,7 +238,7 @@ withOwnedProgram source executable available options action = mask $ \restore ->
   retired <- newIORef False
   let program = Program {runtime, backend, clientExecutable = executable, available,
         settings = options, duration, token, directory, errorFile, acceptedFile,
-        fifo, writer, watch, daemon, candidate, successor, generation, handoff, observers,
+        fifo, writer, watch, daemon, candidate, successor, generation, observers,
         released, files, created, group, processId, eventWaiter, lossWaiters, exitResult, buffers,
         creations, mutations, gate, closed, retired}
       prepare = operational $ do
@@ -349,7 +347,18 @@ setup program = do
         , Creation.process = Creation.DirectCommand program.settings.bootstrapShell
             (Os.fromBytestring "--noprofile" :| map Os.fromBytestring (["--norc", "-p", "-c"] <> argv))
         }
-      retainCreation failure@(ExceptionWithContext context (_ :: SomeException)) = do
+  previous <- launch program options
+  claimed <- bounded program (acceptCandidate program)
+  unless claimed (throwIO (ProgramObservationLost "bootstrap ownership claim was refused"))
+  closeObserver program previous
+  ensureGeneration program
+
+-- Create the pane, register its witnesses and grant the bootstrap its claim.
+-- The result is the waiter that the claim names.
+launch :: Program -> Creation.SessionOptions -> IO Observer
+launch program options = do
+  handle <- requireBackend program
+  let retainCreation failure@(ExceptionWithContext context (_ :: SomeException)) = do
         let recoveries = Context.getExceptionAnnotations @Create.CreationRecovery context
         modifyIORef' program.creations (recoveries <>)
         forM_ recoveries $ \recovery -> atomically (Create.observedReceipt recovery) >>= \case
@@ -367,7 +376,7 @@ setup program = do
   ensureGeneration program
   state <- readState program
   pid <- maybe (throwIO (ProgramObservationLost "bootstrap exited before ownership acquisition")) pure state.pid
-  resized <- dropBrought program state <* writeIORef program.processId (Just pid)
+  writeIORef program.processId (Just pid)
   mask $ \restore -> bracketOnError (N.openGroup (fromInteger pid)) N.close $ \fd -> do
     marker <- restore (readBoundedFile ("/proc/" <> show pid <> "/environ") 65536)
     unless (("LIBTMUX_PROGRAM_TOKEN=" <> program.token) `elem` Bytes.split 0 marker)
@@ -378,33 +387,34 @@ setup program = do
   forM_ [C.ProgramHistory session program.settings.historyLines,
     C.ProgramRemain pane, C.ProgramRemainFormat pane,
     C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)
+  -- A hook of the creation can have split the window. tmux passes a size on to
+  -- a terminal at most every 250 ms, so wait until the program's is right.
+  let full = Ascii.pack (show program.settings.columns <> "x" <> show program.settings.rows)
+  unless (state.size == full) (threadDelay 250000)
   current <- currentGeneration program
   next <- observe program "pane-created" (panePredicate pane)
   writeIORef program.successor (Just next)
   exited <- observe program "pane-died" (panePredicate pane)
   atomically (writeTVar program.eventWaiter (Just exited.ticket))
   let windowPredicate = "#{==:#{window}," <> Utf8.encodeUtf8 (Id.renderWindowId window) <> "}"
-      -- Event filters expose payload IDs without an attached target. Select
-      -- the recorded session/window explicitly before reading its pane count.
-      paneCount = "#{S:#{?#{==:#{session_id}," <> Utf8.encodeUtf8 (Id.renderSessionId session)
+      -- Event filters expose payload IDs without an attached target. Select the
+      -- recorded session/window explicitly. A removed pane leaves the layout first.
+      layout = "#{S:#{?#{==:#{session_id}," <> Utf8.encodeUtf8 (Id.renderSessionId session)
         <> "},#{W:#{?#{==:#{window_id}," <> Utf8.encodeUtf8 (Id.renderWindowId window)
-        <> "},#{window_panes},}},}}"
+        <> "},#{window_layout},}},}}"
   unlinked <- observe program "window-unlinked" ("#{&&:" <> windowPredicate <>
     ",#{==:#{session}," <> Utf8.encodeUtf8 (Id.renderSessionId session) <> "}}")
-  changed <- observe program "window-layout-changed" ("#{&&:" <> windowPredicate <> ",#{!=:" <> paneCount <> ",1}}")
-  atomically (writeTVar program.lossWaiters [unlinked.ticket, changed.ticket]) >> resized
+  gone <- observe program "window-layout-changed" ("#{&&:" <> windowPredicate <> ",#{?#{m:*\""
+    <> Utf8.encodeUtf8 (Id.renderPaneId pane) <> "\"*," <> layout <> "},0,1}}")
+  atomically (writeTVar program.lossWaiters [unlinked.ticket, gone.ticket])
   mask_ $ do
     writer <- readIORef program.writer >>= maybe (throwIO ProgramCleanupIncomplete) pure
     writeIORef program.released True
-    let bytes = Bytes.intercalate " " [current.clientName, Utf8.encodeUtf8 (Id.renderSessionId session),
-          Utf8.encodeUtf8 (Id.renderWindowId window), Utf8.encodeUtf8 (Id.renderPaneId pane), Ascii.pack (show pid)] <> "\n"
+    let bytes = Bytes.intercalate " " [current.clientName, Utf8.encodeUtf8 (Id.renderPaneId pane), Ascii.pack (show pid)] <> "\n"
     count <- Posix.fdWrite writer bytes
     unless (toInteger count == toInteger (Bytes.length bytes))
       (throwIO (ProgramObservationLost "partial bootstrap claim submission"))
-  claimed <- bounded program (acceptCandidate program)
-  unless claimed (throwIO (ProgramObservationLost "bootstrap ownership claim was refused"))
-  closeObserver program current
-  ensureGeneration program
+  pure current
 
 -- All caller bytes are positional parameters. Successful exec discards the
 -- EXIT trap; a failed exec or cd leaves a separate bounded startup diagnostic.
@@ -414,11 +424,11 @@ bootstrap = "for __libtmux_entry in \"${!__libtmux_@}\"; do unset -v \"$__libtmu
   <> "__libtmux_environment=(\"${@:9:__libtmux_count}\"); shift \"$((8 + __libtmux_count))\"; shopt -s execfail || exit 125; "
   <> "__libtmux_phase=gate; trap 'status=$?; printf \"%s:%s\\n\" \"$__libtmux_phase\" \"$status\" > \"$__libtmux_error\"' EXIT; "
   <> "exec {__libtmux_gatefd}<> \"$__libtmux_gate\" || exit 125; "
-  <> "IFS=' ' read -r -t \"$__libtmux_budget\" -u \"$__libtmux_gatefd\" __libtmux_claim __libtmux_session __libtmux_window __libtmux_pane __libtmux_pid; __libtmux_read_status=$?; "
+  <> "IFS=' ' read -r -t \"$__libtmux_budget\" -u \"$__libtmux_gatefd\" __libtmux_claim __libtmux_pane __libtmux_pid; __libtmux_read_status=$?; "
   <> "exec {__libtmux_gatefd}<&- || exit 125; [ \"$__libtmux_read_status\" -eq 0 ] || exit 125; __libtmux_phase=claim; "
   <> "[ \"$TMUX_PANE\" = \"$__libtmux_pane\" ] && [ \"$$\" = \"$__libtmux_pid\" ] || exit 125; "
-  <> "__libtmux_condition=\"#{&&:#{==:#{session_id},$__libtmux_session},#{&&:#{==:#{window_id},$__libtmux_window},#{&&:#{==:#{pane_id},$__libtmux_pane},#{&&:#{==:#{pane_pid},$__libtmux_pid},#{&&:#{==:#{session_windows},1},#{==:#{window_panes},1}}}}}}\"; "
-  <> "__libtmux_receipt=$(\"$__libtmux_tmux\" -N -S \"$__libtmux_socket\" wait-for -E -w \"$__libtmux_claim\" pane-created ';' if-shell -F -t \"$__libtmux_session:\" \"$__libtmux_condition\" \"display-message -p '$LIBTMUX_PROGRAM_TOKEN:$$'\" \"has-session -t =libtmux-refused-$LIBTMUX_PROGRAM_TOKEN\") || exit 125; "
+  <> "__libtmux_condition=\"#{&&:#{==:#{pane_id},$__libtmux_pane},#{==:#{pane_pid},$__libtmux_pid}}\"; "
+  <> "__libtmux_receipt=$(\"$__libtmux_tmux\" -N -S \"$__libtmux_socket\" wait-for -E -w \"$__libtmux_claim\" pane-created ';' if-shell -F -t \"$__libtmux_pane\" \"$__libtmux_condition\" \"display-message -p '$LIBTMUX_PROGRAM_TOKEN:$$'\" \"has-session -t =libtmux-refused-$LIBTMUX_PROGRAM_TOKEN\") || exit 125; "
   <> "[ \"$__libtmux_receipt\" = \"$LIBTMUX_PROGRAM_TOKEN:$$\" ] || exit 125; printf '%s:%s\\n' \"$LIBTMUX_PROGRAM_TOKEN\" \"$$\" > \"$__libtmux_accepted\"; "
   <> "__libtmux_phase=cwd; CDPATH= cd -- \"$__libtmux_cwd\" || exit $?; __libtmux_phase=environment; "
   <> "for __libtmux_entry in \"${__libtmux_environment[@]}\"; do __libtmux_name=${__libtmux_entry%%=*}; unset -v \"$__libtmux_name\" && export \"$__libtmux_entry\" || exit 125; done; "
@@ -458,18 +468,17 @@ observe program event predicate = mask $ \restore -> do
         writeTVar registered True
       undo = atomically $ readTVar registered >>= \present -> unless present (B.releaseBytes lease)
   ticket <- P.submitRegistered register B.Ordinary P.defaultHooks (R.serverPool handle) spec "" `onException` undo
-  pid <- restore (bounded program (P.clientProcessId ticket))
-  let clientName = "client-" <> Ascii.pack (show pid)
-  acknowledged <- restore $ timeout program.duration $ do
-    let checkRegistration = do
+  flip onException (releaseObserver program (PendingObserver ticket lease)) $ restore $ do
+    pid <- bounded program (P.clientProcessId ticket)
+    let clientName = "client-" <> Ascii.pack (show pid)
+        checkRegistration = do
           atomically (tryReadTMVar ticket.result) >>= \case
             Just _ -> throwIO (ProgramObservationLost "event client exited before registration")
             Nothing -> pure ()
-          completed <- inspectNative program ["wait-for", "-E", "-l", event]
-          if clientName `elem` Ascii.lines completed.output then pure () else checkRegistration
-    checkRegistration
-  when (acknowledged /= Just ()) (throwIO (ProgramObservationLost "event waiter registration timed out"))
-  pure Observer {ticket, clientName, lease}
+          beside <- Ascii.lines . (.output) <$> inspectNative program ["wait-for", "-E", "-l", event]
+          if clientName `elem` beside then pure Observer {ticket, clientName, lease, beside} else checkRegistration
+    timeout program.duration checkRegistration
+      >>= maybe (throwIO (ProgramObservationLost "event waiter registration timed out")) pure
 
 panePredicate :: Id.PaneId -> ByteString
 panePredicate pane = "#{==:#{pane}," <> Utf8.encodeUtf8 (Id.renderPaneId pane) <> "}"
@@ -516,37 +525,33 @@ ensureGeneration program = do
 
 guardIdentity :: Program -> IO C.ProgramIdentity
 guardIdentity program = do
-  created <- readIORef program.created >>= maybe (throwIO ProgramCleanupIncomplete) pure
-  pid <- readIORef program.processId >>= \case
-    Just value -> pure value
-    Nothing -> maybe 0 id . (.pid) <$> readState program
-  let G.SessionRef _ session = created.session
-      G.WindowRef _ window = created.window
-      G.PaneRef _ pane = created.pane
-  pure (C.ProgramIdentity session window pane pid)
+  (_, pane) <- identities program
+  C.ProgramIdentity pane <$> (readIORef program.processId >>= maybe (throwIO ProgramCleanupIncomplete) pure)
 
+-- A new waiter takes over before the action runs. It was registered while the
+-- old one still waited, so both witness the same process, and the action's
+-- outcome does not matter: the old waiter is released after a refused or
+-- cancelled action too.
 transfer :: Program -> Bool -> C.ProgramCommand -> IO ()
 transfer program live action = mask $ \restore -> do
-  ensureGeneration program
   previous <- currentGeneration program
-  (_, pane) <- identities program
+  identity@(C.ProgramIdentity pane _) <- guardIdentity program
   next <- restore (observe program "pane-created" (panePredicate pane))
-  identity <- guardIdentity program
-  atomically (writeTVar program.handoff True)
-  let promote = atomically (writeTVar program.generation (Just next))
-      run = do
-        result <- tryWithContext @SomeException (restore (mutation program (C.ProgramGuarded identity previous.clientName live action)))
-        case result of
-          Right () -> promote >> restore (closeObserver program previous) >> ensureGeneration program
-          Left failure@(ExceptionWithContext _ problem) -> do
-            case fromException problem of
-              Just (MutationAppliedWithErrors _) -> promote >> restore (closeObserver program previous)
-              _ -> pure ()
-            rethrowIO failure
-  run `finally` atomically (writeTVar program.handoff False)
+  let given = PendingObserver previous.ticket previous.lease
+  unless (previous.clientName `elem` next.beside) $
+    releaseObserver program (PendingObserver next.ticket next.lease) >> lose program "pane process generation changed"
+  atomically (writeTVar program.generation (Just next))
+  restore (mutation program (C.ProgramGuarded identity previous.clientName live action) <* closePending program given)
+    `onException` releaseObserver program given
+  restore (ensureGeneration program)
 
 closeObserver :: Program -> Observer -> IO ()
 closeObserver program observer = closePending program (PendingObserver observer.ticket observer.lease)
+
+-- The failure that ends an observation stays the one the caller sees. Cleanup
+-- closes a waiter that did not end in time.
+releaseObserver :: Program -> PendingObserver -> IO ()
+releaseObserver program = void . try @ProgramError . closePending program
 
 closePending :: Program -> PendingObserver -> IO ()
 closePending program (PendingObserver ticket lease) = mask $ \restore -> do
@@ -659,7 +664,6 @@ waitExitReady program = (>>= either (throwIO . ProgramObservationLost) pure) $ a
   let settled = void <$> readTMVar program.exitResult
       exited = Right () <$ readTMVar selected.result
       replaced = do
-        readTVar program.handoff >>= check . not
         current <- readTVar program.generation >>= maybe (throwSTM ProgramClosed) pure
         void (readTMVar current.ticket.result)
         loss "pane process generation changed"
@@ -669,7 +673,7 @@ waitExitReady program = (>>= either (throwIO . ProgramObservationLost) pure) $ a
       loss reason = Left reason <$ tryPutTMVar program.exitResult (Left reason)
   settled `orElse` exited `orElse` replaced `orElse` lost
 
-data PaneState = PaneState {pid :: !(Maybe Integer), dead :: !Bool, status :: !(Maybe Int), signal :: !ByteString, scrolled :: !Integer, brought :: ![Id.PaneId]}
+data PaneState = PaneState {pid :: !(Maybe Integer), dead :: !Bool, status :: !(Maybe Int), signal :: !ByteString, scrolled :: !Integer, size :: !ByteString}
 
 readState :: Program -> IO PaneState
 readState program = do
@@ -679,13 +683,13 @@ readState program = do
     (\remaining -> remaining >>= \left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle
       program.clientExecutable R.ScalarRead) pure
   case Ascii.split ':' bytes of
-    [pid, dead, status, signal, scrolled, tty, panes] | tty == "0" -> lose program "pane process generation changed"
+    [pid, dead, status, signal, scrolled, tty, size] | tty == "0" -> lose program "pane process generation changed"
       -- tmux 3.8 prints no pid for an exited pane or a program without a terminal. An emptied pane has no tty from 3.8a.
       | Bytes.null pid || maybe False (\value -> value > 0 && value <= toInteger (maxBound @CInt)) (number pid)
-      , Just rowsScrolled <- number scrolled, Right brought <- traverse (Id.parsePaneId . Utf8.decodeUtf8) (Ascii.words panes), dead == "0" || dead == "1"
+      , Just rowsScrolled <- number scrolled, dead == "0" || dead == "1"
       , Bytes.null status || maybe False (<= 255) (number status)
       , Bytes.all (\byte -> byte >= 65 && byte <= 90 || byte >= 48 && byte <= 57) signal ->
-          pure (PaneState (number pid) (dead == "1") (fromInteger <$> number status) signal rowsScrolled brought)
+          pure (PaneState (number pid) (dead == "1") (fromInteger <$> number status) signal rowsScrolled size)
     _ -> throwIO (ProgramObservationLost "invalid pane state")
 
 stopGroup :: Program -> IO ()
@@ -722,34 +726,21 @@ cleanup program = withMVar program.gate $ \_ -> mask $ \restore -> do
         bounded program (threadWaitRead (Fd fd))
         mask_ $ N.close fd >> writeIORef program.candidate Nothing)
     stopGroup program
+    -- The removal needs the permit that a cancelled request still holds.
+    settleRequests program
     let remoteCleanup = do
-          readIORef program.creations >>= mapM_ (\recovery ->
-            atomically (Create.observedReceipt recovery) >>= \case
-              Just receipt -> writeIORef program.created (Just receipt)
-              Nothing -> throwIO ProgramCleanupIncomplete)
-          readIORef program.created >>= \case
-            Nothing -> pure ()
-            Just _ -> do
-              (session, _) <- identities program
-              present <- sessionPresent program session
-              when present $ do
-                identity <- readIORef program.processId >>= maybe (readState program >>= void . dropBrought program) (const (pure ())) >> guardIdentity program
-                previous <- currentGeneration program
-                catchNoPropagate
-                  (mutation program (C.ProgramGuarded identity previous.clientName False (C.ProgramKillSession session)))
-                  (\failure -> sessionPresent program session >>= \remaining -> when remaining (rethrowIO (failure :: ExceptionWithContext SomeException)))
+          panes <- readIORef program.created >>= maybe (unreportedPanes program) (const (pure . snd <$> identities program))
+          forM_ panes $ \pane -> do
+            previous <- currentGeneration program
+            catchNoPropagate
+              (mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane)))
+              (\failure -> panePresent program pane >>= \remaining -> when remaining (rethrowIO (failure :: ExceptionWithContext SomeException)))
           readIORef program.buffers >>= mapM_ (deleteBuffer program)
     gone <- daemonExited program
     unless gone $ catchNoPropagate remoteCleanup $ \failure -> do
       ended <- daemonExited program
       unless ended (rethrowIO (failure :: ExceptionWithContext SomeException))
     atomically (readTVar program.observers) >>= mapM_ (closePending program)
-    readIORef program.mutations >>= mapM_ (\recovery -> do
-      void (bounded program (M.awaitRecovery recovery))
-      void (atomically (M.detachRecovery recovery)))
-    readIORef program.creations >>= mapM_ (\recovery -> do
-      void (bounded program (Create.awaitRecovery recovery))
-      void (atomically (Create.detachRecovery recovery)))
     report <- atomically (R.inspect program.runtime)
     atomically $ forM_ report.unresolved $ \(operation, _) -> void (R.detachOperation program.runtime operation)
     mask_ $ do
@@ -778,22 +769,48 @@ mutation program command = do
       C.Rejected diagnostic -> throwIO (MutationRejected diagnostic)
       C.AppliedWithErrors diagnostic -> throwIO (MutationAppliedWithErrors diagnostic)
 
+-- A failed or cancelled request gives up its scheduler permit once its tmux
+-- client has ended. Cleanup waits for a client that did not end in time.
 tracked :: Program -> IO a -> IO a
 tracked program action = catchNoPropagate action $ \failure@(ExceptionWithContext context (_ :: SomeException)) -> do
   modifyIORef' program.mutations (Context.getExceptionAnnotations @M.MutationRecovery context <>)
+  void (try @ProgramError (settleRequests program))
   rethrowIO failure
+
+settleRequests :: Program -> IO ()
+settleRequests program = do
+  readIORef program.mutations >>= mapM_ (\recovery -> do
+    void (bounded program (M.awaitRecovery recovery))
+    void (atomically (M.detachRecovery recovery)))
+  writeIORef program.mutations []
+  readIORef program.creations >>= mapM_ (\recovery -> do
+    void (bounded program (Create.awaitRecovery recovery))
+    void (atomically (Create.detachRecovery recovery))
+    atomically (Create.observedReceipt recovery) >>= mapM_ (writeIORef program.created . Just))
 
 daemonExited :: Program -> IO Bool
 daemonExited program = readIORef program.daemon >>= maybe (pure False) N.pidReady
 
-sessionPresent :: Program -> Id.SessionId -> IO Bool
-sessionPresent program session = do
-  completed <- inspectNativeAny program ["has-session", "-t", Utf8.encodeUtf8 (Id.renderSessionId session)]
+panePresent :: Program -> Id.PaneId -> IO Bool
+panePresent program pane = do
+  completed <- inspectNativeAny program ["has-session", "-t", Utf8.encodeUtf8 (Id.renderPaneId pane)]
   case completed.exit of
     Just (N.Exited 0) | Bytes.null completed.errors -> pure True
     Just (N.Exited 1) | Bytes.null completed.output
-      && (Bytes.null completed.errors || completed.errors == "can't find session: " <> Utf8.encodeUtf8 (Id.renderSessionId session) <> "\n") -> pure False
-    _ -> throwIO (ProgramObservationLost "owned session presence is uncertain")
+      && completed.errors == "can't find pane: " <> Utf8.encodeUtf8 (Id.renderPaneId pane) <> "\n" -> pure False
+    _ -> throwIO (ProgramObservationLost "owned pane presence is uncertain")
+
+-- A creation that was cut off can have made a pane without reporting it. Only
+-- this program's bootstrap was started with the path of its private gate.
+unreportedPanes :: Program -> IO [Id.PaneId]
+unreportedPanes program = readIORef program.creations >>= \case
+  [] -> pure []
+  _ -> do
+    root <- requireDirectory program
+    listed <- inspectNative program ["list-panes", "-a", "-F", "#{pane_id}",
+      "-f", "#{m:*" <> Ascii.pack (root </> "gate") <> "*,#{pane_start_command}}"]
+    either (const (throwIO (ProgramObservationLost "invalid pane listing"))) pure
+      (traverse (Id.parsePaneId . Utf8.decodeUtf8) (Ascii.lines listed.output))
 
 allowMissing :: ByteString -> IO () -> IO ()
 allowMissing expected action = catchNoPropagate action $ \failure@(ExceptionWithContext _ (problem :: SomeException)) ->
@@ -832,20 +849,6 @@ nativeSpec :: Program -> R.ServerHandle -> [ByteString] -> N.Spec
 nativeSpec program handle args = N.spec program.clientExecutable
   ([program.clientExecutable, "-u", "-N", "-S", Pin.pinPath (R.serverPin handle)] <> args)
 
--- An after-new-session hook runs for the program's session too. The panes it
--- opened there are newer than the program's and end before the program starts.
--- An older pane was linked in, and a later one belongs to another client: they
--- stay, and the guards refuse the start. The answer waits until the program's
--- terminal has its full size: tmux passes on a size at most every 250 ms.
-dropBrought :: Program -> PaneState -> IO (IO ())
-dropBrought program state = do
-  (session, pane) <- identities program
-  let panes = filter (> pane) state.brought
-  forM_ panes (mutation program . C.ProgramKillPane session)
-  closed <- getMonotonicTimeNSec
-  pure $ unless (null panes) $ getMonotonicTimeNSec >>= \now ->
-    threadDelay (max 0 (250000 - fromIntegral ((now - closed) `div` 1000)))
-
 -- The first settled answer stays, so every later wait or termination repeats
 -- this loss without asking tmux again.
 lose :: Program -> Text -> IO a
@@ -853,11 +856,8 @@ lose program reason = do
   atomically (void (tryPutTMVar program.exitResult (Left reason)))
   throwIO (ProgramObservationLost reason)
 
--- A state read changes nothing in tmux, so a failed or cancelled one gives up
--- its scheduler permit. Three retained reads would block every later one.
 paneRead :: Program -> IO a -> IO a
-paneRead program action = catchNoPropagate action $ \failure@(ExceptionWithContext context (problem :: SomeException)) -> do
-  atomically (mapM_ M.detachRecovery (Context.getExceptionAnnotations context))
+paneRead program action = catchNoPropagate action $ \failure@(ExceptionWithContext _ (problem :: SomeException)) ->
   case fromException problem of
     Just R.InvalidEntityReceipt -> lose program "owned pane was removed"
     Just (R.ReadExit _) -> throwIO (ProgramObservationLost "pane state read failed")
