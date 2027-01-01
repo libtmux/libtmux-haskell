@@ -421,7 +421,7 @@ applications = testGroup "enabled application operations"
           answers <- forM ["90", "200"] $ \count -> do
             Program.sendProgramInput program (count <> "\n")
             screen <- shown program ("end " <> count)
-            pure ("row 1" `elem` take 1 (Bytes.lines screen.screenBytes), screen.historyTruncated)
+            pure ("row 1" `elem` Bytes.lines screen.screenBytes, screen.historyTruncated)
           answers @?= [(True, False), (False, True)]
         borrowedOnly server
   , testCase "capture refuses changed geometry before allocating output" $
