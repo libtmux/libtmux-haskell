@@ -228,23 +228,33 @@ applications = testGroup "enabled application operations"
               screen <- Program.readProgramScreen program
               later <- mapM (\again -> soon name (again program)) [Program.terminateProgram, Program.waitProgram]
               (name :: String, first, later, screen.historyTruncated) @?= (name, expected, [expected, expected], True)
-        -- A wait with less time than the output gets returns the exit as well.
-        let brief attempts = do
-              first <- Tmux.withProgram server (leaving "yes background" "exit 7") $ \program ->
-                threadDelay 800000 >> Program.waitProgramFor 0.2 program
-              if first == Nothing && attempts > (1 :: Int) then brief (attempts - 1) else first @?= Just (Program.ProgramExited 7)
-        brief 5
+        -- A wait with less time than the output gets returns the exit as well,
+        -- while tmux still holds its report back.
+        let held = (== "0") <$> printed fixture
+              ["list-panes", "-a", "-f", "#{m:libtmux-haskell-program-*,#{session_name}}", "-F", "#{pane_dead}"]
+            brief attempts = do
+              answer <- Tmux.withProgram server (leaving "yes background" "exit 7") $ \program -> do
+                threadDelay 800000
+                first <- Program.waitProgramFor 0.2 program
+                (first,) <$> held
+              if answer == (Just (Program.ProgramExited 7), True) then pure () else
+                if attempts > (1 :: Int) then brief (attempts - 1) else assertFailure ("a short wait gave " <> show answer)
+        brief 10
         ran <- soon "runProgram" (Tmux.runProgram server (leaving "yes background" "exit 7"))
         ran.programExit @?= Program.ProgramExited 7
         -- Nothing scrolls here: only the open terminal leaves the screen incomplete.
-        let marked attempts = do
-              (dead, truncated) <- Tmux.withProgram server (leaving "tr '\\0' '\\r' < /dev/zero" "exit 7") $ \program -> do
+        -- The rest of the output gets a quarter of a second.
+        let exited = fixture.directory </> "exited"
+            returned = fixture.directory </> "returned"
+            written file = File.modificationTimeHiRes <$> File.getFileStatus file
+            marked attempts = do
+              (open, truncated) <- Tmux.withProgram server (leaving "tr '\\0' '\\r' < /dev/zero" (": > " <> exited <> "; exit 7")) $ \program -> do
                 soon "waitProgram" (Program.waitProgram program) >>= (@?= Program.ProgramExited 7)
-                session <- ownSession server
+                writeFile returned ""
                 screen <- Program.readProgramScreen program
-                dead <- printed fixture ["display-message", "-p", "-t", session <> ":", "#{pane_dead}"]
-                pure (dead, screen.historyTruncated)
-              if dead == "0" then truncated @?= True else
+                (, screen.historyTruncated) <$> held
+              pause <- (-) <$> written returned <*> written exited
+              if open then (truncated, pause >= 0.24) @?= (True, True) else
                 if attempts > (1 :: Int) then marked (attempts - 1) else assertFailure "tmux reported every exit at once"
         marked 10
         borrowedOnly server
