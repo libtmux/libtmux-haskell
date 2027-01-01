@@ -28,9 +28,11 @@ import Data.List.NonEmpty (NonEmpty (..))
 import Data.Text (Text)
 import Data.Text.Encoding qualified as Utf8
 import Data.Time.Clock (NominalDiffTime)
+import Data.Word (Word64)
 import Foreign.C.Error (eSRCH)
 import Foreign.C.Types (CInt)
-import GHC.Conc (labelThread, threadWaitRead)
+import GHC.Clock (getMonotonicTimeNSec)
+import GHC.Conc (labelThread, threadWaitRead, threadWaitReadSTM)
 import LibTmux.Capabilities qualified as Cap
 import LibTmux.Creation qualified as Creation
 import LibTmux.Id qualified as Id
@@ -106,7 +108,7 @@ data StartPhase = Bootstrap | WorkingDirectory | Environment | Executable
 data ProgramScreen = ProgramScreen
   { screenBytes :: !ByteString -- ^ At most outputLimit bytes; clipping may split UTF-8.
   , omittedBytes :: !Integer -- ^ Exact bytes clipped from this captured snapshot.
-  , historyTruncated :: !Bool -- ^ Earlier output may have exceeded retained history.
+  , historyTruncated :: !Bool -- ^ Earlier output may have exceeded retained history, or output may still be on its way after the exit.
   }
   deriving stock (Eq, Show)
 
@@ -152,6 +154,7 @@ data Program = Program
   , processId :: !(IORef (Maybe Integer))
   , eventWaiter :: !(TVar (Maybe P.Ticket))
   , lossWaiters :: !(TVar [P.Ticket])
+  , ended :: !(IORef (Maybe Word64))
   , exitResult :: !(TMVar (Either Text ProgramExit))
   , buffers :: !(IORef [ByteString])
   , creations :: !(IORef [Create.CreationRecovery])
@@ -232,6 +235,7 @@ withOwnedProgram source executable available options action = mask $ \restore ->
   processId <- newIORef Nothing
   eventWaiter <- newTVarIO Nothing
   lossWaiters <- newTVarIO []
+  ended <- newIORef Nothing
   exitResult <- newEmptyTMVarIO
   buffers <- newIORef []
   creations <- newIORef []
@@ -242,7 +246,7 @@ withOwnedProgram source executable available options action = mask $ \restore ->
   let program = Program {runtime, backend, clientExecutable = executable, available,
         settings = options, duration, token, directory, errorFile, acceptedFile,
         fifo, writer, watch, daemon, candidate, successor, generation, rewritten, observers,
-        released, files, created, group, processId, eventWaiter, lossWaiters, exitResult, buffers,
+        released, files, created, group, processId, eventWaiter, lossWaiters, ended, exitResult, buffers,
         creations, mutations, gate, closed, retired}
       prepare = operational $ do
         let socket = Pin.pinPath (R.serverPin source)
@@ -622,7 +626,9 @@ readProgramScreen program = operational $ withMVar program.gate $ \_ -> do
         historyTruncated = partial || state.collected > 0 || state.rewrites /= rewritten}
 
 -- | Observe the real process exit after tmux's last read of the pane's terminal, which can miss the
--- end of the output. Cancelling this observation leaves the owning scope and application running.
+-- end of the output. A process that the program left behind can keep that terminal busy: the exit is
+-- then returned a quarter of a second after it happened, and 'historyTruncated' marks the screen.
+-- Cancelling this observation leaves the owning scope and application running.
 -- A destroyed pane or lost daemon raises an observation error instead of inventing an exit.
 waitProgram :: Program -> IO ProgramExit
 waitProgram program = operational $ do
@@ -646,21 +652,14 @@ terminateProgram :: Program -> IO ProgramExit
 terminateProgram program = operational $ withMVar program.gate $ \_ -> do
   checkOpen program Cap.ManagedPrograms
   stopGroup program
-  bounded program (awaitExit program)
+  awaitExit program
 
+-- The leader has ended, or tmux has reported its exit.
 awaitExit :: Program -> IO ProgramExit
 awaitExit program = atomically (tryReadTMVar program.exitResult) >>= \case
   Just settled -> either (throwIO . ProgramObservationLost) pure settled
   Nothing -> do
-    ticket <- atomically (readTVar program.eventWaiter) >>= maybe
-      (throwIO (ProgramObservationLost "no exit observation was registered")) pure
-    completed <- waitExitReady program >> P.await ticket
-    unless (completed.exit == Just (N.Exited 0) && Bytes.null completed.errors)
-      (lose program "exit observation failed")
-    ensureGeneration program
-    state <- readState program
-    unless state.dead
-      (lose program "retained pane no longer identifies the application")
+    state <- exitState program
     ensureGeneration program
     startup <- readIORef program.errorFile >>= maybe (pure "") (flip readBoundedFile 64)
     -- A signal that ends the bootstrap also makes it write its phase.
@@ -680,11 +679,55 @@ awaitExit program = atomically (tryReadTMVar program.exitResult) >>= \case
     atomically (void (tryPutTMVar program.exitResult (Right result)))
     pure result
 
+-- tmux reports an exit once it has read the rest of the output. On tmux 3.8 a
+-- process that the program left behind, and that writes without a pause, holds
+-- the report back for as long as it writes. So give the output a short time
+-- after the leader's end, then take the status that the pane already shows.
+exitState :: Program -> IO PaneState
+exitState program = do
+  now <- getMonotonicTimeNSec
+  first <- maybe now id <$> readIORef program.ended
+  writeIORef program.ended (Just first)
+  let grace = max 0 (250000 - fromIntegral ((now - first) `div` 1000))
+      unreported = do
+        state <- readState program
+        if state.status /= Nothing || not (Bytes.null state.signal) then pure state
+          else within 10000 >>= maybe unreported reported
+  within grace >>= maybe
+    (timeout program.duration unreported >>= maybe (throwIO (ProgramObservationLost "tmux shows no status for the ended application")) pure)
+    reported
+  where
+    -- The report may be there already when no time is left to wait for it.
+    within micros = timeout micros (atomically (exitReport program)) >>= maybe
+      (atomically (fmap Just (exitReport program) `orElse` pure Nothing)) (pure . Just)
+    reported (Left reason) = throwIO (ProgramObservationLost reason)
+    reported (Right ticket) = do
+      completed <- P.await ticket
+      unless (completed.exit == Just (N.Exited 0) && Bytes.null completed.errors)
+        (lose program "exit observation failed")
+      ensureGeneration program
+      state <- readState program
+      unless state.dead
+        (lose program "retained pane no longer identifies the application")
+      pure state
+
+-- Without tmux, wait until an exit can be read.
 waitExitReady :: Program -> IO ()
-waitExitReady program = (>>= either (throwIO . ProgramObservationLost) pure) $ atomically $ do
+waitExitReady program = bracket watched snd $ \(ended, _) ->
+  atomically (settled `orElse` void (exitReport program) `orElse` ended)
+  where
+    settled = void (readTMVar program.exitResult)
+    -- Cleanup closes the descriptor, so it must not run during this step.
+    watched = withMVar program.gate $ \_ -> do
+      checkOpen program Cap.ProgramExitEvents
+      readIORef program.group >>= maybe (throwIO ProgramCleanupIncomplete) (threadWaitReadSTM . Fd)
+
+-- The waiter that saw the exit, or why no exit can be observed any more. A
+-- loss becomes the answer of every later call.
+exitReport :: Program -> STM (Either Text P.Ticket)
+exitReport program = do
   selected <- readTVar program.eventWaiter >>= maybe (throwSTM (ProgramObservationLost "exit observer unavailable")) pure
-  let settled = void <$> readTMVar program.exitResult
-      exited = Right () <$ readTMVar selected.result
+  let exited = Right selected <$ readTMVar selected.result
       replaced = do
         current <- readTVar program.generation >>= maybe (throwSTM ProgramClosed) pure
         void (readTMVar current.ticket.result)
@@ -693,7 +736,7 @@ waitExitReady program = (>>= either (throwIO . ProgramObservationLost) pure) $ a
         readTVar program.lossWaiters >>= foldr (\ticket -> orElse (void (readTMVar ticket.result))) retry
         loss "owned pane layout or window lifetime changed"
       loss reason = Left reason <$ tryPutTMVar program.exitResult (Left reason)
-  settled `orElse` exited `orElse` replaced `orElse` lost
+  exited `orElse` replaced `orElse` lost
 
 data PaneState = PaneState {pid :: !(Maybe Integer), dead :: !Bool, status :: !(Maybe Int), signal :: !ByteString, collected, rewrites :: !Integer, size :: !ByteString}
 

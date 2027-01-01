@@ -209,6 +209,36 @@ applications = testGroup "enabled application operations"
           Tmux.withProgram server (options "/bin/false" []) $ \program ->
             bounded (Program.waitProgram program) >>= (@?= Program.ProgramExited 1)
           borrowedOnly server
+  , testCase "an exit is returned while a process that the program left behind still writes" $
+      withServer $ \fixture server -> do
+        -- tmux shows the status at once. While the terminal has unread bytes it
+        -- neither marks the pane dead nor reports the exit.
+        let leaving :: String -> String -> Program.ProgramOptions
+            leaving child end = options "/bin/sh" ["-c", "timeout -s KILL 8 " <> child <> " & sleep 0.3; " <> end]
+            soon name action = timeout 4000000 action >>= maybe (assertFailure (name <> " waited for the other process") >> fail "unreachable") pure
+            short program = Program.waitProgramFor 0.05 program >>= maybe (short program) pure
+        forM_ [("exit 7", Program.ProgramExited 7), ("kill -TERM $$", Program.ProgramSignalled "15")] $ \(end, expected) ->
+          forM_ [("waitProgram", Program.waitProgram), ("waitProgramFor", short),
+                 ("terminateProgram", \program -> threadDelay 600000 >> Program.terminateProgram program)] $ \(name, call) ->
+            Tmux.withProgram server (leaving "yes background" end) $ \program -> do
+              first <- soon name (call program)
+              screen <- Program.readProgramScreen program
+              later <- mapM (\again -> soon name (again program)) [Program.terminateProgram, Program.waitProgram]
+              (name :: String, first, later, screen.historyTruncated) @?= (name, expected, [expected, expected], True)
+        ran <- soon "runProgram" (Tmux.runProgram server (leaving "yes background" "exit 7"))
+        ran.programExit @?= Program.ProgramExited 7
+        -- Nothing scrolls here: only the open terminal leaves the screen incomplete.
+        let marked attempts = do
+              (dead, truncated) <- Tmux.withProgram server (leaving "tr '\\0' '\\r' < /dev/zero" "exit 7") $ \program -> do
+                soon "waitProgram" (Program.waitProgram program) >>= (@?= Program.ProgramExited 7)
+                session <- ownSession server
+                screen <- Program.readProgramScreen program
+                dead <- printed fixture ["display-message", "-p", "-t", session <> ":", "#{pane_dead}"]
+                pure (dead, screen.historyTruncated)
+              if dead == "0" then truncated @?= True else
+                if attempts > (1 :: Int) then marked (attempts - 1) else assertFailure "tmux reported every exit at once"
+        marked 10
+        borrowedOnly server
   , testCase "strict cwd and failed exec differ from application exit 127" $
       withServer $ \_ server -> do
         missingCwd <- Tmux.runProgram server (options "/bin/true" [])

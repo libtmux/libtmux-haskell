@@ -1084,13 +1084,15 @@ renderCommands = Bytes.intercalate " ; " . map renderArguments
 
 -- A hook of the creation can have split the window. The pane is then zoomed to
 -- the whole window: the first resize ends any zoom there is. A capture can lack
--- rows on the alternate screen, or when the history is longer than it reaches.
--- It runs directly after that question, so the answer holds for its text.
+-- rows on the alternate screen, when the history is longer than it reaches, or
+-- when tmux has the program's status and not yet the rest of its output. It
+-- runs directly after that question, so the answer holds for its text.
 programEffects :: [ByteString] -> ByteString -> ProgramCommand -> [ByteString] -> [[ByteString]]
 programEffects partial target action arguments = case action of
   ProgramGeometry {} -> [arguments, ["resize-pane", "-t", target], ["resize-pane", "-Z", "-t", target]]
   ProgramCapture _ _ count _ _ -> [["if-shell", "-F", "-t", target,
-    "#{||:#{alternate_on},#{e|>:#{history_size}," <> Ascii.pack (show count) <> "}}",
+    "#{||:#{alternate_on},#{||:#{e|>:#{history_size}," <> Ascii.pack (show count)
+      <> "},#{&&:#{==:#{pane_dead},0},#{!=:#{pane_dead_status}#{pane_dead_signal},}}}}",
     renderCommands [arguments, partial], renderArguments arguments]]
   _ -> [arguments]
 
