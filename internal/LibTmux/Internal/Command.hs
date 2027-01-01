@@ -367,7 +367,7 @@ decodeSessionCreation nonce exit output errors
               SessionCreationRejected (Bytes.copy (diagnostic <> following))
         _ -> unknown UnexpectedReply
     initial = do
-      (header, body) <- boundedLine 64 output
+      (header, body) <- boundedLine 64 (skipNotifications output)
       stamp <- either (const Nothing) Just (guardStamp header)
       pure (stamp, body)
     known = do
@@ -511,7 +511,7 @@ decodeRelocationReply wire nonce status output errors
   | otherwise = do
       packet <- maybe (Left UnexpectedReply) Right (stripControlExit output)
       primary <- primaryRelocation wire packet
-      if Bytes.null primary && status == Just 0 then Right RelocationRefused else do
+      if Bytes.null (skipNotifications primary) && status == Just 0 then Right RelocationRefused else do
         (accepted, body, following) <- relocationFrame primary
         case (accepted, status) of
           (False, Just 1) -> Right (RelocationRejected (Bytes.copy body))
@@ -550,7 +550,7 @@ primaryRelocation wire = advance count
 
 relocationHeader :: ByteString -> Either ReplyError (ByteString, ByteString)
 relocationHeader bytes = do
-  (header, body) <- maybe (Left UnexpectedReply) Right (boundedLine 64 bytes)
+  (header, body) <- maybe (Left UnexpectedReply) Right (boundedLine 64 (skipNotifications bytes))
   stamp <- guardStamp header
   pure (stamp, body)
 
@@ -584,7 +584,7 @@ decodeControlReply exit output errors
   | not (Bytes.null errors) = Left UnexpectedReply
   | otherwise = do
       packet <- maybe (Left UnexpectedReply) Right (stripControlExit output)
-      let (header, following) = Bytes.break (== 10) packet
+      let (header, following) = Bytes.break (== 10) (skipNotifications packet)
       stamp <- guardStamp header
       body <- maybe (Left UnexpectedReply) Right (Bytes.stripPrefix "\n" following)
       case Bytes.stripPrefix ("%end " <> stamp <> "\n") body of
@@ -632,7 +632,7 @@ decodeControlData limit exit output errors
   | not (Bytes.null errors) = Left UnexpectedReply
   | otherwise = do
       packet <- maybe (Left UnexpectedReply) Right (stripControlExit output)
-      (header, body) <- maybe (Left UnexpectedReply) Right (boundedLine 64 packet)
+      (header, body) <- maybe (Left UnexpectedReply) Right (boundedLine 64 (skipNotifications packet))
       stamp <- guardStamp header
       (success, count) <- payloadBoundary stamp body
       case (success, exit) of
@@ -1086,3 +1086,12 @@ recordPanes = \case
   NewSession options | Just name <- options.name -> [";", "set-option", "-q", "-F", "-t",
     "=" <> Utf8.encodeUtf8 name <> ":", "@libtmux_haskell_panes", "#{W:#{P:#{pane_id} }}"]
   _ -> []
+
+-- Control mode writes notifications outside the guards, so another client's new
+-- session or buffer can put some before a reply.
+skipNotifications :: ByteString -> ByteString
+skipNotifications bytes
+  | "%" `Bytes.isPrefixOf` bytes
+  , not (any (`Bytes.isPrefixOf` bytes) ["%begin ", "%end ", "%error ", "%exit"])
+  , Just (_, following) <- Bytes.uncons (Bytes.dropWhile (/= 10) bytes) = skipNotifications following
+  | otherwise = bytes
