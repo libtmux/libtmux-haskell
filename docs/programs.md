@@ -277,7 +277,9 @@ The server's own hooks run for the program's session too. Panes that an
 by ID before the program starts, so the program has the session to itself and
 starts at its configured size. A hook that fails refuses the start:
 `MutationAppliedWithErrors` carries the hook's message. What a hook prints is
-ignored. Three kinds of hook pane are not closed, and refuse the start with a
+ignored. The exception is an `after-display-message` hook. Every read of this
+library uses that command, so a start, and `capture` too, raises when the hook
+fails or prints, and a refused start leaves nothing behind. Three kinds of hook pane are not closed, and refuse the start with a
 `ProgramRecovery`: a window linked in from another session, a pane that a
 background job opens after the session exists, and any pane of a hook that also
 renames the session or fails. Such a pane keeps the session until you end it.

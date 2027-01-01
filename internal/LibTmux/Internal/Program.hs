@@ -679,8 +679,8 @@ readState program = do
     (\remaining -> remaining >>= \left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle
       program.clientExecutable R.ScalarRead) pure
   case Ascii.split ':' bytes of
-    [pid, dead, status, signal, scrolled, panes]
-      -- tmux 3.8 prints no pid for an exited pane or a program without a terminal.
+    [pid, dead, status, signal, scrolled, tty, panes] | tty == "0" -> lose program "pane process generation changed"
+      -- tmux 3.8 prints no pid for an exited pane or a program without a terminal. An emptied pane has no tty from 3.8a.
       | Bytes.null pid || maybe False (\value -> value > 0 && value <= toInteger (maxBound @CInt)) (number pid)
       , Just rowsScrolled <- number scrolled, Right brought <- traverse (Id.parsePaneId . Utf8.decodeUtf8) (Ascii.words panes), dead == "0" || dead == "1"
       , Bytes.null status || maybe False (<= 255) (number status)

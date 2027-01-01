@@ -220,8 +220,8 @@ applications = testGroup "enabled application operations"
         normal <- Tmux.runProgram server (options "/bin/sh" ["-c", "exit 127"])
         normal.programExit @?= Program.ProgramExited 127
         borrowedOnly server
-  , testCase "pane removal wakes an observation while the borrowed daemon stays alive" $
-      withServer $ \fixture server -> forM_ [False, True] $ \hasForeign -> do
+  , testCase "removing or emptying the pane wakes an observation while the borrowed daemon stays alive" $
+      withServer $ \fixture server -> forM_ [(False, ["kill-pane"]), (True, ["kill-pane"]), (False, ["respawn-pane", "-k", "-E"])] $ \(hasForeign, change) -> do
         observed <- newEmptyTMVarIO
         selected <- newEmptyTMVarIO
         outcome <- tryWithContext @SomeException $ Tmux.withProgram server (options "/bin/cat" ["-"]) $ \program -> do
@@ -238,7 +238,7 @@ applications = testGroup "enabled application operations"
           (code, pane, errors) <- Fixture.command fixture ["display-message", "-p", "-t", session <> ":", "#{pane_id}"]
           (code, errors) @?= (ExitSuccess, "")
           if hasForeign then configured fixture ["split-window", "-t", session <> ":", "/bin/cat", "-"] else pure ()
-          configured fixture ["kill-pane", "-t", Bytes.unpack (Bytes.takeWhile (/= '\n') (Lazy.toStrict pane))]
+          configured fixture (change <> ["-t", Bytes.unpack (Bytes.takeWhile (/= '\n') (Lazy.toStrict pane))])
           result <- try @Program.ProgramError (Program.waitProgramFor 0.1 program)
           atomically (putTMVar observed result)
         case outcome of
@@ -250,7 +250,7 @@ applications = testGroup "enabled application operations"
           Right () -> pure ()
         atomically (tryReadTMVar observed) >>= \case
           Just (Left (Program.ProgramObservationLost _)) -> pure ()
-          other -> assertFailure ("removed pane observation became " <> show other)
+          other -> assertFailure ("the observation after " <> unwords change <> " became " <> show other)
         borrowedOnly server
   , testCase "terminateProgram reports the signal that ended a running program" $
       withServer $ \_ server -> do
@@ -277,7 +277,9 @@ applications = testGroup "enabled application operations"
                   , ("before the call, program exited", exiting, \target command -> paneDied fixture target >> now command)
                   , ("during the call", running, const recorded)
                   ]]
-              <> [("respawn-pane before the call", running, \target -> now ["respawn-pane", "-k", "-t", target, "/bin/cat", "-"])]
+              <> [("respawn-pane before the call", running, \target -> now ["respawn-pane", "-k", "-t", target, "/bin/cat", "-"])
+                 , ("emptied before the call, program running", running, \target -> now ["respawn-pane", "-k", "-E", "-t", target])
+                 , ("emptied before the call, program exited", exiting, \target -> paneDied fixture target >> now ["respawn-pane", "-k", "-E", "-t", target])]
             wrong = \case
               answers@(Just (Left (Tmux.ProgramFailed (Program.ProgramObservationLost _))) : _) -> not (same answers)
               _ -> True
