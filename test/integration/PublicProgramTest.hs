@@ -15,6 +15,9 @@ import GHC.Conc (ThreadStatus (..), listThreads, threadStatus, threadWaitRead)
 import GHC.Conc.Sync (threadLabel)
 import LibTmux qualified as Tmux
 import LibTmux.Capabilities qualified as Cap
+import LibTmux.Id qualified as Id
+import LibTmux.Internal.Command qualified as Command
+import LibTmux.Internal.Frame qualified as Frame
 import LibTmux.Internal.Process.Native qualified as Native
 import LibTmux.Program qualified as Program
 import System.Environment (lookupEnv)
@@ -467,21 +470,43 @@ applications = testGroup "enabled application operations"
             borrowedOnly server
           -- This client creates the session and keeps the reply back.
           let silent = fixture.directory </> "silent-client"
-          writeFile silent (unlines ["#!/bin/sh", "for word; do", "[ \"$word\" = new-session ] || continue",
+              short = fixture.directory </> "slow"
+              forged = "#{s/0(.[0-9a-f]+)$/1\\1/:#{E:hook_flag_F}}"
+              unreported = Tmux.withServer ((config fixture) {Tmux.executable = Os.fromBytestring (Bytes.pack silent)}) $ \cut ->
+                cancelled (Tmux.withProgram cut patient (const (pure ())))
+          writeFile silent (unlines ["#!/bin/sh", "for word; do", "case $word in", "new-session)",
             fixture.executable <> " \"$@\" > /dev/null 2>&1",
-            fixture.executable <> " -N -S " <> fixture.socket <> " wait-for -S program-request-held", "exec sleep 30", "done",
-            "exec " <> fixture.executable <> " \"$@\""])
+            fixture.executable <> " -N -S " <> fixture.socket <> " wait-for -S program-request-held", "exec sleep 30;;",
+            -- It can also end each row of one listing early, or have one removal
+            -- refused, as tmux does when it is slow.
+            "list-panes)", "rm " <> short <> ".list 2> /dev/null && { " <> fixture.executable <> " \"$@\" | sed 's/:[^:]*$//'; exit; };;",
+            "*kill-pane*)", "rm " <> short <> ".kill 2> /dev/null && exec " <> fixture.executable <> " -N -S " <> fixture.socket <> " has-session -t =libtmux-refused;;",
+            "esac", "done", "exec " <> fixture.executable <> " \"$@\""])
           File.setFileMode silent 0o700
-          unreported <- Tmux.withServer ((config fixture) {Tmux.executable = Os.fromBytestring (Bytes.pack silent)}) $ \cut ->
-            cancelled (Tmux.withProgram cut patient (const (pure ())))
-          raised unreported @?= (Just ThreadKilled, 0)
-          borrowedOnly server
+          forM_ [[], [".list"], [".kill"], [".list", ".kill"]] $ \slow -> do
+            forM_ slow $ \step -> writeFile (short <> step) ""
+            outcome <- unreported
+            unused <- filterM (Directory.doesFileExist . (short <>)) slow
+            (slow, raised outcome, unused) @?= (slow, (Just ThreadKilled, 0), [])
+            borrowedOnly server
+          -- A hook that prints another pane does not make it the program's, also
+          -- when it copies the library's line or turns that line's answer around.
+          configured fixture ["new-window", "-d", "-t", "fixture:", "exec /bin/sleep 60"]
+          others <- map fst <$> paneRows fixture
+          -- Without the option the program's pane is gone before the listing.
+          forM_ [(remain, line) | remain <- ["off", "on"], line <- ["#{pane_id}", "#{E:hook_flag_F}", "#{hook_flag_F}", "", forged]] $ \(remain, line) -> do
+            configured fixture ["set-option", "-wg", "remain-on-exit", remain]
+            outcome <- bracket_ (configured fixture ["set-hook", "-g", "after-list-panes", "display-message -p -t " <> last others <> " '" <> line <> "'"])
+              (configured fixture ["set-hook", "-gu", "after-list-panes"]) unreported
+            left <- map fst <$> paneRows fixture
+            (remain, line, raised outcome, left) @?= (remain, line, (Just ThreadKilled, if line == forged then 1 else 0), others)
+            either (\(ExceptionWithContext context _) -> mapM_ Program.resumeProgramCleanup (Program.programRecoveries context)) pure outcome
+          configured fixture ["kill-pane", "-t", last others]
           -- A hook's pane that quotes the program's command is not the program's.
           let quoting = "run-shell \"" <> fixture.executable <> " -N -S " <> fixture.socket
                 <> " split-window -d -t fixture: /bin/sh -c 'exec /bin/sleep 30' #{q:pane_start_command}\""
           beside <- bracket_ (configured fixture ["set-hook", "-g", "after-new-session", quoting]) (configured fixture ["set-hook", "-gu", "after-new-session"]) $
-            Tmux.withServer ((config fixture) {Tmux.executable = Os.fromBytestring (Bytes.pack silent)}) $ \cut ->
-              cancelled (Tmux.withProgram cut patient (const (pure ())))
+            unreported
           remaining <- paneRows fixture
           (raised beside, length remaining, length [row | (_, row) <- remaining, "libtmux-program" `Bytes.isInfixOf` row, " 0 /bin/sh" `Bytes.isInfixOf` row])
             @?= ((Just ThreadKilled, 0), 2, 1)
@@ -495,6 +520,42 @@ applications = testGroup "enabled application operations"
           Program.sendProgramInput program "after cancellations\n"
           () <$ shown program "after cancellations"
         borrowedOnly server
+  , testCase "a format that tmux stopped reading allows nothing" $
+      withServer $ \fixture _ -> do
+        configured fixture ["new-window", "-d", "-t", "fixture:", "exec /bin/sleep 60"]
+        others <- map fst <$> paneRows fixture
+        -- Each option doubles the work, so the 100 ms of tmux end in the last one.
+        configured fixture ["set-option", "-g", "@slow0", "x"]
+        forM_ [1 .. 24 :: Int] $ \level -> do
+          let half = "#{?#{E:@slow" <> show (level - 1) <> "},,}"
+          configured fixture ["set-option", "-g", "@slow" <> show level, half <> half]
+        pane <- either (assertFailure . show) pure (Id.parsePaneId (Text.pack (last others)))
+        nonce <- either (assertFailure . show) pure (Frame.parseNonce (Bytes.replicate 64 'a'))
+        let registered = printed fixture ["wait-for", "-E", "-l", "pane-created"] >>= \names ->
+              if null names then threadDelay 10000 >> registered else pure (Bytes.pack (takeWhile (/= '\n') names))
+            witnessed action = withAsync (Fixture.command fixture ["wait-for", "-E", "pane-created"]) $ \witness ->
+              bounded registered >>= action >> () <$ bounded (wait witness)
+            perform change guarded = do
+              arguments <- either (assertFailure . show) pure (Command.compileProgramMutation nonce guarded)
+              (_, output, _) <- Fixture.command fixture (map (change . Bytes.unpack) arguments)
+              pure (Lazy.toStrict output)
+        -- A capture counts as whole only on a full answer about its rows.
+        fields <- words <$> printed fixture ["display-message", "-p", "-t", last others, "#{pane_pid} #{pane_width} #{pane_height}"]
+        (pid, columns, rows) <- case fields of
+          [pid, columns, rows] -> pure (read pid, read columns, read rows)
+          _ -> assertFailure (show fields)
+        forM_ [("#{alternate_on}", False), ("#{E:@slow24}", True)] $ \(question, partial) -> witnessed $ \client -> do
+          output <- perform (Text.unpack . Text.replace "#{alternate_on}" question . Text.pack)
+            (Command.ProgramGuarded (Command.ProgramIdentity pane pid) client False (Command.ProgramCapture pane "captured" 10 columns rows))
+          (question, [stage | stage <- ["partial", "applied"], Frame.scalarFormat nonce stage `elem` Bytes.lines output])
+            @?= (question, ["partial" | partial] <> ["applied"])
+        -- A comparison that tmux stopped has two empty texts, which are equal.
+        -- The refused removal leaves the witness to the next one.
+        witnessed $ \client ->
+          forM_ [("#{==:#{E:@slow24}#{pane_id},%999999}", others), ("#{==:#{pane_id}," <> Bytes.pack (last others) <> "}", init others)] $ \(own, expected) -> do
+            _ <- perform id (Command.ProgramGuarded (Command.ProgramIdentity pane 0) client False (Command.ProgramKillPane pane own))
+            left <- map fst <$> paneRows fixture
+            (own, left) @?= (own, expected)
   , testCase "an exception while a scope closes waits until nothing is left" $
       withServer $ \fixture server -> do
         -- The program makes the close take its 100 ms for TERM.

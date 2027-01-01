@@ -136,7 +136,7 @@ data ProgramCommand
   | ProgramSave !ByteString !ByteString
   | ProgramDeleteBuffer !ByteString
   | ProgramInputBytes !Id.PaneId !ByteString
-  | ProgramKillPane !Id.PaneId
+  | ProgramKillPane !Id.PaneId !ByteString -- ^ The format that is true for the own pane only.
   | ProgramGuarded !ProgramIdentity !ByteString !Bool !ProgramCommand
   deriving stock Eq
 
@@ -841,13 +841,19 @@ compileProgramMutation nonce command = do
             -- No pane_pid is a program without a terminal. The claim excludes a respawn.
             ProgramCapture _ _ _ columns rows -> ["#{||:" <> equals "pane_pid" "" <> ",#{||:#{pane_dead}," <> owner <> "}}",
               equals "pane_width" (Ascii.pack (show columns)), equals "pane_height" (Ascii.pack (show rows))]
+            ProgramKillPane _ own -> [own]
             _ -> []
-          effect = ["if-shell", "-F", "-t", target, foldr1 both (equals "pane_id" target : process),
-            renderCommands (programEffects (acknowledge "partial") target action actionArgs),
+          -- Once tmux's time for a format is over, a comparison has two empty
+          -- sides and is true. The last operand is then empty, which is false.
+          guarded commands = ["if-shell", "-F", "-t", target, foldr both "1" (equals "pane_id" target : process),
+            renderCommands commands,
             renderArguments ["has-session", "-t", "=libtmux-refused-" <> Frame.recordMarker nonce]]
           claim = ["wait-for", "-E", "-w", client, "pane-created"]
-          -- No hook comes between the claim and the removal, so neither happens alone.
-          steps = case action of ProgramKillPane {} -> [claim, effect, acknowledge "claimed"]; _ -> [claim, acknowledge "claimed", effect]
+          steps = case action of
+            -- A refused removal keeps its witness for the next attempt. No hook
+            -- comes between the claim and the removal, so neither happens alone.
+            ProgramKillPane {} -> [guarded [claim, actionArgs, acknowledge "claimed"]]
+            _ -> [claim, acknowledge "claimed", guarded (programEffects (acknowledge "partial") target action actionArgs)]
       pure (concatMap (<> [";"]) steps <> acknowledge "applied")
     _ -> (<> ([";"] <> acknowledge "applied")) <$> compileProgramCommand command
   checkProgramCost values
@@ -894,7 +900,7 @@ compileProgramCommand command = do
         ProgramDeleteBuffer buffer -> ["delete-buffer", "-b", buffer]
         ProgramInputBytes pane bytes -> ["send-keys", "-H", "-t", paneBytes pane]
           <> map hexByte (Bytes.unpack bytes)
-        ProgramKillPane pane -> ["kill-pane", "-t", paneBytes pane]
+        ProgramKillPane pane _ -> ["kill-pane", "-t", paneBytes pane]
         ProgramGuarded {} -> []
   case command of ProgramGuarded {} -> Left (InvalidOperand "program" "nested lifetime gate"); _ -> pure ()
   let lowered = map protectSeparator values
@@ -1086,14 +1092,15 @@ renderCommands = Bytes.intercalate " ; " . map renderArguments
 -- the whole window: the first resize ends any zoom there is. A capture can lack
 -- rows on the alternate screen, when the history is longer than it reaches, or
 -- when tmux has the program's status and not yet the rest of its output. It
--- runs directly after that question, so the answer holds for its text.
+-- runs directly after that question, so the answer holds for its text. An
+-- answer that tmux has stopped reading is empty and counts as such a lack.
 programEffects :: [ByteString] -> ByteString -> ProgramCommand -> [ByteString] -> [[ByteString]]
 programEffects partial target action arguments = case action of
   ProgramGeometry {} -> [arguments, ["resize-pane", "-t", target], ["resize-pane", "-Z", "-t", target]]
   ProgramCapture _ _ count _ _ -> [["if-shell", "-F", "-t", target,
-    "#{||:#{alternate_on},#{||:#{e|>:#{history_size}," <> Ascii.pack (show count)
-      <> "},#{&&:#{==:#{pane_dead},0},#{!=:#{pane_dead_status}#{pane_dead_signal},}}}}",
-    renderCommands [arguments, partial], renderArguments arguments]]
+    "#{?#{||:#{alternate_on},#{||:#{e|>:#{history_size}," <> Ascii.pack (show count)
+      <> "},#{&&:#{==:#{pane_dead},0},#{!=:#{pane_dead_status}#{pane_dead_signal},}}}},,1}",
+    renderArguments arguments, renderCommands [arguments, partial]]]
   _ -> [arguments]
 
 -- Control mode writes notifications outside the guards, so another client's new

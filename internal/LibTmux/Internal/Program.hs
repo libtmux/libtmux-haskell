@@ -843,11 +843,8 @@ cleanup program = finishing $ withMVar program.gate $ \_ -> mask $ \restore -> d
     settleRequests program
     let remoteCleanup = do
           panes <- readIORef program.created >>= maybe (unreportedPanes program) (const (pure . snd <$> identities program))
-          forM_ panes $ \pane -> do
-            previous <- currentGeneration program
-            catchNoPropagate
-              (void (mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane))))
-              (\failure -> panePresent program pane >>= \remaining -> when remaining (rethrowIO (failure :: ExceptionWithContext SomeException)))
+          own <- if null panes then pure "" else ownPane program
+          mapM_ (removePane program own 3) panes
           readIORef program.buffers >>= mapM_ (deleteBuffer program)
     gone <- daemonExited program
     unless gone $ catchNoPropagate remoteCleanup $ \failure -> do
@@ -906,6 +903,17 @@ settleRequests program = do
 daemonExited :: Program -> IO Bool
 daemonExited program = readIORef program.daemon >>= maybe (pure False) N.pidReady
 
+-- tmux refuses a removal whose guard it stopped reading, so a refused one is
+-- tried again.
+removePane :: Program -> ByteString -> Int -> Id.PaneId -> IO ()
+removePane program own attempts pane = do
+  previous <- currentGeneration program
+  catchNoPropagate
+    (void (mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane own))))
+    (\failure -> panePresent program pane >>= \remaining -> when remaining $
+      if attempts > 1 then threadDelay 20000 >> removePane program own (attempts - 1) pane
+        else rethrowIO (failure :: ExceptionWithContext SomeException))
+
 panePresent :: Program -> Id.PaneId -> IO Bool
 panePresent program pane = do
   completed <- inspectNativeAny program ["has-session", "-t", Utf8.encodeUtf8 (Id.renderPaneId pane)]
@@ -915,19 +923,43 @@ panePresent program pane = do
       && completed.errors == "can't find pane: " <> Utf8.encodeUtf8 (Id.renderPaneId pane) <> "\n" -> pure False
     _ -> throwIO (ProgramObservationLost "owned pane presence is uncertain")
 
--- A creation that was cut off can have made a pane without reporting it. Only
--- this program's bootstrap was started with the path of its private gate. Any
--- other pane that names it, such as a hook's, quotes the command: tmux then
--- shows a backslash before the script's own quotes.
+-- True in tmux for this program's pane only: its bootstrap was started with the
+-- path of the private gate. Any other pane that names it, such as a hook's,
+-- quotes the command: tmux then shows a backslash before the script's own quotes.
+ownPane :: Program -> IO ByteString
+ownPane program = do
+  root <- requireDirectory program
+  pure ("#{m:* --noprofile --norc -p -c \"" <> Bytes.takeWhile (/= 34) bootstrap <> "*"
+    <> Ascii.pack (root </> "gate") <> "*,#{pane_start_command}}")
+
+-- A creation that was cut off can have made a pane without reporting it. A
+-- user's hook can add lines to the listing, so only a row between two fresh
+-- marks counts. tmux prints the last mark only if the row had enough time.
 unreportedPanes :: Program -> IO [Id.PaneId]
 unreportedPanes program = readIORef program.creations >>= \case
   [] -> pure []
   _ -> do
-    root <- requireDirectory program
-    listed <- inspectNative program ["list-panes", "-a", "-F", "#{pane_id}",
-      "-f", "#{m:* --noprofile --norc -p -c \"" <> Bytes.takeWhile (/= 34) bootstrap <> "*" <> Ascii.pack (root </> "gate") <> "*,#{pane_start_command}}"]
-    either (const (throwIO (ProgramObservationLost "invalid pane listing"))) pure
-      (traverse (Id.parsePaneId . Utf8.decodeUtf8) (Ascii.lines listed.output))
+    own <- ownPane program
+    mark <- hexToken <$> Entropy.freshToken32
+    let start = mark <> ":"
+        paneRow line = case Ascii.split ':' <$> (Bytes.stripPrefix start line >>= Bytes.stripSuffix (":" <> mark)) of
+          Just [pane, answer] | answer `elem` ["0", "1"] ->
+            either (const Nothing) (\found -> Just (found, answer == "1")) (Id.parsePaneId (Utf8.decodeUtf8Lenient pane))
+          _ -> Nothing
+        -- A row that tmux stopped early. A number sign is a hook's copy of the format.
+        cut line = Bytes.take (Bytes.length start) line `Bytes.isPrefixOf` start
+          && Bytes.notElem 35 line && paneRow line == Nothing
+        look attempts = do
+          listed <- inspectNativeAny program ["list-panes", "-a", "-F", start <> "#{pane_id}:" <> own <> ":#{l:" <> mark <> "}"]
+          let found = Ascii.lines listed.output
+              rows = [row | Just row <- map paneRow found]
+              stopped = filter cut found
+          if not (null stopped) && attempts > (1 :: Int) then threadDelay 20000 >> look (attempts - 1)
+            -- An empty line that stays is a hook's.
+            else if any (not . Bytes.null) stopped || null rows && listed.exit /= Just (N.Exited 0)
+              then throwIO (ProgramObservationLost "invalid pane listing")
+              else pure [pane | (pane, True) <- rows]
+    look 5
 
 allowMissing :: ByteString -> IO () -> IO ()
 allowMissing expected action = catchNoPropagate action $ \failure@(ExceptionWithContext _ (problem :: SomeException)) ->
