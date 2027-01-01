@@ -11,14 +11,14 @@ module LibTmux.Internal.Program
   ) where
 
 import Control.Concurrent (threadDelay, yield)
-import Control.Concurrent.Async (race)
+import Control.Concurrent.Async (async, cancel, race)
 import Control.Concurrent.MVar
 import Control.Concurrent.STM
 import Control.Exception hiding (handle)
 import Control.Exception.Annotation (ExceptionAnnotation)
 import Control.Exception.Context (ExceptionContext)
 import Control.Exception.Context qualified as Context
-import Control.Monad (forM_, unless, void, when)
+import Control.Monad (forM_, forever, unless, void, when)
 import Data.Bits ((.&.), shiftR)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as Bytes
@@ -349,11 +349,18 @@ setup program = do
         , Creation.process = Creation.DirectCommand program.settings.bootstrapShell
             (Os.fromBytestring "--noprofile" :| map Os.fromBytestring (["--norc", "-p", "-c"] <> argv))
         }
-  previous <- launch program options
+  -- The lease ends the bootstrap soon after its controller is lost. A live
+  -- controller renews it, so a slow host does not refuse the start.
+  previous <- bracket (async (renewLease program)) cancel (const (launch program options))
   claimed <- bounded program (acceptCandidate program)
   unless claimed (throwIO (ProgramObservationLost "bootstrap ownership claim was refused"))
   closeObserver program previous
   ensureGeneration program
+
+renewLease :: Program -> IO ()
+renewLease program = forever $ do
+  readIORef program.writer >>= mapM_ (\fd -> Posix.fdWrite fd "renew\n")
+  threadDelay 250000
 
 -- Create the pane, register its witnesses and grant the bootstrap its claim.
 -- The result is the waiter that the claim names.
@@ -380,8 +387,14 @@ launch program options = do
   pid <- maybe (throwIO (ProgramObservationLost "bootstrap exited before ownership acquisition")) pure state.pid
   writeIORef program.processId (Just pid)
   mask $ \restore -> bracketOnError (N.openGroup (fromInteger pid)) N.close $ \fd -> do
-    marker <- restore (readBoundedFile ("/proc/" <> show pid <> "/environ") 65536)
-    unless (("LIBTMUX_PROGRAM_TOKEN=" <> program.token) `elem` Bytes.split 0 marker)
+    -- The pane's process shows the daemon's environment until it runs Bash.
+    let marked = do
+          environ <- readBoundedFile ("/proc/" <> show pid <> "/environ") 65536
+          ended <- N.pidReady fd
+          if ("LIBTMUX_PROGRAM_TOKEN=" <> program.token) `elem` Bytes.split 0 environ then pure True
+            else if ended then pure False else threadDelay 1000 >> marked
+    owned <- restore (timeout program.duration marked)
+    unless (owned == Just True)
       (throwIO (ProgramObservationLost "pane process is outside the local owned bootstrap"))
     live <- N.cSignal fd 0
     unless (live == 0) (throwIO (ProgramObservationLost "bootstrap identity expired during acquisition"))
@@ -427,7 +440,7 @@ bootstrap = "for __libtmux_entry in \"${!__libtmux_@}\"; do unset -v \"$__libtmu
   <> "__libtmux_environment=(\"${@:9:__libtmux_count}\"); shift \"$((8 + __libtmux_count))\"; shopt -s execfail || exit 125; "
   <> "__libtmux_phase=gate; trap 'status=$?; printf \"%s:%s\\n\" \"$__libtmux_phase\" \"$status\" > \"$__libtmux_error\"' EXIT; "
   <> "exec {__libtmux_gatefd}<> \"$__libtmux_gate\" || exit 125; "
-  <> "IFS=' ' read -r -t \"$__libtmux_budget\" -u \"$__libtmux_gatefd\" __libtmux_claim __libtmux_pane __libtmux_pid; __libtmux_read_status=$?; "
+  <> "while IFS=' ' read -r -t \"$__libtmux_budget\" -u \"$__libtmux_gatefd\" __libtmux_claim __libtmux_pane __libtmux_pid; __libtmux_read_status=$?; [ \"$__libtmux_read_status\" -eq 0 ] && [ \"$__libtmux_claim\" = renew ]; do :; done; "
   <> "exec {__libtmux_gatefd}<&- || exit 125; [ \"$__libtmux_read_status\" -eq 0 ] || exit 125; __libtmux_phase=claim; "
   <> "[ \"$TMUX_PANE\" = \"$__libtmux_pane\" ] && [ \"$$\" = \"$__libtmux_pid\" ] || exit 125; "
   <> "__libtmux_condition=\"#{&&:#{==:#{pane_id},$__libtmux_pane},#{==:#{pane_pid},$__libtmux_pid}}\"; "

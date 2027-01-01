@@ -1,7 +1,7 @@
 module PublicProgramTest (tests) where
 
 import Control.Concurrent (threadDelay)
-import Control.Concurrent.Async (asyncThreadId, wait, withAsync)
+import Control.Concurrent.Async (asyncThreadId, forConcurrently, wait, withAsync)
 import Control.Concurrent.STM
 import Control.Exception
 import Control.Monad (forM, forM_)
@@ -764,6 +764,18 @@ applications = testGroup "enabled application operations"
         brought "session-created" "split-window -h /bin/cat -" (pure ())
         forM_ [["split-window", "-d", "-t", "SESSION", "/bin/cat -"], ["link-window", "-d", "-s", "fixture:9", "-t", "SESSION"],
                ["join-pane", "-d", "-s", "fixture:9.1", "-t", "SESSION"]] $ brought "after-new-session" held . client
+  , testCase "a slow hook or a busy host does not refuse a start" $
+      withServer $ \fixture server -> do
+        -- The hook outlasts the bootstrap's one-second lease.
+        bracket_ (configured fixture ["set-hook", "-g", "after-new-session", "run-shell 'sleep 1.5'"])
+          (configured fixture ["set-hook", "-gu", "after-new-session"]) $ do
+            slow <- Tmux.runProgram server (options "/bin/sh" ["-c", "exit 7"]) {Program.commandTimeout = 10}
+            slow.programExit @?= Program.ProgramExited 7
+        -- Each creation makes tmux notify the other control clients.
+        overlapping <- forConcurrently [1 .. 24 :: Int] $ \_ -> (fmap (.programExit)) <$> try @SomeException
+          (Tmux.runProgram server (options "/bin/sh" ["-c", "exit 7"]) {Program.commandTimeout = 10})
+        map (either displayException show) overlapping @?= replicate 24 (show (Program.ProgramExited 7))
+        borrowedOnly server
   , testCase "a start that a hook fails leaves only the hook's own pane" $
       Fixture.withFixture $ \fixture -> do
         -- The bootstrap ends its pane by itself before the delayed removal.
