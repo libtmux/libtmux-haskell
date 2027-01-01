@@ -221,6 +221,9 @@
   its pane ended by itself. ([#132])
 - A `Program` whose environment names a locale that is not installed starts.
   It raised `ProgramBootstrapUnavailable`. ([#132])
+- `terminateProgram` directly after the start returns `ProgramSignalled`. When
+  the signal came before the program ran, it returned
+  `ProgramStartFailed (StartFailure Bootstrap 0)`. ([#132])
 - Align `breakPaneDefaultNameQuirk` wording across `Capabilities`,
   `docs/capabilities-haskell.json`, and `docs/capabilities.md` with
   `Command.hs`, check `knownEnd` before `evalPredicate` in `waitForPane`'s

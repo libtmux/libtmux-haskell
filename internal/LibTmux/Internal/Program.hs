@@ -660,7 +660,8 @@ awaitExit program = atomically (tryReadTMVar program.exitResult) >>= \case
       (lose program "retained pane no longer identifies the application")
     ensureGeneration program
     startup <- readIORef program.errorFile >>= maybe (pure "") (flip readBoundedFile 64)
-    result <- if Bytes.null startup then case (state.status, state.signal) of
+    -- A signal that ends the bootstrap also makes it write its phase.
+    result <- if Bytes.null startup || not (Bytes.null state.signal) then case (state.status, state.signal) of
       (Just code, "") -> pure (ProgramExited code)
       (Nothing, signal) | not (Bytes.null signal) -> pure (ProgramSignalled (Utf8.decodeUtf8 signal))
       _ -> throwIO (ProgramObservationLost "exit has neither exact status nor signal")

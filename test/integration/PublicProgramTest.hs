@@ -324,6 +324,17 @@ applications = testGroup "enabled application operations"
           (removal,) <$> terminating fixture server (options "/bin/cat" ["-"]) (const (pure ()))
             (\target -> configured fixture [removal, "-t", target])
         allRight [entry | entry@(_, answers) <- answered, wrong answers]
+  , testCase "a program stopped before it runs ends by that signal" $
+      withServer $ \fixture server -> do
+        -- This shell pauses between the claim of the bootstrap and its exec.
+        let pausing = fixture.directory </> "pausing-shell"
+        writeFile pausing (unlines ["#!/bin/bash",
+          "set -- \"${@:1:4}\" \"${5/__libtmux_phase=cwd;/__libtmux_phase=cwd; sleep 5;}\" \"${@:6}\"", "exec /bin/bash \"$@\""])
+        File.setFileMode pausing 0o700
+        Tmux.withProgram server (options "/bin/cat" ["-"]) {Program.bootstrapShell = Os.fromBytestring (Bytes.pack pausing)} $ \program -> do
+          Program.terminateProgram program >>= (@?= Program.ProgramSignalled "15")
+          Program.waitProgram program >>= (@?= Program.ProgramSignalled "15")
+        borrowedOnly server
   , testCase "cancelled reads of an exit leave it readable" $
       withServer $ \fixture server -> do
         Tmux.withProgram server (options "/bin/sh" ["-c", "exit 5"]) $ \program -> do
