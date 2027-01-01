@@ -216,7 +216,7 @@ applications = testGroup "enabled application operations"
         let leaving :: String -> String -> Program.ProgramOptions
             leaving child end = options "/bin/sh" ["-c", "timeout -s KILL 8 " <> child <> " & sleep 0.3; " <> end]
             soon name action = timeout 4000000 action >>= maybe (assertFailure (name <> " waited for the other process") >> fail "unreachable") pure
-            short program = Program.waitProgramFor 0.05 program >>= maybe (short program) pure
+            short program = Program.waitProgramFor 0.2 program >>= maybe (short program) pure
         forM_ [("exit 7", Program.ProgramExited 7), ("kill -TERM $$", Program.ProgramSignalled "15")] $ \(end, expected) ->
           forM_ [("waitProgram", Program.waitProgram), ("waitProgramFor", short),
                  ("terminateProgram", \program -> threadDelay 600000 >> Program.terminateProgram program)] $ \(name, call) ->
@@ -225,6 +225,12 @@ applications = testGroup "enabled application operations"
               screen <- Program.readProgramScreen program
               later <- mapM (\again -> soon name (again program)) [Program.terminateProgram, Program.waitProgram]
               (name :: String, first, later, screen.historyTruncated) @?= (name, expected, [expected, expected], True)
+        -- A wait with less time than the output gets returns the exit as well.
+        let brief attempts = do
+              first <- Tmux.withProgram server (leaving "yes background" "exit 7") $ \program ->
+                threadDelay 800000 >> Program.waitProgramFor 0.2 program
+              if first == Nothing && attempts > (1 :: Int) then brief (attempts - 1) else first @?= Just (Program.ProgramExited 7)
+        brief 5
         ran <- soon "runProgram" (Tmux.runProgram server (leaving "yes background" "exit 7"))
         ran.programExit @?= Program.ProgramExited 7
         -- Nothing scrolls here: only the open terminal leaves the screen incomplete.
@@ -238,6 +244,67 @@ applications = testGroup "enabled application operations"
               if dead == "0" then truncated @?= True else
                 if attempts > (1 :: Int) then marked (attempts - 1) else assertFailure "tmux reported every exit at once"
         marked 10
+        borrowedOnly server
+  , testCase "a known exit waits for a user's pipe that is behind" $
+      withServer $ \fixture server -> do
+        -- More than the pipe itself holds, so that tmux still has the rest.
+        let rows = 60000 :: Int
+            file = fixture.directory </> "piped"
+            piped reader = bracket_ (configured fixture ["set-hook", "-g", "after-new-session", "pipe-pane '" <> reader <> "'"])
+              (configured fixture ["set-hook", "-gu", "after-new-session"])
+            idle = piped "exec sleep 10"
+            printing = options "/bin/sh" ["-c", "seq 1 " <> show rows <> "; exit 7"]
+            ended = Program.ProgramExited 7
+            within name seconds action = timeout (seconds * 1000000) action >>= maybe (fail (name <> " took too long")) pure
+            -- The wait has read the exit and now waits for the pipe.
+            heldBack = do
+              session <- ownSession server
+              let value = printed fixture ["display-message", "-p", "-t", session <> ":", "#{pane_dead} #{pane_dead_status}"]
+                  status = value >>= \found -> if found == "0 7" then pure session else threadDelay 20000 >> status
+              within "the exit" 5 status <* threadDelay 1000000
+        piped ("sleep 4; cat > " <> file <> "; touch " <> file <> "-done") $
+          Tmux.withProgram server printing $ \program ->
+            withAsync (Program.waitProgram program) $ \observer -> do
+              _ <- heldBack
+              -- The handle stays free for other calls.
+              _ <- within "a read beside the wait" 1 (Program.readProgramScreen program)
+              within "the wait" 10 (wait observer) >>= (@?= ended)
+        let complete = Directory.doesFileExist (file <> "-done") >>= \done -> if done then pure () else threadDelay 10000 >> complete
+        within "the pipe's command" 5 complete
+        written <- Bytes.readFile file
+        length (Bytes.lines written) @?= rows
+        -- Near a caller's deadline the exit is the answer, and it stays.
+        idle $ Tmux.withProgram server printing $ \program -> do
+          first <- Program.waitProgramFor 3 program
+          later <- within "a later call" 1 (mapM ($ program) [Program.waitProgram, Program.terminateProgram])
+          (first, later) @?= (Just ended, [ended, ended])
+        idle $ Tmux.withProgram server printing $ \program ->
+          heldBack >> within "termination" 4 (Program.terminateProgram program) >>= (@?= ended)
+        idle $ do
+          ran <- Tmux.runProgram server printing {Program.executionTimeout = Just 4}
+          ran.programExit @?= ended
+        -- A read that fails does not take the exit back.
+        idle $ Tmux.withProgram server printing $ \program ->
+          withAsync (Program.waitProgram program) $ \observer -> do
+            _ <- heldBack
+            bracket_ (configured fixture ["set-hook", "-g", "after-display-message", "select-window -t missing"])
+              (configured fixture ["set-hook", "-gu", "after-display-message"]) $
+              within "the wait" 2 (wait observer) >>= (@?= ended)
+        -- Another client takes the pane once the exit is known.
+        forM_ [["kill-pane"], ["respawn-pane", "-k"]] $ \change -> idle $ do
+          closed <- tryWithContext @SomeException $ Tmux.withProgram server printing $ \program ->
+            withAsync (Program.waitProgram program) $ \observer -> do
+              session <- heldBack
+              configured fixture (change <> ["-t", session <> ":"] <> ["exec sleep 10" | length change > 1])
+              first <- within "the wait" 2 (wait observer)
+              later <- mapM ($ program) [Program.waitProgram, Program.terminateProgram]
+              (change, first : later) @?= (change, [ended, ended, ended])
+          case closed of
+            Right () -> pure ()
+            -- The new process is the other client's, so closing keeps its pane.
+            Left (ExceptionWithContext context _) | length change > 1, [_] <- Program.programRecoveries context ->
+              ownSession server >>= \session -> configured fixture ["kill-session", "-t", session]
+            Left failure -> rethrowIO failure
         borrowedOnly server
   , testCase "strict cwd and failed exec differ from application exit 127" $
       withServer $ \_ server -> do
