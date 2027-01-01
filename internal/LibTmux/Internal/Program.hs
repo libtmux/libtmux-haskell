@@ -434,6 +434,7 @@ launch program options = do
 
 -- All caller bytes are positional parameters. Successful exec discards the
 -- EXIT trap; a failed exec or cd leaves a separate bounded startup diagnostic.
+-- Bash warns about a locale that is not installed; that is not the program's.
 bootstrap :: ByteString
 bootstrap = "for __libtmux_entry in \"${!__libtmux_@}\"; do unset -v \"$__libtmux_entry\"; done; "
   <> "__libtmux_error=$1; __libtmux_accepted=$2; __libtmux_gate=$3; __libtmux_tmux=$4; __libtmux_socket=$5; __libtmux_cwd=$6; __libtmux_budget=$7; __libtmux_count=$8; "
@@ -447,14 +448,14 @@ bootstrap = "for __libtmux_entry in \"${!__libtmux_@}\"; do unset -v \"$__libtmu
   <> "__libtmux_receipt=$(\"$__libtmux_tmux\" -N -S \"$__libtmux_socket\" wait-for -E -w \"$__libtmux_claim\" pane-created ';' if-shell -F -t \"$__libtmux_pane\" \"$__libtmux_condition\" \"display-message -p '$LIBTMUX_PROGRAM_TOKEN:$$'\" \"has-session -t =libtmux-refused-$LIBTMUX_PROGRAM_TOKEN\") || exit 125; "
   <> "[ \"$__libtmux_receipt\" = \"$LIBTMUX_PROGRAM_TOKEN:$$\" ] || exit 125; printf '%s:%s\\n' \"$LIBTMUX_PROGRAM_TOKEN\" \"$$\" > \"$__libtmux_accepted\"; "
   <> "__libtmux_phase=cwd; CDPATH= cd -- \"$__libtmux_cwd\" || exit $?; __libtmux_phase=environment; "
-  <> "for __libtmux_entry in \"${__libtmux_environment[@]}\"; do __libtmux_name=${__libtmux_entry%%=*}; unset -v \"$__libtmux_name\" && export \"$__libtmux_entry\" || exit 125; done; "
+  <> "for __libtmux_entry in \"${__libtmux_environment[@]}\"; do __libtmux_name=${__libtmux_entry%%=*}; unset -v \"$__libtmux_name\" && export \"$__libtmux_entry\" || exit 125; done 2> /dev/null; "
   <> "__libtmux_phase=exec; exec -- \"$@\"; exit \"$?\""
 -- Probe the exact builtins before any application is created. Opening a FIFO
 -- read/write cannot wait for a partner; the timed read also covers a self-held
 -- writer when cancellation closes the controller's writer first.
 checkBootstrap :: Program -> FilePath -> IO ()
 checkBootstrap program path = do
-  let script = "shopt -s execfail || exit 96; exec {__libtmux_probe}<> \"$1\" || exit 97; shift; IFS= read -r -t 0.001 -u \"$__libtmux_probe\" __libtmux_value; __libtmux_code=$?; exec {__libtmux_probe}<&- || exit 98; [[ $__libtmux_code -gt 128 && ! -e /proc/$$/fd/$__libtmux_probe ]] || exit 99; for __libtmux_entry in \"$@\"; do __libtmux_name=${__libtmux_entry%%=*}; unset -v \"$__libtmux_name\" && export \"$__libtmux_entry\" || { printf '%s' \"$__libtmux_name\"; exit 95; }; done; printf LIBTMUX_BASH_READY"
+  let script = "shopt -s execfail || exit 96; exec {__libtmux_probe}<> \"$1\" || exit 97; shift; IFS= read -r -t 0.001 -u \"$__libtmux_probe\" __libtmux_value; __libtmux_code=$?; exec {__libtmux_probe}<&- || exit 98; [[ $__libtmux_code -gt 128 && ! -e /proc/$$/fd/$__libtmux_probe ]] || exit 99; for __libtmux_entry in \"$@\"; do __libtmux_name=${__libtmux_entry%%=*}; unset -v \"$__libtmux_name\" && export \"$__libtmux_entry\" || { printf '%s' \"$__libtmux_name\"; exit 95; }; done 2> /dev/null; printf LIBTMUX_BASH_READY"
       shell = osBytes program.settings.bootstrapShell
       assignments = map (\(key, value) -> osBytes key <> "=" <> osBytes value) program.settings.environment
       spec = N.spec shell ([shell, "--noprofile", "--norc", "-p", "-c", script, "probe", Ascii.pack path] <> assignments)

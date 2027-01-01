@@ -764,6 +764,12 @@ applications = testGroup "enabled application operations"
         brought "session-created" "split-window -h /bin/cat -" (pure ())
         forM_ [["split-window", "-d", "-t", "SESSION", "/bin/cat -"], ["link-window", "-d", "-s", "fixture:9", "-t", "SESSION"],
                ["join-pane", "-d", "-s", "fixture:9.1", "-t", "SESSION"]] $ brought "after-new-session" held . client
+  , testCase "a locale that is not installed neither refuses a start nor prints on its screen" $
+      withServer $ \_ server -> forM_ [("LC_ALL", "zz_ZZ.UTF-8"), ("LC_CTYPE", "UTF-8")] $ \(name, value) -> do
+        ended <- kept server (options "/bin/sh" ["-c", "printf '%s' \"only $" <> name <> "\"; IFS= read -r line"])
+          {Program.environment = [(Os.fromBytestring (Bytes.pack name), Os.fromBytestring (Bytes.pack value))]} (Bytes.pack value)
+        Bytes.takeWhile (/= '\n') ended.programOutput.screenBytes @?= Bytes.pack ("only " <> value)
+        borrowedOnly server
   , testCase "a slow hook or a busy host does not refuse a start" $
       withServer $ \fixture server -> do
         -- The hook outlasts the bootstrap's one-second lease.
