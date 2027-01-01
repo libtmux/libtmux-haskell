@@ -151,12 +151,16 @@ with a line-oriented protocol.
 dynamic descriptors, a timed FIFO read, descriptor closure and `execfail` before
 creating a session. Its FIFO opens read/write, so loss of the controller's
 writer cannot block the open. The gate read has a separate one-second startup
-lease; cleanup sends a blank claim to wake an admitted reader immediately.
+lease, which the library renews until it grants the claim, so a busy host or a
+slow hook does not use it up. Once the library's process is gone, the bootstrap
+ends with the lease. Cleanup sends a blank claim to wake an admitted reader
+immediately.
 `commandTimeout` bounds each native command. Neither bounds whole startup;
 use `executionTimeout` for the owning setup and callback. The descriptor closes
-before application exec. A delayed startup may refuse without executing the
-application. Only GNU Bash 5.3.9 has been exercised
-locally; these feature checks do not establish another Bash release's support.
+before application exec. A native command that exceeds `commandTimeout` refuses
+the start without executing the application. Only GNU Bash 5.3.9 has been
+exercised locally; these feature checks do not establish another Bash release's
+support.
 
 ## Configure argv and bounds
 
@@ -198,7 +202,7 @@ application values.
 | Operation | Meaning |
 | --- | --- |
 | `sendProgramInput` | At most 1024 literal bytes per call, including NUL. Terminal line discipline and echo still apply. Acceptance does not prove consumption. |
-| `readProgramScreen` | A bounded rendered snapshot with retained history, `omittedBytes` for this snapshot and `historyTruncated` once rows have left the retained history. |
+| `readProgramScreen` | A bounded rendered snapshot with retained history, `omittedBytes` for this snapshot and `historyTruncated` when earlier rows can be missing. |
 | `waitProgram` | The real leader exit or signal, returned after tmux's last read of the pane's terminal. That read can still miss the end of the output. Signal text preserves tmux's name or decimal spelling. |
 | `waitProgramFor` | Bounds observation and returns `Nothing` without stopping the program. |
 | `terminateProgram` | TERM, up to 100ms for leader exit, then group KILL and the leader outcome. |
@@ -210,8 +214,9 @@ that had already exited, and for a change during the call. None of them waits
 `commandTimeout` for a pane that is gone. The `Program` keeps the first answer:
 later calls raise the same loss, or return the outcome read before the change.
 
-Window removal or adding another pane invalidates exit observation. A resize
-of the single owned pane keeps its exit wait valid; capture still requires the
+Removing the pane or its window, or moving the pane to another window,
+invalidates exit observation. Other panes and windows that come or go in the
+session do not, and neither does a resize; capture still requires the
 configured geometry. At most five native observers are registered at a time,
 with their client and retained-byte costs charged to the existing Runtime.
 
@@ -230,6 +235,13 @@ the PTY. Capture may clip bytes inside a UTF-8 sequence; the result is a
 from the retained history down, with no `-e`: text without the escape sequences
 that set colour or attributes, wrapped lines joined, and one line for each row
 of the screen, empty rows included.
+
+`historyTruncated` is `True` when rows left the retained history, when the
+history was cleared, when a change of the window's width rewrapped it, and
+while the program is on the alternate screen, which hides the rows of the main
+screen. Two losses are not reported: what a program drew on an alternate screen
+that it has left, and rows below the cursor that tmux deletes when the window
+becomes lower and has its height back before the next read.
 
 The end of a program's output can be missing from the snapshot when the
 program exits right after writing. tmux marks the pane exited when it
@@ -264,25 +276,28 @@ Zombies, uninterruptible members, changed tmux ownership or failed cleanup may
 leave an incomplete owner. Processes that create a new group or session escape
 this contract. A scope does not claim exhaustive process-tree accounting.
 
-Cleanup removes the program's session only while that session holds the
-program's one pane and nothing else. If another client opened a window in it,
-split its window or swapped a pane into it, closing still stops the program,
-removes nothing from tmux and raises with a `ProgramRecovery`. End that session
-once its other panes are no longer needed, then resume cleanup. A pane that
-another client moved to, or shares with, its own session stays there after the
-program has stopped, and closing does not report it.
+Cleanup removes the program's own pane by its ID, also after another client has
+moved it to another window or session, and nothing else. tmux ends a window and
+a session with their last pane, so the program's session normally ends too, and
+so does a session of another client that is grouped with it, unless the group
+has another window. Any other pane in the program's session keeps running and
+keeps that session: one from a hook or from another client, whether it was
+opened there, linked or joined. Closing does not report it. A session that is
+left has a name that starts with `libtmux-haskell-program-`. Ending it with
+`kill-session` also ends the panes that were opened in it or joined to it. Move
+a pane that you want to keep out of it first. A linked window stays in its
+other session.
 
-The server's own hooks run for the program's session too. Panes that an
-`after-new-session` hook opens in it, such as a split for a layout, are closed
-by ID before the program starts, so the program has the session to itself and
-starts at its configured size. A hook that fails refuses the start:
-`MutationAppliedWithErrors` carries the hook's message. What a hook prints is
-ignored. The exception is an `after-display-message` hook. Every read of this
-library uses that command, so a start, and `capture` too, raises when the hook
-fails or prints, and a refused start leaves nothing behind. Three kinds of hook pane are not closed, and refuse the start with a
-`ProgramRecovery`: a window linked in from another session, a pane that a
-background job opens after the session exists, and any pane of a hook that also
-renames the session or fails. Such a pane keeps the session until you end it.
+The server's own hooks run for the program's session too. A hook may split its
+window or bring other windows and panes in: the program still starts, in a pane
+that fills its window at the configured size. In a split window that pane is
+zoomed. A split that comes after the start, such as one from a background job
+of the hook, is an external resize. A hook that fails, or that takes longer than
+`commandTimeout`, refuses the start; `MutationAppliedWithErrors` carries the
+message of one that failed. What a hook prints is ignored. The exception is an
+`after-display-message` hook. Every read of this library uses that command, so a
+start, and `capture` too, raises when the hook fails or prints. A refused start
+leaves nothing of its own behind.
 
 `ProgramError` and `CapabilityError` are subtypes of `TmuxException`, so
 `tryTmux` catches both (as `ProgramFailed` and `CapabilityFailed`) while

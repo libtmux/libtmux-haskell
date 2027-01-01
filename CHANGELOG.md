@@ -185,9 +185,15 @@
   `ProgramCleanupIncomplete` or `MutationTimedOut`. Match
   `ProgramObservationLost` where a handler matched one of those (alpha
   breaking change). ([#132])
-- `waitProgram` reads the exit after earlier waits were cancelled during that
-  read. Three such cancellations made every later wait on the `Program` raise
-  `MutationTimedOut`. ([#132])
+- A cancelled start, `readProgramScreen`, `sendProgramInput` or `waitProgram`
+  gives its tmux request up. Later calls on the same `Program` raised
+  `OperationFailed ResourceLimit` or `MutationTimedOut`, and closing could
+  leave a `ProgramRecovery` that no `resumeProgramCleanup` cleared, with the
+  session and a directory in `/tmp`. ([#132])
+- Closing a `Program` removes its own pane by ID, also when the session holds
+  other panes or another client has moved the pane. Other panes stay, and they
+  keep the session. Closing raised with a `ProgramRecovery` and left the
+  program's pane in tmux. ([#132])
 - Cleanup removes a Program's private directory in `/tmp` when the bootstrap
   opens its gate after cleanup removed the pipe. It left the directory behind
   and failed with `Directory not empty`. ([#132])
@@ -198,13 +204,23 @@
 - `readProgramScreen` returns the screen of a running program that closed its
   terminal. It raised `MutationAppliedWithErrors`, because tmux 3.8 reports no
   process ID for such a pane. ([#132])
-- `historyTruncated` is `True` once rows have left the retained history. tmux
-  drops a tenth of a full history at once, and the field compared the history's
-  size with `historyLines`, so it was mostly `False` after a loss. ([#132])
-- `withProgram` and `runProgram` start on a server whose `after-new-session`
-  hook splits the new window or opens another one. They close the hook's panes
-  first. Every start was refused, and the session stayed with the hook's
-  pane. ([#132])
+- `historyTruncated` is `True` when earlier rows can be missing: once rows have
+  left the retained history, after the history was cleared or rewrapped by a
+  new width, and on the alternate screen. It was mostly `False` after such a
+  loss. ([#132])
+- `withProgram` and `runProgram` start beside the panes and windows that a hook
+  or another client brings into the new session, for example an
+  `after-new-session` hook that splits a layout. Every such start was refused,
+  and the session stayed behind. ([#132])
+- `withProgram` and `runProgram` no longer refuse a start because the host is
+  busy or other control-mode clients are notified at the same time. Overlapping
+  starts raised `InvalidCommandReply`, and a start that took longer than one
+  second raised `ProgramObservationLost`. Operations that create, move or
+  capture entities read their replies past such notifications too. ([#132])
+- A start that a failing hook refuses leaves no `ProgramRecovery` behind when
+  its pane ended by itself. ([#132])
+- A `Program` whose environment names a locale that is not installed starts.
+  It raised `ProgramBootstrapUnavailable`. ([#132])
 - Align `breakPaneDefaultNameQuirk` wording across `Capabilities`,
   `docs/capabilities-haskell.json`, and `docs/capabilities.md` with
   `Command.hs`, check `knownEnd` before `evalPredicate` in `waitForPane`'s
