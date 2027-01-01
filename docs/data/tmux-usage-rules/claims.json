@@ -12,13 +12,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -117,13 +117,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -222,13 +222,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -385,13 +385,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -456,13 +456,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -569,13 +569,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -712,13 +712,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -805,13 +805,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -862,7 +862,7 @@
         "in": "LibTmux.Server#v:createSession"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:401",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:402",
         "has": [
           "Create.performCommandCreation P.defaultHooks duration runtime handle executable command"
         ]
@@ -898,19 +898,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -1009,7 +1009,7 @@
         "in": "LibTmux.Server#v:createSessionWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:401",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:402",
         "has": [
           "Create.performCommandCreation P.defaultHooks duration runtime handle executable command"
         ]
@@ -1045,19 +1045,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -1156,7 +1156,7 @@
         "in": "LibTmux.Server#v:createWindow"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:401",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:402",
         "has": [
           "Create.performCommandCreation P.defaultHooks duration runtime handle executable command"
         ]
@@ -1192,19 +1192,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -1303,7 +1303,7 @@
         "in": "LibTmux.Server#v:createWindowWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:401",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:402",
         "has": [
           "Create.performCommandCreation P.defaultHooks duration runtime handle executable command"
         ]
@@ -1339,19 +1339,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -1450,7 +1450,7 @@
         "in": "LibTmux.Server#v:splitPane"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:401",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:402",
         "has": [
           "Create.performCommandCreation P.defaultHooks duration runtime handle executable command"
         ]
@@ -1486,19 +1486,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -1597,7 +1597,7 @@
         "in": "LibTmux.Server#v:splitPaneWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:401",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:402",
         "has": [
           "Create.performCommandCreation P.defaultHooks duration runtime handle executable command"
         ]
@@ -1633,19 +1633,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -1744,7 +1744,7 @@
         "in": "LibTmux.Server#v:renameSession"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -1774,19 +1774,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -1885,7 +1885,7 @@
         "in": "LibTmux.Server#v:renameSessionWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -1915,19 +1915,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -2026,7 +2026,7 @@
         "in": "LibTmux.Server#v:renameWindow"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -2056,19 +2056,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -2167,7 +2167,7 @@
         "in": "LibTmux.Server#v:renameWindowWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -2197,19 +2197,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -2308,7 +2308,7 @@
         "in": "LibTmux.Server#v:setPaneTitle"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -2338,19 +2338,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -2449,7 +2449,7 @@
         "in": "LibTmux.Server#v:setPaneTitleWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -2479,19 +2479,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -2590,7 +2590,7 @@
         "in": "LibTmux.Server#v:killSession"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -2620,19 +2620,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -2731,7 +2731,7 @@
         "in": "LibTmux.Server#v:killSessionWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -2761,19 +2761,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -2872,7 +2872,7 @@
         "in": "LibTmux.Server#v:killWindow"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -2902,19 +2902,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -3013,7 +3013,7 @@
         "in": "LibTmux.Server#v:killWindowWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -3043,19 +3043,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -3154,7 +3154,7 @@
         "in": "LibTmux.Server#v:killPane"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -3184,19 +3184,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -3295,7 +3295,7 @@
         "in": "LibTmux.Server#v:killPaneWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -3325,19 +3325,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -3436,7 +3436,7 @@
         "in": "LibTmux.Server#v:sendKeys"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -3466,19 +3466,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -3577,7 +3577,7 @@
         "in": "LibTmux.Server#v:sendKeysWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -3607,19 +3607,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -3718,7 +3718,7 @@
         "in": "LibTmux.Server#v:linkWindow"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -3748,19 +3748,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -3859,7 +3859,7 @@
         "in": "LibTmux.Server#v:linkWindowWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -3889,19 +3889,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4000,7 +4000,7 @@
         "in": "LibTmux.Server#v:unlinkWindow"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -4030,19 +4030,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4141,7 +4141,7 @@
         "in": "LibTmux.Server#v:unlinkWindowWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -4171,19 +4171,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4282,7 +4282,7 @@
         "in": "LibTmux.Server#v:selectWindowLink"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -4312,19 +4312,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4423,7 +4423,7 @@
         "in": "LibTmux.Server#v:selectWindowLinkWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -4453,19 +4453,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4564,7 +4564,7 @@
         "in": "LibTmux.Server#v:selectExactPane"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -4594,19 +4594,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4705,7 +4705,7 @@
         "in": "LibTmux.Server#v:selectExactPaneWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -4735,19 +4735,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4846,7 +4846,7 @@
         "in": "LibTmux.Server#v:selectLayout"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -4876,19 +4876,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4987,7 +4987,7 @@
         "in": "LibTmux.Server#v:selectLayoutWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -5017,19 +5017,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -5128,7 +5128,7 @@
         "in": "LibTmux.Server#v:setEnvironment"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -5158,19 +5158,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -5269,7 +5269,7 @@
         "in": "LibTmux.Server#v:setEnvironmentWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -5299,19 +5299,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -5410,7 +5410,7 @@
         "in": "LibTmux.Server#v:markEnvironmentRemoved"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -5440,19 +5440,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -5551,7 +5551,7 @@
         "in": "LibTmux.Server#v:markEnvironmentRemovedWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -5581,19 +5581,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -5692,7 +5692,7 @@
         "in": "LibTmux.Server#v:unsetEnvironment"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -5722,19 +5722,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -5833,7 +5833,7 @@
         "in": "LibTmux.Server#v:unsetEnvironmentWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -5863,19 +5863,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -5974,7 +5974,7 @@
         "in": "LibTmux.Server#v:resizePane"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -6004,19 +6004,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6115,7 +6115,7 @@
         "in": "LibTmux.Server#v:resizePaneWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -6145,19 +6145,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6256,7 +6256,7 @@
         "in": "LibTmux.Server#v:resizeWindow"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -6286,19 +6286,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6397,7 +6397,7 @@
         "in": "LibTmux.Server#v:resizeWindowWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -6427,19 +6427,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6538,7 +6538,7 @@
         "in": "LibTmux.Server#v:setOption"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -6568,19 +6568,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6679,7 +6679,7 @@
         "in": "LibTmux.Server#v:setOptionWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -6709,19 +6709,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6820,7 +6820,7 @@
         "in": "LibTmux.Server#v:unsetOption"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -6850,19 +6850,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6961,7 +6961,7 @@
         "in": "LibTmux.Server#v:unsetOptionWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -6991,19 +6991,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -7102,7 +7102,7 @@
         "in": "LibTmux.Server#v:setHook"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -7132,19 +7132,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -7243,7 +7243,7 @@
         "in": "LibTmux.Server#v:setHookWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -7273,19 +7273,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -7384,7 +7384,7 @@
         "in": "LibTmux.Server#v:unsetHook"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -7414,19 +7414,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -7525,7 +7525,7 @@
         "in": "LibTmux.Server#v:unsetHookWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -7555,19 +7555,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -7666,7 +7666,7 @@
         "in": "LibTmux.Server#v:pasteBuffer"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -7696,19 +7696,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -7807,7 +7807,7 @@
         "in": "LibTmux.Server#v:pasteBufferWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -7837,19 +7837,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -7966,7 +7966,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:1045",
+        "at": "internal/LibTmux/Internal/Command.hs:1053",
         "has": [
           "literalArguments \"pane.key\" [\"list-keys\", \"-T\", keyProbeTable nonce, \"--\"] [operand]"
         ]
@@ -7978,19 +7978,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -8104,7 +8104,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:1045",
+        "at": "internal/LibTmux/Internal/Command.hs:1053",
         "has": [
           "literalArguments \"pane.key\" [\"list-keys\", \"-T\", keyProbeTable nonce, \"--\"] [operand]"
         ]
@@ -8116,19 +8116,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -8254,19 +8254,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -8390,19 +8390,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -8526,19 +8526,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -8652,7 +8652,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:931",
+        "at": "internal/LibTmux/Internal/Command.hs:939",
         "has": [
           "([\"show-environment\"] <> environmentScope scope <> visibilityFlag visibility <> [\"--\"]) [name]"
         ]
@@ -8664,19 +8664,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -8799,19 +8799,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -8889,7 +8889,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:936",
+        "at": "internal/LibTmux/Internal/Command.hs:944",
         "has": [
           "ReadScalar effective -> (\"show-options\", [\"-v\"] <> [\"-A\" | effective])"
         ]
@@ -8940,19 +8940,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -9030,7 +9030,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:938",
+        "at": "internal/LibTmux/Internal/Command.hs:946",
         "has": [
           "ReadHookListing -> (\"show-hooks\", [])"
         ]
@@ -9081,19 +9081,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -9222,19 +9222,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -9357,19 +9357,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -9461,21 +9461,21 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:331",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:332",
         "has": [
           "Program.withOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:255",
+        "at": "internal/LibTmux/Internal/Program.hs:265",
         "has": [
           "setup program"
         ],
         "within": "withOwnedProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:379",
+        "at": "internal/LibTmux/Internal/Program.hs:391",
         "has": [
           "(restore (Create.performCreation P.defaultHooks program.duration program.runtime handle program.clientExecutable options))"
         ]
@@ -9517,19 +9517,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -9621,20 +9621,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:331",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:332",
         "has": [
           "Program.withOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:404",
+        "at": "internal/LibTmux/Internal/Program.hs:410",
         "has": [
           "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -9658,19 +9658,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -9748,7 +9748,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:886",
+        "at": "internal/LibTmux/Internal/Command.hs:894",
         "has": [
           "ProgramRemain pane -> [\"set-option\""
         ]
@@ -9762,20 +9762,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:331",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:332",
         "has": [
           "Program.withOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:404",
+        "at": "internal/LibTmux/Internal/Program.hs:410",
         "has": [
           "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -9799,19 +9799,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -9889,7 +9889,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:890",
+        "at": "internal/LibTmux/Internal/Command.hs:898",
         "has": [
           "[\"resize-window\", \"-t\""
         ]
@@ -9903,20 +9903,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:331",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:332",
         "has": [
           "Program.withOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:404",
+        "at": "internal/LibTmux/Internal/Program.hs:410",
         "has": [
           "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -9940,19 +9940,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10030,7 +10030,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:1091",
+        "at": "internal/LibTmux/Internal/Command.hs:1101",
         "has": [
           "ProgramGeometry {} -> [arguments, [\"resize-pane\", \"-t\", target]"
         ]
@@ -10044,14 +10044,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:331",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:332",
         "has": [
           "Program.withOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:477",
+        "at": "internal/LibTmux/Internal/Program.hs:486",
         "has": [
           "let args = [\"wait-for\", \"-E\", \"-F\", predicate, event]"
         ]
@@ -10063,19 +10063,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10141,13 +10141,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:865",
+        "at": "internal/LibTmux/Internal/Program.hs:993",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:871",
+        "at": "internal/LibTmux/Internal/Program.hs:999",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -10161,28 +10161,28 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:331",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:332",
         "has": [
           "Program.withOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:255",
+        "at": "internal/LibTmux/Internal/Program.hs:265",
         "has": [
           "setup program"
         ],
         "within": "withOwnedProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:386",
+        "at": "internal/LibTmux/Internal/Program.hs:398",
         "has": [
           "state <- readState program"
         ],
         "within": "launch"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:702",
+        "at": "internal/LibTmux/Internal/Program.hs:793",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -10212,19 +10212,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10311,14 +10311,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:331",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:332",
         "has": [
           "Program.withOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:817",
+        "at": "internal/LibTmux/Internal/Program.hs:919",
         "has": [
           "completed <- inspectNativeAny program [\"has-session\", \"-t\""
         ]
@@ -10330,19 +10330,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10408,13 +10408,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:865",
+        "at": "internal/LibTmux/Internal/Program.hs:993",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:871",
+        "at": "internal/LibTmux/Internal/Program.hs:999",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -10431,16 +10431,16 @@
     "scope": "server",
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:331",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:332",
         "has": [
           "Program.withOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:831",
+        "at": "internal/LibTmux/Internal/Program.hs:953",
         "has": [
-          "listed <- inspectNative program [\"list-panes\", \"-a\""
+          "listed <- inspectNativeAny program [\"list-panes\", \"-a\""
         ]
       },
       {
@@ -10450,19 +10450,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10528,13 +10528,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:865",
+        "at": "internal/LibTmux/Internal/Program.hs:993",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:871",
+        "at": "internal/LibTmux/Internal/Program.hs:999",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -10551,20 +10551,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:331",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:332",
         "has": [
           "Program.withOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:755",
+        "at": "internal/LibTmux/Internal/Program.hs:912",
         "has": [
-          "(void (mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane))))"
+          "mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane own))"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -10588,19 +10588,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10678,9 +10678,9 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:897",
+        "at": "internal/LibTmux/Internal/Command.hs:905",
         "has": [
-          "ProgramKillPane pane -> [\"kill-pane\""
+          "ProgramKillPane pane _ -> [\"kill-pane\""
         ]
       }
     ],
@@ -10694,20 +10694,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:331",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:332",
         "has": [
           "Program.withOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:757",
+        "at": "internal/LibTmux/Internal/Program.hs:848",
         "has": [
           "readIORef program.buffers >>= mapM_ (deleteBuffer program)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -10731,19 +10731,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10821,7 +10821,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:894",
+        "at": "internal/LibTmux/Internal/Command.hs:902",
         "has": [
           "ProgramDeleteBuffer buffer -> [\"delete-buffer\""
         ]
@@ -10837,21 +10837,21 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:340",
         "has": [
           "Program.runOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:255",
+        "at": "internal/LibTmux/Internal/Program.hs:265",
         "has": [
           "setup program"
         ],
         "within": "withOwnedProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:379",
+        "at": "internal/LibTmux/Internal/Program.hs:391",
         "has": [
           "(restore (Create.performCreation P.defaultHooks program.duration program.runtime handle program.clientExecutable options))"
         ]
@@ -10893,19 +10893,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10997,20 +10997,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:340",
         "has": [
           "Program.runOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:404",
+        "at": "internal/LibTmux/Internal/Program.hs:410",
         "has": [
           "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -11034,19 +11034,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11124,7 +11124,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:886",
+        "at": "internal/LibTmux/Internal/Command.hs:894",
         "has": [
           "ProgramRemain pane -> [\"set-option\""
         ]
@@ -11138,20 +11138,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:340",
         "has": [
           "Program.runOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:404",
+        "at": "internal/LibTmux/Internal/Program.hs:410",
         "has": [
           "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -11175,19 +11175,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11265,7 +11265,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:890",
+        "at": "internal/LibTmux/Internal/Command.hs:898",
         "has": [
           "[\"resize-window\", \"-t\""
         ]
@@ -11279,20 +11279,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:340",
         "has": [
           "Program.runOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:404",
+        "at": "internal/LibTmux/Internal/Program.hs:410",
         "has": [
           "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -11316,19 +11316,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11406,7 +11406,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:1091",
+        "at": "internal/LibTmux/Internal/Command.hs:1101",
         "has": [
           "ProgramGeometry {} -> [arguments, [\"resize-pane\", \"-t\", target]"
         ]
@@ -11420,14 +11420,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:340",
         "has": [
           "Program.runOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:477",
+        "at": "internal/LibTmux/Internal/Program.hs:486",
         "has": [
           "let args = [\"wait-for\", \"-E\", \"-F\", predicate, event]"
         ]
@@ -11439,19 +11439,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11517,13 +11517,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:865",
+        "at": "internal/LibTmux/Internal/Program.hs:993",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:871",
+        "at": "internal/LibTmux/Internal/Program.hs:999",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -11537,28 +11537,28 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:340",
         "has": [
           "Program.runOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:255",
+        "at": "internal/LibTmux/Internal/Program.hs:265",
         "has": [
           "setup program"
         ],
         "within": "withOwnedProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:386",
+        "at": "internal/LibTmux/Internal/Program.hs:398",
         "has": [
           "state <- readState program"
         ],
         "within": "launch"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:702",
+        "at": "internal/LibTmux/Internal/Program.hs:793",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -11588,19 +11588,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11687,14 +11687,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:340",
         "has": [
           "Program.runOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:817",
+        "at": "internal/LibTmux/Internal/Program.hs:919",
         "has": [
           "completed <- inspectNativeAny program [\"has-session\", \"-t\""
         ]
@@ -11706,19 +11706,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11784,13 +11784,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:865",
+        "at": "internal/LibTmux/Internal/Program.hs:993",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:871",
+        "at": "internal/LibTmux/Internal/Program.hs:999",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -11807,16 +11807,16 @@
     "scope": "server",
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:340",
         "has": [
           "Program.runOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:831",
+        "at": "internal/LibTmux/Internal/Program.hs:953",
         "has": [
-          "listed <- inspectNative program [\"list-panes\", \"-a\""
+          "listed <- inspectNativeAny program [\"list-panes\", \"-a\""
         ]
       },
       {
@@ -11826,19 +11826,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11904,13 +11904,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:865",
+        "at": "internal/LibTmux/Internal/Program.hs:993",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:871",
+        "at": "internal/LibTmux/Internal/Program.hs:999",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -11927,20 +11927,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:340",
         "has": [
           "Program.runOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:755",
+        "at": "internal/LibTmux/Internal/Program.hs:912",
         "has": [
-          "(void (mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane))))"
+          "mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane own))"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -11964,19 +11964,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -12054,9 +12054,9 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:897",
+        "at": "internal/LibTmux/Internal/Command.hs:905",
         "has": [
-          "ProgramKillPane pane -> [\"kill-pane\""
+          "ProgramKillPane pane _ -> [\"kill-pane\""
         ]
       }
     ],
@@ -12070,20 +12070,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:340",
         "has": [
           "Program.runOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:271",
+        "at": "internal/LibTmux/Internal/Program.hs:281",
         "has": [
           "programOutput <- readProgramScreen program"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12107,19 +12107,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -12197,7 +12197,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:892",
+        "at": "internal/LibTmux/Internal/Command.hs:900",
         "has": [
           "[\"capture-pane\", \"-J\""
         ]
@@ -12211,20 +12211,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:340",
         "has": [
           "Program.runOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:271",
+        "at": "internal/LibTmux/Internal/Program.hs:281",
         "has": [
           "programOutput <- readProgramScreen program"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12248,19 +12248,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -12338,7 +12338,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:893",
+        "at": "internal/LibTmux/Internal/Command.hs:901",
         "has": [
           "ProgramSave buffer path -> [\"save-buffer\""
         ]
@@ -12352,20 +12352,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:340",
         "has": [
           "Program.runOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:271",
+        "at": "internal/LibTmux/Internal/Program.hs:281",
         "has": [
           "programOutput <- readProgramScreen program"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12389,19 +12389,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -12479,7 +12479,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:894",
+        "at": "internal/LibTmux/Internal/Command.hs:902",
         "has": [
           "ProgramDeleteBuffer buffer -> [\"delete-buffer\""
         ]
@@ -12493,20 +12493,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:199",
+        "at": "internal/LibTmux/Internal/Program.hs:205",
         "has": [
           "retaining recovery (operational (cleanup program))"
         ],
         "in": "LibTmux.Program#v:resumeProgramCleanup"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:755",
+        "at": "internal/LibTmux/Internal/Program.hs:912",
         "has": [
-          "(void (mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane))))"
+          "mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane own))"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12530,19 +12530,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -12620,7 +12620,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:856",
+        "at": "internal/LibTmux/Internal/Command.hs:862",
         "has": [
           "acknowledge stage = [\"display-message\", \"-p\", Frame.scalarFormat nonce stage]"
         ]
@@ -12637,14 +12637,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:595",
+        "at": "internal/LibTmux/Internal/Program.hs:604",
         "has": [
           "transfer program True (C.ProgramInputBytes pane bytes)"
         ],
         "in": "LibTmux.Program#v:sendProgramInput"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12668,19 +12668,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -12758,7 +12758,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:895",
+        "at": "internal/LibTmux/Internal/Command.hs:903",
         "has": [
           "ProgramInputBytes pane bytes -> [\"send-keys\""
         ]
@@ -12774,14 +12774,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:609",
+        "at": "internal/LibTmux/Internal/Program.hs:619",
         "has": [
           "transfer program False (C.ProgramCapture pane buffer program.settings.historyLines"
         ],
         "in": "LibTmux.Program#v:readProgramScreen"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12805,19 +12805,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -12895,7 +12895,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:892",
+        "at": "internal/LibTmux/Internal/Command.hs:900",
         "has": [
           "[\"capture-pane\", \"-J\""
         ]
@@ -12909,14 +12909,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:609",
+        "at": "internal/LibTmux/Internal/Program.hs:619",
         "has": [
           "transfer program False (C.ProgramCapture pane buffer program.settings.historyLines"
         ],
         "in": "LibTmux.Program#v:readProgramScreen"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12940,19 +12940,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13030,7 +13030,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:893",
+        "at": "internal/LibTmux/Internal/Command.hs:901",
         "has": [
           "ProgramSave buffer path -> [\"save-buffer\""
         ]
@@ -13044,14 +13044,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:609",
+        "at": "internal/LibTmux/Internal/Program.hs:619",
         "has": [
           "transfer program False (C.ProgramCapture pane buffer program.settings.historyLines"
         ],
         "in": "LibTmux.Program#v:readProgramScreen"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -13075,19 +13075,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13165,7 +13165,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:894",
+        "at": "internal/LibTmux/Internal/Command.hs:902",
         "has": [
           "ProgramDeleteBuffer buffer -> [\"delete-buffer\""
         ]
@@ -13179,7 +13179,7 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:614",
+        "at": "internal/LibTmux/Internal/Program.hs:624",
         "has": [
           "state <- readState program"
         ],
@@ -13187,7 +13187,7 @@
         "within": "readProgramScreen"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:702",
+        "at": "internal/LibTmux/Internal/Program.hs:793",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -13217,19 +13217,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13316,21 +13316,21 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:628",
+        "at": "internal/LibTmux/Internal/Program.hs:641",
         "has": [
-          "withMVar program.gate $ \\_ -> checkOpen program Cap.ProgramExitEvents >> awaitExit program"
+          "awaitExit program pipeLimit"
         ],
         "in": "LibTmux.Program#v:waitProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:657",
+        "at": "internal/LibTmux/Internal/Program.hs:694",
         "has": [
           "ensureGeneration program"
         ],
-        "within": "awaitExit"
+        "within": "lookForExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:539",
+        "at": "internal/LibTmux/Internal/Program.hs:548",
         "has": [
           "registered <- inspectNative program [\"wait-for\", \"-E\", \"-l\", \"pane-created\"]"
         ]
@@ -13342,19 +13342,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13420,13 +13420,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:865",
+        "at": "internal/LibTmux/Internal/Program.hs:993",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:871",
+        "at": "internal/LibTmux/Internal/Program.hs:999",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -13443,21 +13443,28 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:628",
+        "at": "internal/LibTmux/Internal/Program.hs:641",
         "has": [
-          "withMVar program.gate $ \\_ -> checkOpen program Cap.ProgramExitEvents >> awaitExit program"
+          "awaitExit program pipeLimit"
         ],
         "in": "LibTmux.Program#v:waitProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:658",
+        "at": "internal/LibTmux/Internal/Program.hs:667",
         "has": [
-          "state <- readState program"
+          "lookForExit program patience"
         ],
         "within": "awaitExit"
       },
       {
         "at": "internal/LibTmux/Internal/Program.hs:702",
+        "has": [
+          "state <- readState program"
+        ],
+        "within": "lookForExit"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:793",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -13487,19 +13494,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13588,21 +13595,21 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:637",
+        "at": "internal/LibTmux/Internal/Program.hs:652",
         "has": [
           "timeout (fromInteger micros) (waitProgram program)"
         ],
         "in": "LibTmux.Program#v:waitProgramFor"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:657",
+        "at": "internal/LibTmux/Internal/Program.hs:694",
         "has": [
           "ensureGeneration program"
         ],
-        "within": "awaitExit"
+        "within": "lookForExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:539",
+        "at": "internal/LibTmux/Internal/Program.hs:548",
         "has": [
           "registered <- inspectNative program [\"wait-for\", \"-E\", \"-l\", \"pane-created\"]"
         ]
@@ -13614,19 +13621,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13692,13 +13699,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:865",
+        "at": "internal/LibTmux/Internal/Program.hs:993",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:871",
+        "at": "internal/LibTmux/Internal/Program.hs:999",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -13715,21 +13722,28 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:637",
+        "at": "internal/LibTmux/Internal/Program.hs:652",
         "has": [
           "timeout (fromInteger micros) (waitProgram program)"
         ],
         "in": "LibTmux.Program#v:waitProgramFor"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:658",
+        "at": "internal/LibTmux/Internal/Program.hs:667",
         "has": [
-          "state <- readState program"
+          "lookForExit program patience"
         ],
         "within": "awaitExit"
       },
       {
         "at": "internal/LibTmux/Internal/Program.hs:702",
+        "has": [
+          "state <- readState program"
+        ],
+        "within": "lookForExit"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:793",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -13759,19 +13773,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13860,21 +13874,21 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:646",
+        "at": "internal/LibTmux/Internal/Program.hs:662",
         "has": [
-          "bounded program (awaitExit program)"
+          "awaitExit program program.duration id"
         ],
         "in": "LibTmux.Program#v:terminateProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:657",
+        "at": "internal/LibTmux/Internal/Program.hs:694",
         "has": [
           "ensureGeneration program"
         ],
-        "within": "awaitExit"
+        "within": "lookForExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:539",
+        "at": "internal/LibTmux/Internal/Program.hs:548",
         "has": [
           "registered <- inspectNative program [\"wait-for\", \"-E\", \"-l\", \"pane-created\"]"
         ]
@@ -13886,19 +13900,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13964,13 +13978,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:865",
+        "at": "internal/LibTmux/Internal/Program.hs:993",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:871",
+        "at": "internal/LibTmux/Internal/Program.hs:999",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -13987,21 +14001,28 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:646",
+        "at": "internal/LibTmux/Internal/Program.hs:662",
         "has": [
-          "bounded program (awaitExit program)"
+          "awaitExit program program.duration id"
         ],
         "in": "LibTmux.Program#v:terminateProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:658",
+        "at": "internal/LibTmux/Internal/Program.hs:667",
         "has": [
-          "state <- readState program"
+          "lookForExit program patience"
         ],
         "within": "awaitExit"
       },
       {
         "at": "internal/LibTmux/Internal/Program.hs:702",
+        "has": [
+          "state <- readState program"
+        ],
+        "within": "lookForExit"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Program.hs:793",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -14031,19 +14052,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14132,14 +14153,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:199",
+        "at": "internal/LibTmux/Internal/Program.hs:205",
         "has": [
           "retaining recovery (operational (cleanup program))"
         ],
         "in": "LibTmux.Program#v:resumeProgramCleanup"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:817",
+        "at": "internal/LibTmux/Internal/Program.hs:919",
         "has": [
           "completed <- inspectNativeAny program [\"has-session\", \"-t\""
         ]
@@ -14151,19 +14172,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14229,13 +14250,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:865",
+        "at": "internal/LibTmux/Internal/Program.hs:993",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:871",
+        "at": "internal/LibTmux/Internal/Program.hs:999",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -14252,16 +14273,16 @@
     "scope": "server",
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:199",
+        "at": "internal/LibTmux/Internal/Program.hs:205",
         "has": [
           "retaining recovery (operational (cleanup program))"
         ],
         "in": "LibTmux.Program#v:resumeProgramCleanup"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:831",
+        "at": "internal/LibTmux/Internal/Program.hs:953",
         "has": [
-          "listed <- inspectNative program [\"list-panes\", \"-a\""
+          "listed <- inspectNativeAny program [\"list-panes\", \"-a\""
         ]
       },
       {
@@ -14271,19 +14292,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14349,13 +14370,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:865",
+        "at": "internal/LibTmux/Internal/Program.hs:993",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:871",
+        "at": "internal/LibTmux/Internal/Program.hs:999",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -14372,20 +14393,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:199",
+        "at": "internal/LibTmux/Internal/Program.hs:205",
         "has": [
           "retaining recovery (operational (cleanup program))"
         ],
         "in": "LibTmux.Program#v:resumeProgramCleanup"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:755",
+        "at": "internal/LibTmux/Internal/Program.hs:912",
         "has": [
-          "(void (mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane))))"
+          "mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane own))"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -14409,19 +14430,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14499,9 +14520,9 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:897",
+        "at": "internal/LibTmux/Internal/Command.hs:905",
         "has": [
-          "ProgramKillPane pane -> [\"kill-pane\""
+          "ProgramKillPane pane _ -> [\"kill-pane\""
         ]
       }
     ],
@@ -14515,20 +14536,20 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:199",
+        "at": "internal/LibTmux/Internal/Program.hs:205",
         "has": [
           "retaining recovery (operational (cleanup program))"
         ],
         "in": "LibTmux.Program#v:resumeProgramCleanup"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:757",
+        "at": "internal/LibTmux/Internal/Program.hs:848",
         "has": [
           "readIORef program.buffers >>= mapM_ (deleteBuffer program)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:787",
+        "at": "internal/LibTmux/Internal/Program.hs:878",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -14552,19 +14573,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14642,7 +14663,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:894",
+        "at": "internal/LibTmux/Internal/Command.hs:902",
         "has": [
           "ProgramDeleteBuffer buffer -> [\"delete-buffer\""
         ]
@@ -14695,19 +14716,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14830,19 +14851,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14972,13 +14993,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -15098,13 +15119,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -15230,19 +15251,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16077,13 +16098,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16189,13 +16210,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16301,13 +16322,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16445,19 +16466,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16533,14 +16554,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:331",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:332",
         "has": [
           "Program.withOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:252",
+        "at": "internal/LibTmux/Internal/Program.hs:262",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readServerPidWith P.defaultHooks left runtime selected executable R.ScalarRead)"
         ]
@@ -16570,19 +16591,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16669,14 +16690,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:339",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:340",
         "has": [
           "Program.runOwnedProgram handle executable available"
         ],
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:252",
+        "at": "internal/LibTmux/Internal/Program.hs:262",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readServerPidWith P.defaultHooks left runtime selected executable R.ScalarRead)"
         ]
@@ -16706,19 +16727,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16818,13 +16839,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16923,13 +16944,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -17028,13 +17049,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -17165,19 +17186,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -17272,7 +17293,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:401",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:402",
         "has": [
           "Create.performCommandCreation P.defaultHooks duration runtime handle executable command"
         ]
@@ -17308,19 +17329,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -17425,7 +17446,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:401",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:402",
         "has": [
           "Create.performCommandCreation P.defaultHooks duration runtime handle executable command"
         ]
@@ -17461,19 +17482,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -17584,7 +17605,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -17614,19 +17635,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -17731,7 +17752,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -17761,19 +17782,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -17884,7 +17905,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -17914,19 +17935,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -18031,7 +18052,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -18061,19 +18082,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -18178,7 +18199,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -18208,19 +18229,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -18319,7 +18340,7 @@
         "in": "LibTmux.Server#v:swapPaneWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -18349,19 +18370,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -18468,7 +18489,7 @@
         "span": 2
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -18498,19 +18519,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -18611,7 +18632,7 @@
         "in": "LibTmux.Server#v:swapWindowWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -18641,19 +18662,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -18758,7 +18779,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -18788,19 +18809,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -18899,7 +18920,7 @@
         "in": "LibTmux.Server#v:resizePaneRelativeWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -18929,19 +18950,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -19046,7 +19067,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -19076,19 +19097,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -19187,7 +19208,7 @@
         "in": "LibTmux.Server#v:togglePaneZoomWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -19217,19 +19238,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -19334,7 +19355,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -19364,19 +19385,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -19475,7 +19496,7 @@
         "in": "LibTmux.Server#v:deleteBufferWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -19505,19 +19526,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -19622,7 +19643,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -19652,19 +19673,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -19765,7 +19786,7 @@
         "in": "LibTmux.Server#v:setOptionArrayIndexWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -19795,19 +19816,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -19914,7 +19935,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -19944,19 +19965,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -20055,7 +20076,7 @@
         "in": "LibTmux.Server#v:appendOptionArrayWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -20085,19 +20106,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -20202,7 +20223,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -20232,19 +20253,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -20345,7 +20366,7 @@
         "in": "LibTmux.Server#v:unsetOptionArrayIndexWith"
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -20375,19 +20396,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -20502,7 +20523,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -20532,19 +20553,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -20651,7 +20672,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -20681,19 +20702,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -20804,7 +20825,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -20834,19 +20855,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -20951,7 +20972,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Server/Core.hs:410",
+        "at": "internal/LibTmux/Internal/Server/Core.hs:411",
         "has": [
           "M.performMutation P.defaultHooks duration runtime handle executable command"
         ]
@@ -20981,19 +21002,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -21128,19 +21149,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -21218,7 +21239,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Command.hs:936",
+        "at": "internal/LibTmux/Internal/Command.hs:944",
         "has": [
           "ReadScalar effective -> (\"show-options\", [\"-v\"] <> [\"-A\" | effective])"
         ]
@@ -21269,154 +21290,19 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
         "has": [
           "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
-        "has": [
-          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:107",
-        "has": [
-          "N.launch N.waitChild"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:248",
-        "has": [
-          "native <- prepared.startPrepared"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:245",
-        "has": [
-          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process.hs:246",
-        "has": [
-          "Just backend -> backend.prepareBackend ticket.allocation spec"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
-        "has": [
-          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:294",
-        "has": [
-          "mapM_ (P.bindBackend pool) runtime.backend"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
-        "has": [
-          "pointer <- cPrepare file argv environment cwd"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
-        "has": [
-          "send domain 10 key pointer (-1)"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:343",
-        "has": [
-          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
-        ]
-      },
-      {
-        "at": "cbits/guardian.c:317",
-        "has": [
-          "rc = R3(SYS_execve, file, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
-        "has": [
-          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:865",
-        "has": [
-          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Command.hs:937",
-        "has": [
-          "ReadArrayListing effective -> (\"show-options\", [\"-A\" | effective])"
-        ]
-      }
-    ]
-  },
-  {
-    "port": "haskell",
-    "symbol": "LibTmux.Server#v:listBuffers",
-    "command": "list-buffers",
-    "scope": null,
-    "evidence": [
-      {
-        "at": "internal/LibTmux/Internal/Server/PaneOps.hs:454",
-        "has": [
-          "reply <- C.captureListBuffersWith runtime handle executable duration"
-        ],
-        "in": "LibTmux.Server#v:listBuffers"
-      },
-      {
-        "at": "internal/LibTmux/Internal/Capture.hs:197",
-        "has": [
-          "R.readListBuffersWith P.defaultHooks left runtime client executable"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:695",
-        "has": [
-          "startNative ReadListBuffers hooks duration runtime client executable ScalarRead"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Runtime.hs:950",
-        "has": [
-          "arguments <- Command.compileListBuffers"
-        ]
-      },
-      {
-        "at": "cbits/process.c:133",
-        "has": [
-          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:34",
-        "has": [
-          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:115",
-        "has": [
-          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
-        ]
-      },
-      {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:151",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -21495,6 +21381,141 @@
       },
       {
         "at": "internal/LibTmux/Internal/Command.hs:945",
+        "has": [
+          "ReadArrayListing effective -> (\"show-options\", [\"-A\" | effective])"
+        ]
+      }
+    ]
+  },
+  {
+    "port": "haskell",
+    "symbol": "LibTmux.Server#v:listBuffers",
+    "command": "list-buffers",
+    "scope": null,
+    "evidence": [
+      {
+        "at": "internal/LibTmux/Internal/Server/PaneOps.hs:454",
+        "has": [
+          "reply <- C.captureListBuffersWith runtime handle executable duration"
+        ],
+        "in": "LibTmux.Server#v:listBuffers"
+      },
+      {
+        "at": "internal/LibTmux/Internal/Capture.hs:197",
+        "has": [
+          "R.readListBuffersWith P.defaultHooks left runtime client executable"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:695",
+        "has": [
+          "startNative ReadListBuffers hooks duration runtime client executable ScalarRead"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:950",
+        "has": [
+          "arguments <- Command.compileListBuffers"
+        ]
+      },
+      {
+        "at": "cbits/process.c:133",
+        "has": [
+          "rc = calls.spawn(&pidfd, file, &actions, &attributes, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:35",
+        "has": [
+          "foreign import ccall safe \"libtmux_process_spawn\" cSpawn"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "has": [
+          "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "has": [
+          "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:107",
+        "has": [
+          "N.launch N.waitChild"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:248",
+        "has": [
+          "native <- prepared.startPrepared"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:245",
+        "has": [
+          "Nothing -> pure (Prepared (ticket.hooks.launchNative spec)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process.hs:246",
+        "has": [
+          "Just backend -> backend.prepareBackend ticket.allocation spec"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/OwnedServer.hs:220",
+        "has": [
+          "runtime <- R.newRuntimeUsing budget P.normalFork (Just (Guardian.backend domain)) True"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:294",
+        "has": [
+          "mapM_ (P.bindBackend pool) runtime.backend"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:224",
+        "has": [
+          "pointer <- cPrepare file argv environment cwd"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Process/Guardian.hs:235",
+        "has": [
+          "send domain 10 key pointer (-1)"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:343",
+        "has": [
+          "if (h.op == SPAWN) h_spawn(c, h, c->packet.bytes + sizeof h"
+        ]
+      },
+      {
+        "at": "cbits/guardian.c:317",
+        "has": [
+          "rc = R3(SYS_execve, file, argv, env);"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:1002",
+        "has": [
+          "created <- try @SomeException (P.submitInputRegistered register resourceClass hooks pool spec input)"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Runtime.hs:865",
+        "has": [
+          "spec = base {N.args = [executable, \"-u\", \"-N\", \"-S\", pinPath (serverPin client)] <> arguments}"
+        ]
+      },
+      {
+        "at": "internal/LibTmux/Internal/Command.hs:953",
         "has": [
           "Right [\"list-buffers\", \"-F\", \"#{buffer_size} #{buffer_created} #{buffer_name}\"]"
         ]
