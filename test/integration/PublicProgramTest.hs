@@ -242,8 +242,8 @@ applications = testGroup "enabled application operations"
           result <- try @Program.ProgramError (Program.waitProgramFor 0.1 program)
           atomically (putTMVar observed result)
         case outcome of
-          Left (ExceptionWithContext context _) -> do
-            session <- atomically (readTMVar selected)
+          Left (ExceptionWithContext context problem) -> do
+            session <- atomically (tryReadTMVar selected) >>= maybe (assertFailure ("the program did not start: " <> show problem)) pure
             (present, _, _) <- Fixture.command fixture ["has-session", "-t", session]
             if present == ExitSuccess then configured fixture ["kill-session", "-t", session] else pure ()
             mapM_ Program.resumeProgramCleanup (Program.programRecoveries context)
