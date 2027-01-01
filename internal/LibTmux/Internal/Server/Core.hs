@@ -319,7 +319,8 @@ withControlFor server@(Server _ handle executable _ available _) duration (G.Ses
 -- daemon, then terminate its group and remove its resources. The callback may
 -- send input and observe bounded rendered output. Cancellation of this owning
 -- scope initiates bounded cleanup; cancellation of 'LibTmux.Program.waitProgram'
--- alone does not. Async exceptions retain their original class.
+-- alone does not. Async exceptions retain their original class. One that arrives
+-- during cleanup is raised after it.
 --
 -- tmux 3.8 and Linux 6.9 pidfd process-group signaling are required and checked
 -- before application effects. A separately owned pin and bounded native Runtime

@@ -1,17 +1,18 @@
 module PublicProgramTest (tests) where
 
-import Control.Concurrent (threadDelay)
-import Control.Concurrent.Async (asyncThreadId, forConcurrently, wait, withAsync)
+import Control.Concurrent (forkIO, getNumCapabilities, setNumCapabilities, threadDelay, yield)
+import Control.Concurrent.Async (asyncThreadId, forConcurrently, race_, wait, withAsync, withAsyncOn)
 import Control.Concurrent.STM
 import Control.Exception
-import Control.Monad (forM, forM_)
+import Control.Monad (filterM, forM, forM_, forever)
 import Data.ByteString.Char8 qualified as Bytes
 import Data.ByteString.Lazy qualified as Lazy
 import Data.List (group, nub)
 import Data.Maybe (isJust)
 import Data.Text qualified as Text
 import Fixture qualified
-import GHC.Conc (threadWaitRead)
+import GHC.Conc (ThreadStatus (..), listThreads, threadStatus, threadWaitRead)
+import GHC.Conc.Sync (threadLabel)
 import LibTmux qualified as Tmux
 import LibTmux.Capabilities qualified as Cap
 import LibTmux.Internal.Process.Native qualified as Native
@@ -360,15 +361,12 @@ applications = testGroup "enabled application operations"
               bounded (configured fixture ["wait-for", "program-request-held"])
               throwTo (asyncThreadId owner) ThreadKilled
               timeout 5000000 (wait owner) >>= maybe (assertFailure "a cancelled request did not return") pure
-            answer = \case
-              Left (ExceptionWithContext context problem) -> (fromException problem, length (Program.programRecoveries context))
-              Right _ -> (Nothing, 0)
             patient = (options "/bin/cat" ["-"]) {Program.commandTimeout = 2}
         -- With this option a pane that is left does not end with its bootstrap.
         bracket_ (configured fixture ["set-option", "-wg", "remain-on-exit", "on"]) (configured fixture ["set-option", "-wgu", "remain-on-exit"]) $ do
           forM_ ["after-new-session", "after-set-option", "after-resize-window"] $ \event -> do
             outcome <- held event (cancelled (Tmux.withProgram server patient (const (pure ()))))
-            (event, answer outcome) @?= (event, (Just ThreadKilled, 0))
+            (event, raised outcome) @?= (event, (Just ThreadKilled, 0))
             borrowedOnly server
           -- This client creates the session and keeps the reply back.
           let silent = fixture.directory </> "silent-client"
@@ -379,16 +377,71 @@ applications = testGroup "enabled application operations"
           File.setFileMode silent 0o700
           unreported <- Tmux.withServer ((config fixture) {Tmux.executable = Os.fromBytestring (Bytes.pack silent)}) $ \cut ->
             cancelled (Tmux.withProgram cut patient (const (pure ())))
-          answer unreported @?= (Just ThreadKilled, 0)
+          raised unreported @?= (Just ThreadKilled, 0)
           borrowedOnly server
         Tmux.withProgram server patient $ \program -> do
           forM_ [("after-capture-pane", () <$ Program.readProgramScreen program),
                  ("after-send-keys", Program.sendProgramInput program "cancelled\n")] $ \(event, request) ->
             held event $ forM_ [1 .. 3 :: Int] $ \_ -> do
               outcome <- cancelled request
-              (event, answer outcome) @?= (event, (Just ThreadKilled, 0))
+              (event, raised outcome) @?= (event, (Just ThreadKilled, 0))
           Program.sendProgramInput program "after cancellations\n"
           () <$ shown program "after cancellations"
+        borrowedOnly server
+  , testCase "an exception while a scope closes waits until nothing is left" $
+      withServer $ \fixture server -> do
+        -- The program makes the close take its 100 ms for TERM.
+        let own = fixture.directory </> "stubborn-pid"
+            stubborn = options "/bin/sh" ["-c", "trap '' HUP TERM; printf %s \"$$\" > \"$1\"; exec /bin/sleep 30", "app", own]
+        forM_ [(cut, delay) | cut <- [False, True], delay <- [0, 20000, 60000, 110000, 160000]] $ \(cut, delay) -> do
+          entered <- newEmptyTMVarIO
+          release <- newEmptyTMVarIO
+          answer <- newEmptyTMVarIO
+          Bytes.writeFile own ""
+          let body _ = do
+                pid <- bounded written
+                atomically (putTMVar entered pid)
+                atomically (readTMVar release)
+              written = Bytes.readFile own >>= \pid -> if Bytes.null pid then threadDelay 1000 >> written else pure pid
+          withAsync (mask $ \restore -> tryWithContext @SomeException (restore (Tmux.withProgram server stubborn body))
+              >>= atomically . putTMVar answer) $ \owner -> do
+            pid <- timeout 5000000 (atomically (readTMVar entered)) >>= maybe (fail "the program never started") pure
+            if cut then throwTo (asyncThreadId owner) ThreadKilled else atomically (putTMVar release ())
+            threadDelay delay
+            throwTo (asyncThreadId owner) UserInterrupt
+            outcome <- timeout 5000000 (atomically (readTMVar answer)) >>= maybe (fail "the scope never closed") pure
+            running <- Directory.doesPathExist ("/proc/" <> Bytes.unpack pid)
+            let (problem, recoveries) = raised outcome
+            (cut, delay, running, recoveries) @?= (cut, delay, False, 0)
+            -- After a callback that returned, the exception can also arrive behind the scope.
+            assertBool ("the scope raised " <> show problem)
+              (if cut then problem == Just ThreadKilled else problem `elem` [Just UserInterrupt, Nothing])
+            borrowedOnly server
+  , testCase "a read, an input or a start that several exceptions stop leaves the handle usable" $
+      withServer $ \fixture server -> do
+        let patient = (options "/bin/cat" ["-"]) {Program.commandTimeout = 2}
+        forM_ ["after-new-session", "after-set-option", "after-resize-window"] $ \event -> do
+          stopped fixture event 0 (Tmux.withProgram server patient (const (pure ())))
+          borrowedOnly server
+        Tmux.withProgram server patient $ \program -> do
+          forM_ [("after-capture-pane", () <$ Program.readProgramScreen program),
+                 ("after-send-keys", Program.sendProgramInput program "cancelled\n")] $ \(event, request) ->
+            forM_ [1 .. 6 :: Int] (const (stopped fixture event 0 request))
+          Program.sendProgramInput program "after cancellations\n"
+          () <$ shown program "after cancellations"
+        borrowedOnly server
+  , testCase "a start that several exceptions stop does not keep its lease thread" $
+      withServer $ \fixture server -> do
+        let leases = listThreads >>= filterM (fmap (`notElem` [ThreadFinished, ThreadDied]) . threadStatus)
+              >>= mapM threadLabel >>= pure . length . filter (== Just "libtmux program lease")
+            none = leases >>= \count -> if count == 0 then pure () else threadDelay 50000 >> none
+        -- The start runs on a busy capability, so the lease thread moves to
+        -- another one. Only there can an exception interrupt its cancellation.
+        bracket (getNumCapabilities <* setNumCapabilities 4) setNumCapabilities $ \_ ->
+          withAsyncOn 0 (forever yield) $ \_ -> withAsyncOn 0 (forever yield) $ \_ ->
+            forM_ [1 .. 4 :: Int] $ \_ -> stopped fixture "after-new-session" 600000
+              (Tmux.withProgram server (options "/bin/cat" ["-"]) {Program.commandTimeout = 5} (const (pure ())))
+        timeout 5000000 none >>= maybe (assertFailure "a cancelled start left its lease thread") pure
         borrowedOnly server
   , testCase "input and cancelled or expired observations leave the owner running" $
       withServer $ \_ server -> do
@@ -977,6 +1030,27 @@ configured fixture args = do
 
 shellWord :: String -> String
 shellWord value = "'" <> concatMap (\character -> if character == '\'' then "'\\''" else [character]) value <> "'"
+
+-- The exception that ended a call, and how many recoveries it carries.
+raised :: Either (ExceptionWithContext SomeException) a -> (Maybe AsyncException, Int)
+raised = \case
+  Left (ExceptionWithContext context problem) -> (fromException problem, length (Program.programRecoveries context))
+  Right _ -> (Nothing, 0)
+
+-- Hold a request in tmux by a hook, then stop it with many exceptions: all but
+-- the first arrive while that one is handled.
+stopped :: Fixture.Fixture -> String -> Int -> IO () -> IO ()
+stopped fixture event pause action = do
+  answer <- newEmptyTMVarIO
+  bracket_ (configured fixture ["set-hook", "-g", event, "wait-for -S program-request-held ; wait-for program-request-never"])
+    (configured fixture ["set-hook", "-gu", event]) $
+    withAsyncOn 0 (mask $ \restore -> tryWithContext (restore action) >>= atomically . putTMVar answer) $ \owner -> do
+      let early = atomically (readTMVar answer) >>= either rethrowIO (const (fail "the request ended before its hook ran"))
+      timeout 5000000 (race_ early (configured fixture ["wait-for", "program-request-held"])) >>= maybe (fail "the request was never held") pure
+      threadDelay pause
+      forM_ [1 .. 16 :: Int] (const (forkIO (throwTo (asyncThreadId owner) ThreadKilled)))
+      outcome <- timeout 10000000 (atomically (readTMVar answer)) >>= maybe (fail "a cancelled request did not return") pure
+      (event, raised outcome) @?= (event, (Just ThreadKilled, 0))
 
 -- Nothing is an answer that took more than half of commandTimeout.
 type Answer = Maybe (Either Tmux.TmuxException Program.ProgramExit)

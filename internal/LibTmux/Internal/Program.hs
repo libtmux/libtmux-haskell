@@ -10,8 +10,8 @@ module LibTmux.Internal.Program
   , sendProgramInput, readProgramScreen, waitProgram, waitProgramFor, terminateProgram
   ) where
 
-import Control.Concurrent (threadDelay, yield)
-import Control.Concurrent.Async (async, cancel, race)
+import Control.Concurrent (forkIOWithUnmask, myThreadId, threadDelay, yield)
+import Control.Concurrent.Async (async, race, uninterruptibleCancel)
 import Control.Concurrent.MVar
 import Control.Concurrent.STM
 import Control.Exception hiding (handle)
@@ -30,7 +30,7 @@ import Data.Text.Encoding qualified as Utf8
 import Data.Time.Clock (NominalDiffTime)
 import Foreign.C.Error (eSRCH)
 import Foreign.C.Types (CInt)
-import GHC.Conc (threadWaitRead)
+import GHC.Conc (labelThread, threadWaitRead)
 import LibTmux.Capabilities qualified as Cap
 import LibTmux.Creation qualified as Creation
 import LibTmux.Id qualified as Id
@@ -193,7 +193,8 @@ inspectProgramCleanup (ProgramRecovery program _) = do
   pure ProgramCleanupStatus {resourcesRetired, nativeRetired = nativeComplete report, groupDescriptorOwned}
 
 -- | Retry cleanup through its retained pin, including after the borrowing
--- Server scope ends. Application launch and input are never repeated.
+-- Server scope ends. Application launch and input are never repeated. An
+-- exception that arrives meanwhile is raised once cleanup has ended.
 resumeProgramCleanup :: ProgramRecovery -> IO ()
 resumeProgramCleanup recovery@(ProgramRecovery program _) =
   retaining recovery (operational (cleanup program))
@@ -351,16 +352,18 @@ setup program = do
         }
   -- The lease ends the bootstrap soon after its controller is lost. A live
   -- controller renews it, so a slow host does not refuse the start.
-  previous <- bracket (async (renewLease program)) cancel (const (launch program options))
+  previous <- bracket (async (renewLease program)) uninterruptibleCancel (const (launch program options))
   claimed <- bounded program (acceptCandidate program)
   unless claimed (throwIO (ProgramObservationLost "bootstrap ownership claim was refused"))
   closeObserver program previous
   ensureGeneration program
 
 renewLease :: Program -> IO ()
-renewLease program = forever $ do
-  readIORef program.writer >>= mapM_ (\fd -> Posix.fdWrite fd "renew\n")
-  threadDelay 250000
+renewLease program = do
+  myThreadId >>= flip labelThread "libtmux program lease"
+  forever $ do
+    readIORef program.writer >>= mapM_ (\fd -> Posix.fdWrite fd "renew\n")
+    threadDelay 250000
 
 -- Create the pane, register its witnesses and grant the bootstrap its claim.
 -- The result is the waiter that the claim names.
@@ -568,7 +571,7 @@ closeObserver program observer = closePending program (PendingObserver observer.
 -- The failure that ends an observation stays the one the caller sees. Cleanup
 -- closes a waiter that did not end in time.
 releaseObserver :: Program -> PendingObserver -> IO ()
-releaseObserver program = void . try @ProgramError . closePending program
+releaseObserver program = void . try @ProgramError . finishing . closePending program
 
 closePending :: Program -> PendingObserver -> IO ()
 closePending program (PendingObserver ticket lease) = mask $ \restore -> do
@@ -732,8 +735,10 @@ stopGroup program = readIORef program.group >>= \case
       if result == N.errno eSRCH then pure () else
         if result == 0 then yield >> groupEmpty fd else N.raise result
 
+-- Each step has its own limit, so a caller that waits for the end does not
+-- wait without one.
 cleanup :: Program -> IO ()
-cleanup program = withMVar program.gate $ \_ -> mask $ \restore -> do
+cleanup program = finishing $ withMVar program.gate $ \_ -> mask $ \restore -> do
   atomically (writeTVar program.closed True)
   retired <- readIORef program.retired
   unless retired $ restore $ do
@@ -795,7 +800,7 @@ mutation program command = do
 tracked :: Program -> IO a -> IO a
 tracked program action = catchNoPropagate action $ \failure@(ExceptionWithContext context (_ :: SomeException)) -> do
   modifyIORef' program.mutations (Context.getExceptionAnnotations @M.MutationRecovery context <>)
-  void (try @ProgramError (settleRequests program))
+  void (try @ProgramError (finishing (settleRequests program)))
   rethrowIO failure
 
 settleRequests :: Program -> IO ()
@@ -910,6 +915,15 @@ requireBackend program = readIORef program.backend >>= maybe (throwIO ProgramCle
 
 requireDirectory :: Program -> IO FilePath
 requireDirectory program = readIORef program.directory >>= maybe (throwIO ProgramCleanupIncomplete) pure
+
+-- Run an action to its end in a thread that no caller can reach. A mask alone
+-- does not keep a second exception out of a step that waits. An exception for
+-- the caller arrives after the action.
+finishing :: IO a -> IO a
+finishing action = mask_ $ do
+  done <- newEmptyMVar
+  void (forkIOWithUnmask (\unmask -> tryWithContext @SomeException (unmask action) >>= putMVar done))
+  uninterruptibleMask_ (takeMVar done) >>= either rethrowIO pure
 
 bounded :: Program -> IO a -> IO a
 bounded program action = timeout program.duration action >>= maybe (throwIO ProgramCleanupIncomplete) pure
