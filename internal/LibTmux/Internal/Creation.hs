@@ -58,11 +58,11 @@ detachRecovery (CreationRecovery recovery _) = M.detachRecovery recovery
 
 performCreation :: P.Hooks -> Int -> R.Runtime -> R.ServerHandle -> ByteString -> SessionOptions -> IO G.CreatedSession
 performCreation hooks duration runtime server executable options =
-  performCommandCreation hooks duration runtime server executable (C.NewSession options)
+  performCommandCreation hooks duration runtime server executable (C.NewSession options) True
 
-performCommandCreation :: P.Hooks -> Int -> R.Runtime -> R.ServerHandle -> ByteString -> C.CreationCommand -> IO G.CreatedEntities
-performCommandCreation hooks duration runtime server executable command = mask $ \restore -> do
-  journal <- newIORef Nothing
+performCommandCreation :: P.Hooks -> Int -> R.Runtime -> R.ServerHandle -> ByteString -> C.CreationCommand -> Bool -> IO G.CreatedEntities
+performCommandCreation hooks duration runtime server executable requested recorded = mask $ \restore -> do
+  journal <- newIORef Nothing; let command = if recorded then C.RecordPanes requested else requested
   let retain failure@(ExceptionWithContext context (_ :: SomeException)) = do
         writeIORef journal (listToMaybe (Context.getExceptionAnnotations @R.CreationJournal context))
         rethrowIO failure

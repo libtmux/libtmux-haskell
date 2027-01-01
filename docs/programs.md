@@ -198,7 +198,7 @@ application values.
 | Operation | Meaning |
 | --- | --- |
 | `sendProgramInput` | At most 1024 literal bytes per call, including NUL. Terminal line discipline and echo still apply. Acceptance does not prove consumption. |
-| `readProgramScreen` | A bounded rendered snapshot with retained history, `omittedBytes` for this snapshot and `historyTruncated` when earlier history may be lost. |
+| `readProgramScreen` | A bounded rendered snapshot with retained history, `omittedBytes` for this snapshot and `historyTruncated` once rows have left the retained history. |
 | `waitProgram` | The real leader exit or signal, returned after tmux's last read of the pane's terminal. That read can still miss the end of the output. Signal text preserves tmux's name or decimal spelling. |
 | `waitProgramFor` | Bounds observation and returns `Nothing` without stopping the program. |
 | `terminateProgram` | TERM, up to 100ms for leader exit, then group KILL and the leader outcome. |
@@ -271,6 +271,16 @@ removes nothing from tmux and raises with a `ProgramRecovery`. End that session
 once its other panes are no longer needed, then resume cleanup. A pane that
 another client moved to, or shares with, its own session stays there after the
 program has stopped, and closing does not report it.
+
+The server's own hooks run for the program's session too. Panes that an
+`after-new-session` hook opens in it, such as a split for a layout, are closed
+by ID before the program starts, so the program has the session to itself and
+starts at its configured size. A hook that fails refuses the start:
+`MutationAppliedWithErrors` carries the hook's message. What a hook prints is
+ignored. Three kinds of hook pane are not closed, and refuse the start with a
+`ProgramRecovery`: a window linked in from another session, a pane that a
+background job opens after the session exists, and any pane of a hook that also
+renames the session or fails. Such a pane keeps the session until you end it.
 
 `ProgramError` and `CapabilityError` are subtypes of `TmuxException`, so
 `tryTmux` catches both (as `ProgramFailed` and `CapabilityFailed`) while

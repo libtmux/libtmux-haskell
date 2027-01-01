@@ -634,40 +634,73 @@ applications = testGroup "enabled application operations"
           atomically (tryReadTMVar shared) >>= \case
             Just (session, pane, pid, other, before) -> settled name closed session pid other before (back pane other)
             Nothing -> either rethrowIO pure closed
-        -- Another client's window at creation refuses the start.
-        let hook = "new-window -d -n shared /bin/cat - ; wait-for -S program-shared ; wait-for program-shared-release"
-        withAsync (tryWithContext @SomeException (Tmux.runProgram server (options "/bin/cat" ["-"]))) $ \owner -> do
-          found <- bracket_ (configured fixture ["set-hook", "-g", "after-new-session", hook])
-            (configured fixture ["set-hook", "-gu", "after-new-session"])
-            (bounded (configured fixture ["wait-for", "program-shared"]) >> filter inside <$> rows)
-          case ([row | row <- found, drop 5 row == ["shared"]], [row | row <- found, drop 5 row /= ["shared"]]) of
-            ([_ : session : other : _], [_ : _ : _ : pid : _]) -> do
-              before <- identity other
-              configured fixture ["wait-for", "-S", "program-shared-release"]
-              refused <- (() <$) <$> wait owner
-              settled "a refused start" refused session pid other before (pure ())
-            _ -> configured fixture ["wait-for", "-S", "program-shared-release"]
-              >> assertFailure ("the hook did not open its window: " <> show found)
-        -- A start is cancelled while it waits for its bootstrap, which starts
-        -- Bash once cleanup has removed the gate.
+        -- Another client opens a window while a start waits for its bootstrap,
+        -- which starts Bash once the test or the removal of its gate says so.
         let shell = fixture.directory </> "held-bootstrap"
-            ran = fixture.directory </> "cancelled-application"
+            opening = fixture.directory </> "open-bootstrap"
+            ran = fixture.directory </> "refused-application"
             waiting = Fixture.command fixture ["wait-for", "-E", "-l", "window-layout-changed"] >>= \(_, waiters, _) ->
               if Lazy.null waiters then threadDelay 10000 >> waiting else pure ()
-        Bytes.writeFile shell "#!/bin/sh\nif [ \"$6\" = libtmux-program ]; then\n  while [ -e \"$9\" ]; do /bin/sleep 0.01; done\nfi\nexec /bin/bash \"$@\"\n"
+        Bytes.writeFile shell $ Bytes.pack $ "#!/bin/sh\nif [ \"$6\" = libtmux-program ]; then\n  while [ -e \"$9\" ] && [ ! -e "
+          <> shellWord opening <> " ]; do /bin/sleep 0.01; done\nfi\nexec /bin/bash \"$@\"\n"
         File.setFileMode shell 0o700
-        withAsync (tryWithContext @SomeException (Tmux.runProgram server (options "/bin/sh" ["-c", "printf ran > \"$1\"", "app", ran])
-          {Program.bootstrapShell = Os.fromBytestring (Bytes.pack shell), Program.commandTimeout = 10})) $ \owner -> do
-            timeout 5000000 waiting >>= maybe (assertFailure "the start never waited for its bootstrap") pure
-            filter inside <$> rows >>= \case
-              [_ : session : pane : pid : _] -> do
-                other <- opened session pane
-                before <- identity other
-                throwTo (asyncThreadId owner) ThreadKilled
-                cancelled <- (() <$) <$> wait owner
-                settled "a cancelled start" cancelled session pid other before (pure ())
-              found -> assertFailure ("the held start's pane was not unique: " <> show found)
+        forM_ [("a cancelled start", \owner -> throwTo (asyncThreadId owner) ThreadKilled),
+               ("a refused start", \_ -> Bytes.writeFile opening "")] $ \(name, finish) ->
+          withAsync (tryWithContext @SomeException (Tmux.runProgram server (options "/bin/sh" ["-c", "printf ran > \"$1\"", "app", ran])
+            {Program.bootstrapShell = Os.fromBytestring (Bytes.pack shell), Program.commandTimeout = 10})) $ \owner -> do
+              timeout 5000000 waiting >>= maybe (assertFailure "the start never waited for its bootstrap") pure
+              filter inside <$> rows >>= \case
+                [_ : session : pane : pid : _] -> do
+                  other <- opened session pane
+                  before <- identity other
+                  finish owner
+                  outcome <- (() <$) <$> wait owner
+                  settled name outcome session pid other before (pure ())
+                found -> assertFailure ("the held start's pane was not unique: " <> show found)
         Directory.doesFileExist ran >>= (@?= False)
+  , testCase "panes that a hook opens with the session are closed before the program starts" $
+      withServer $ \fixture server -> do
+        (_, borrowed, _) <- Fixture.command fixture ["display-message", "-p", "-t", "fixture:", "#{window_id} #{pane_id} #{pane_pid}"]
+        let hooked :: String -> IO a -> IO a
+            hooked hook = bracket_ (configured fixture ["set-hook", "-g", "after-new-session", hook])
+              (configured fixture ["set-hook", "-gu", "after-new-session"])
+            layout session = do
+              (code, output, errors) <- Fixture.command fixture ["list-panes", "-s", "-t", session, "-F", "#{pane_width}x#{pane_height}"]
+              (code, errors) @?= (ExitSuccess, "")
+              pure (Bytes.lines (Lazy.toStrict output))
+            program = options "/bin/sh" ["-c", "stty size; IFS= read -r line; exit 7"]
+        forM_ ["split-window -h /bin/cat -", "split-window -d -b /bin/cat -", "new-window /bin/cat -",
+               "split-window /bin/cat - ; new-window -d /bin/cat -"] $ \hook -> do
+          answer <- hooked hook $ Tmux.withProgram server program $ \running -> do
+            _ <- shown running "24 80"
+            snapshot <- Tmux.capture server
+            session <- case [value | value <- Tmux.sessions snapshot, value.name /= "fixture"] of
+              [value] -> pure (Text.unpack (Tmux.renderSessionId (Tmux.sessionId value.ref)))
+              _ -> fail "owned application session was not unique"
+            held <- layout session
+            Program.sendProgramInput running "\n"
+            status <- Program.waitProgram running
+            pure (held, status)
+          (hook, answer) @?= (hook, (["80x24"], Program.ProgramExited 7))
+          borrowedOnly server
+        -- A window that a hook links in, or one that opens after the creation,
+        -- is not the program's to close.
+        configured fixture ["new-window", "-d", "-t", "fixture:9", "/bin/cat -"]
+        forM_ ["link-window -d -s fixture:9 -t :7",
+               "set-hook -g after-set-option 'set-hook -gu after-set-option ; new-window -d /bin/cat -'"] $ \hook -> do
+          refused <- hooked hook (tryWithContext @SomeException (Tmux.runProgram server (options "/bin/true" [])))
+          (_, panes, _) <- Fixture.command fixture ["list-panes", "-a", "-F", "#{session_name} #{pane_dead} #{pane_start_command}"]
+          let others = [(name, dead) | line <- Bytes.lines (Lazy.toStrict panes), name : dead : _ <- [Bytes.words line]
+                , name /= "fixture", not ("libtmux-program" `Bytes.isInfixOf` line)]
+          (hook, map snd others) @?= (hook, ["0"])
+          forM_ others $ \(name, _) -> configured fixture ["kill-session", "-t", Bytes.unpack name]
+          case refused of
+            Right _ -> assertFailure ("a program started beside another window: " <> hook)
+            Left (ExceptionWithContext context _) -> mapM_ Program.resumeProgramCleanup (Program.programRecoveries context)
+        configured fixture ["kill-window", "-t", "fixture:9"]
+        Fixture.command fixture ["display-message", "-p", "-t", "fixture:", "#{window_id} #{pane_id} #{pane_pid}"]
+          >>= (@?= (ExitSuccess, borrowed, ""))
+        borrowedOnly server
   , testCase "daemon replacement preserves the new daemon and settles the original group" $
       Fixture.withFixture $ \fixture -> Fixture.withFixture $ \replacement -> do
         let inputFile = fixture.directory </> "daemon-loss-input"

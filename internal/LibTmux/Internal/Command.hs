@@ -136,7 +136,7 @@ data ProgramCommand
   | ProgramSave !ByteString !ByteString
   | ProgramDeleteBuffer !ByteString
   | ProgramInputBytes !Id.PaneId !ByteString
-  | ProgramKillSession !Id.SessionId
+  | ProgramKillSession !Id.SessionId | ProgramKillPane !Id.SessionId !Id.PaneId
   | ProgramGuarded !ProgramIdentity !ByteString !Bool !ProgramCommand
   deriving stock Eq
 
@@ -155,7 +155,7 @@ data ArgumentError
 -- | Closed creation requests. The public facade checks every generation;
 -- the compiler retains exact contextual targets without observing the daemon.
 data CreationCommand
-  = NewSession !SessionOptions
+  = NewSession !SessionOptions | RecordPanes !CreationCommand
   | NewWindow !WindowPlacement !Creation.WindowOptions
   | SplitPane !Id.SessionId !Value.WindowIndex !Id.PaneId !Creation.SplitOptions
   deriving stock (Eq)
@@ -169,14 +169,14 @@ data WindowPlacement
 
 compileCreation :: Frame.Nonce -> CreationCommand -> Either ArgumentError [ByteString]
 compileCreation nonce (NewSession options) = compileSessionCreation nonce options
+compileCreation nonce (RecordPanes command) = (<> recordPanes command) <$> compileCreation nonce command
 compileCreation nonce (NewWindow placement options) = do
   (target, insertion) <- case placement of
     NextFree session -> Right (creationSessionTarget session <> ":", [])
     At session index -> (, []) <$> slotBytes session index
     Before session index -> (, ["-b"]) <$> slotBytes session index
     After session index -> do
-      when (Value.windowIndexValue index == 2147483647)
-        (Left (InvalidOperand "window.index" "cannot insert after 2147483647"))
+      when (Value.windowIndexValue index == 2147483647) (Left (InvalidOperand "window.index" "cannot insert after 2147483647"))
       (, ["-a"]) <$> slotBytes session index
   compileSpawn "window.creation"
     (map (literal "window.creation")
@@ -894,11 +894,11 @@ compileProgramCommand command = do
         ProgramInputBytes pane bytes -> ["send-keys", "-H", "-t", paneBytes pane]
           <> map hexByte (Bytes.unpack bytes)
         ProgramKillSession session -> ["kill-session", "-t", sessionBytes session]
+        ProgramKillPane session pane -> ["if-shell", "-F", "-t", paneBytes pane,
+          "#{==:#{session_id}," <> sessionBytes session <> "}", renderArguments ["kill-pane", "-t", paneBytes pane]]
         ProgramGuarded {} -> []
   case command of ProgramGuarded {} -> Left (InvalidOperand "program" "nested lifetime gate"); _ -> pure ()
-  let lowered = map protectSeparator values
-  checkProgramCost lowered
-  pure lowered
+  let lowered = map protectSeparator values in lowered <$ checkProgramCost lowered
   where
     paneBytes = Utf8.encodeUtf8 . Id.renderPaneId
     sessionBytes = Utf8.encodeUtf8 . Id.renderSessionId
@@ -1077,3 +1077,12 @@ protectSeparator value
 
 endsSeparator :: ByteString -> Bool
 endsSeparator value = not (Bytes.null value) && Bytes.last value == 59
+
+-- Hooks of new-session run before the rest of its queue, so the option names
+-- the panes they opened and none that another client opens later. It stays
+-- unset when a hook renamed the session.
+recordPanes :: CreationCommand -> [ByteString]
+recordPanes = \case
+  NewSession options | Just name <- options.name -> [";", "set-option", "-q", "-F", "-t",
+    "=" <> Utf8.encodeUtf8 name <> ":", "@libtmux_haskell_panes", "#{W:#{P:#{pane_id} }}"]
+  _ -> []

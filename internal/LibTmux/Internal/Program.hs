@@ -10,7 +10,7 @@ module LibTmux.Internal.Program
   , sendProgramInput, readProgramScreen, waitProgram, waitProgramFor, terminateProgram
   ) where
 
-import Control.Concurrent (yield)
+import Control.Concurrent (threadDelay, yield)
 import Control.Concurrent.Async (race)
 import Control.Concurrent.MVar
 import Control.Concurrent.STM
@@ -30,7 +30,7 @@ import Data.Text.Encoding qualified as Utf8
 import Data.Time.Clock (NominalDiffTime)
 import Foreign.C.Error (eSRCH)
 import Foreign.C.Types (CInt)
-import GHC.Conc (threadWaitRead)
+import GHC.Clock (getMonotonicTimeNSec); import GHC.Conc (threadWaitRead)
 import LibTmux.Capabilities qualified as Cap
 import LibTmux.Creation qualified as Creation
 import LibTmux.Id qualified as Id
@@ -367,7 +367,7 @@ setup program = do
   ensureGeneration program
   state <- readState program
   pid <- maybe (throwIO (ProgramObservationLost "bootstrap exited before ownership acquisition")) pure state.pid
-  writeIORef program.processId (Just pid)
+  resized <- dropBrought program state <* writeIORef program.processId (Just pid)
   mask $ \restore -> bracketOnError (N.openGroup (fromInteger pid)) N.close $ \fd -> do
     marker <- restore (readBoundedFile ("/proc/" <> show pid <> "/environ") 65536)
     unless (("LIBTMUX_PROGRAM_TOKEN=" <> program.token) `elem` Bytes.split 0 marker)
@@ -392,7 +392,7 @@ setup program = do
   unlinked <- observe program "window-unlinked" ("#{&&:" <> windowPredicate <>
     ",#{==:#{session}," <> Utf8.encodeUtf8 (Id.renderSessionId session) <> "}}")
   changed <- observe program "window-layout-changed" ("#{&&:" <> windowPredicate <> ",#{!=:" <> paneCount <> ",1}}")
-  atomically (writeTVar program.lossWaiters [unlinked.ticket, changed.ticket])
+  atomically (writeTVar program.lossWaiters [unlinked.ticket, changed.ticket]) >> resized
   mask_ $ do
     writer <- readIORef program.writer >>= maybe (throwIO ProgramCleanupIncomplete) pure
     writeIORef program.released True
@@ -669,7 +669,7 @@ waitExitReady program = (>>= either (throwIO . ProgramObservationLost) pure) $ a
       loss reason = Left reason <$ tryPutTMVar program.exitResult (Left reason)
   settled `orElse` exited `orElse` replaced `orElse` lost
 
-data PaneState = PaneState {pid :: !(Maybe Integer), dead :: !Bool, status :: !(Maybe Int), signal :: !ByteString, scrolled :: !Integer}
+data PaneState = PaneState {pid :: !(Maybe Integer), dead :: !Bool, status :: !(Maybe Int), signal :: !ByteString, scrolled :: !Integer, brought :: ![Id.PaneId]}
 
 readState :: Program -> IO PaneState
 readState program = do
@@ -679,13 +679,13 @@ readState program = do
     (\remaining -> remaining >>= \left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle
       program.clientExecutable R.ScalarRead) pure
   case Ascii.split ':' bytes of
-    [pid, dead, status, signal, scrolled]
+    [pid, dead, status, signal, scrolled, panes]
       -- tmux 3.8 prints no pid for an exited pane or a program without a terminal.
       | Bytes.null pid || maybe False (\value -> value > 0 && value <= toInteger (maxBound @CInt)) (number pid)
-      , Just rowsScrolled <- number scrolled, dead == "0" || dead == "1"
+      , Just rowsScrolled <- number scrolled, Right brought <- traverse (Id.parsePaneId . Utf8.decodeUtf8) (Ascii.words panes), dead == "0" || dead == "1"
       , Bytes.null status || maybe False (<= 255) (number status)
       , Bytes.all (\byte -> byte >= 65 && byte <= 90 || byte >= 48 && byte <= 57) signal ->
-          pure (PaneState (number pid) (dead == "1") (fromInteger <$> number status) signal rowsScrolled)
+          pure (PaneState (number pid) (dead == "1") (fromInteger <$> number status) signal rowsScrolled brought)
     _ -> throwIO (ProgramObservationLost "invalid pane state")
 
 stopGroup :: Program -> IO ()
@@ -733,7 +733,7 @@ cleanup program = withMVar program.gate $ \_ -> mask $ \restore -> do
               (session, _) <- identities program
               present <- sessionPresent program session
               when present $ do
-                identity <- guardIdentity program
+                identity <- readIORef program.processId >>= maybe (readState program >>= void . dropBrought program) (const (pure ())) >> guardIdentity program
                 previous <- currentGeneration program
                 catchNoPropagate
                   (mutation program (C.ProgramGuarded identity previous.clientName False (C.ProgramKillSession session)))
@@ -831,6 +831,20 @@ inspectProcess program spec = do
 nativeSpec :: Program -> R.ServerHandle -> [ByteString] -> N.Spec
 nativeSpec program handle args = N.spec program.clientExecutable
   ([program.clientExecutable, "-u", "-N", "-S", Pin.pinPath (R.serverPin handle)] <> args)
+
+-- An after-new-session hook runs for the program's session too. The panes it
+-- opened there are newer than the program's and end before the program starts.
+-- An older pane was linked in, and a later one belongs to another client: they
+-- stay, and the guards refuse the start. The answer waits until the program's
+-- terminal has its full size: tmux passes on a size at most every 250 ms.
+dropBrought :: Program -> PaneState -> IO (IO ())
+dropBrought program state = do
+  (session, pane) <- identities program
+  let panes = filter (> pane) state.brought
+  forM_ panes (mutation program . C.ProgramKillPane session)
+  closed <- getMonotonicTimeNSec
+  pure $ unless (null panes) $ getMonotonicTimeNSec >>= \now ->
+    threadDelay (max 0 (250000 - fromIntegral ((now - closed) `div` 1000)))
 
 -- The first settled answer stays, so every later wait or termination repeats
 -- this loss without asking tmux again.

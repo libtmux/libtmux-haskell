@@ -201,6 +201,10 @@
 - `historyTruncated` is `True` once rows have left the retained history. tmux
   drops a tenth of a full history at once, and the field compared the history's
   size with `historyLines`, so it was mostly `False` after a loss. ([#132])
+- `withProgram` and `runProgram` start on a server whose `after-new-session`
+  hook splits the new window or opens another one. They close the hook's panes
+  first. Every start was refused, and the session stayed with the hook's
+  pane. ([#132])
 - Align `breakPaneDefaultNameQuirk` wording across `Capabilities`,
   `docs/capabilities-haskell.json`, and `docs/capabilities.md` with
   `Command.hs`, check `knownEnd` before `evalPredicate` in `waitForPane`'s
