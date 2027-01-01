@@ -305,8 +305,9 @@ applications = testGroup "enabled application operations"
           case closed of
             Right () -> pure ()
             -- The new process is the other client's, so closing keeps its pane.
-            Left (ExceptionWithContext context _) | length change > 1, [_] <- Program.programRecoveries context ->
+            Left (ExceptionWithContext context _) | length change > 1, [recovery] <- Program.programRecoveries context -> do
               ownSession server >>= \session -> configured fixture ["kill-session", "-t", session]
+              Program.resumeProgramCleanup recovery
             Left failure -> rethrowIO failure
         borrowedOnly server
   , testCase "strict cwd and failed exec differ from application exit 127" $
