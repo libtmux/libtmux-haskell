@@ -394,13 +394,7 @@ launch program options = do
   pid <- maybe (throwIO (ProgramObservationLost "bootstrap exited before ownership acquisition")) pure state.pid
   writeIORef program.processId (Just pid)
   mask $ \restore -> bracketOnError (N.openGroup (fromInteger pid)) N.close $ \fd -> do
-    -- The pane's process shows the daemon's environment until it runs Bash.
-    let marked = do
-          environ <- readBoundedFile ("/proc/" <> show pid <> "/environ") 65536
-          ended <- N.pidReady fd
-          if ("LIBTMUX_PROGRAM_TOKEN=" <> program.token) `elem` Bytes.split 0 environ then pure True
-            else if ended then pure False else threadDelay 1000 >> marked
-    owned <- restore (timeout program.duration marked)
+    owned <- restore (timeout program.duration (N.environmentShows fd pid ("LIBTMUX_PROGRAM_TOKEN=" <> program.token)))
     unless (owned == Just True)
       (throwIO (ProgramObservationLost "pane process is outside the local owned bootstrap"))
     live <- N.cSignal fd 0
@@ -874,14 +868,16 @@ panePresent program pane = do
     _ -> throwIO (ProgramObservationLost "owned pane presence is uncertain")
 
 -- A creation that was cut off can have made a pane without reporting it. Only
--- this program's bootstrap was started with the path of its private gate.
+-- this program's bootstrap was started with the path of its private gate. Any
+-- other pane that names it, such as a hook's, quotes the command: tmux then
+-- shows a backslash before the script's own quotes.
 unreportedPanes :: Program -> IO [Id.PaneId]
 unreportedPanes program = readIORef program.creations >>= \case
   [] -> pure []
   _ -> do
     root <- requireDirectory program
     listed <- inspectNative program ["list-panes", "-a", "-F", "#{pane_id}",
-      "-f", "#{m:*" <> Ascii.pack (root </> "gate") <> "*,#{pane_start_command}}"]
+      "-f", "#{m:* --noprofile --norc -p -c \"" <> Bytes.takeWhile (/= 34) bootstrap <> "*" <> Ascii.pack (root </> "gate") <> "*,#{pane_start_command}}"]
     either (const (throwIO (ProgramObservationLost "invalid pane listing"))) pure
       (traverse (Id.parsePaneId . Utf8.decodeUtf8) (Ascii.lines listed.output))
 

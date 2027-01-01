@@ -4,7 +4,8 @@
 -- under masking and retain it through status consumption and descriptor closure.
 module LibTmux.Internal.Process.Native where
 
-import Control.Exception (Exception, evaluate, mask_, throwIO)
+import Control.Concurrent (threadDelay)
+import Control.Exception (Exception, IOException, catch, evaluate, mask_, throwIO)
 import Control.DeepSeq (force)
 import Control.Monad (unless, when)
 import Data.Bits ((.&.))
@@ -74,6 +75,17 @@ pidfdPid fd = do
 -- must additionally validate its per-run token before releasing that gate.
 openGroup :: CInt -> IO CInt
 openGroup pid = cOpenGroup pid >>= \fd -> if fd < 0 then raise (-fd) else pure fd
+
+-- | Wait until a process shows this entry in its environment. A new process
+-- shows its parent's environment until it runs a program. False once it has
+-- ended: it then refuses the read, or its number is gone.
+environmentShows :: CInt -> Integer -> ByteString -> IO Bool
+environmentShows fd pid entry = do
+  environ <- withBinaryFile ("/proc/" <> show pid <> "/environ") ReadMode (\file -> Bytes.hGet file 65536)
+    `catch` \(_ :: IOException) -> pure Bytes.empty
+  ended <- pidReady fd
+  if entry `elem` Bytes.split 0 environ then pure True
+    else if ended then pure False else threadDelay 1000 >> environmentShows fd pid entry
 
 data Feature = AtomicPidfdSpawn | ChildDirectory | CloseUnrelatedDescriptors
   deriving stock (Eq, Show)

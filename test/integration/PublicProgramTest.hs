@@ -409,6 +409,16 @@ applications = testGroup "enabled application operations"
             cancelled (Tmux.withProgram cut patient (const (pure ())))
           raised unreported @?= (Just ThreadKilled, 0)
           borrowedOnly server
+          -- A hook's pane that quotes the program's command is not the program's.
+          let quoting = "run-shell \"" <> fixture.executable <> " -N -S " <> fixture.socket
+                <> " split-window -d -t fixture: /bin/sh -c 'exec /bin/sleep 30' #{q:pane_start_command}\""
+          beside <- bracket_ (configured fixture ["set-hook", "-g", "after-new-session", quoting]) (configured fixture ["set-hook", "-gu", "after-new-session"]) $
+            Tmux.withServer ((config fixture) {Tmux.executable = Os.fromBytestring (Bytes.pack silent)}) $ \cut ->
+              cancelled (Tmux.withProgram cut patient (const (pure ())))
+          remaining <- paneRows fixture
+          (raised beside, length remaining, length [row | (_, row) <- remaining, "libtmux-program" `Bytes.isInfixOf` row, " 0 /bin/sh" `Bytes.isInfixOf` row])
+            @?= ((Just ThreadKilled, 0), 2, 1)
+          withoutOthers fixture server
         Tmux.withProgram server patient $ \program -> do
           forM_ [("after-capture-pane", () <$ Program.readProgramScreen program),
                  ("after-send-keys", Program.sendProgramInput program "cancelled\n")] $ \(event, request) ->

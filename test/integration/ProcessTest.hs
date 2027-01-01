@@ -6,7 +6,7 @@ import Control.Concurrent (throwTo)
 import Control.Concurrent.Async (AsyncCancelled (..), asyncThreadId, cancel, wait, waitCatch, withAsync)
 import Control.Concurrent.STM (atomically, check, newEmptyTMVarIO, newTVarIO, putTMVar, readTMVar, readTVar, retry, writeTVar)
 import Control.Exception (bracket_, mask, onException, IOException, SomeException, bracket, finally, fromException, throwIO, try)
-import Control.Monad (replicateM_, unless, when)
+import Control.Monad (forM_, replicateM_, unless, when)
 import Data.ByteString qualified as Bytes
 import Data.ByteString.Builder qualified as Builder
 import Data.ByteString.Internal qualified as BytesInternal
@@ -65,6 +65,21 @@ tests getChild = testGroup "private process owner"
             "ignored-child", "no-child-status", "pipe-default", "pipe-ignored",
             "pipe-custom", "pipe-blocked", "pipe-thread-pending", "pipe-process-pending",
             "pipe-both-pending", "closed-stdio"] ]
+    , testCase "a process's environment is its own once it has run a program" $
+        -- Bash waits before it runs the program, like a new process before its first.
+        forM_ [("/bin/sleep 0.3; LIBTMUX_TEST_ENTRY=own exec /bin/sleep 5", True), ("/bin/sleep 0.3", False)] $ \(script, expected) -> do
+          let started = N.launch (N.spec "/bin/bash" ["/bin/bash", "-c", script]) >>= \case
+                N.Owned child -> pure child
+                N.Refused problem -> throwIO problem
+              ended child = do
+                _ <- N.signalChild child 9
+                threadWaitRead (Fd child.pidfd)
+                _ <- N.waitChild child
+                mapM_ N.close [child.pidfd, child.input, child.output, child.errors]
+          bracket started ended $ \child -> do
+            pid <- N.pidfdPid child.pidfd
+            shown <- timeout 5000000 (N.environmentShows child.pidfd pid "LIBTMUX_TEST_ENTRY=own")
+            (script, shown) @?= (script, Just expected)
     , testCase "keeps the action error when cleanup also fails" $ do
         journal <- newTVarIO Nothing
         outcome <- try @SomeException $ O.preservingFinally journal
