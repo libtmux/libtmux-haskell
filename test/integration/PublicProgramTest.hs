@@ -484,17 +484,30 @@ applications = testGroup "enabled application operations"
           assertBool ("an absent owned buffer retained cleanup: " <>
             show (map (fmap displayException . Program.programCleanupFailure) recoveries)) (null recoveries)
         Right () -> assertFailure "capture accepted the externally split pane"
-  , testCase "rows that left the retained history are reported" $
-      withServer $ \_ server -> do
-        let rows = "stty -echo; while IFS= read -r n; do i=0; while [ $i -lt $n ]; do i=$((i+1)); echo row $i; done; echo \"end $n\"; done"
-        Tmux.withProgram server (options "/bin/bash" ["-c", rows]) {Program.historyLines = 100} $ \program -> do
-          -- tmux drops a tenth of a full history at once, so its size is below
-          -- the limit again while the first rows are gone.
-          answers <- forM ["90", "200"] $ \count -> do
-            Program.sendProgramInput program (count <> "\n")
-            screen <- shown program ("end " <> count)
-            pure ("row 1" `elem` Bytes.lines screen.screenBytes, screen.historyTruncated)
-          answers @?= [(True, False), (False, True)]
+  , testCase "a screen that can lack earlier rows says so" $
+      withServer $ \fixture server -> do
+        let rows = "stty -echo; while IFS= read -r n; do case $n in alternate) printf '\\033[?1049h';; main) printf '\\033[?1049l';; *) "
+              <> "i=0; while [ $i -lt $n ]; do i=$((i+1)); echo row $i; done;; esac; echo \"end $n\"; done"
+            sized session width = configured fixture ["resize-window", "-t", session <> ":", "-x", width, "-y", "24"]
+            seen program step = do
+              Program.sendProgramInput program (step <> "\n")
+              screen <- shown program ("end " <> step)
+              pure (step, all (`elem` Bytes.lines screen.screenBytes) firstRows, screen.historyTruncated)
+            firstRows = ["row " <> Bytes.pack (show row) | row <- [1 .. 30 :: Int]]
+            started :: (Program.Program -> IO a) -> IO a
+            started = Tmux.withProgram server (options "/bin/bash" ["-c", rows]) {Program.historyLines = 100}
+        -- tmux drops a tenth of a full history at once, so its size is below
+        -- the limit again while the first rows are gone.
+        started (\program -> mapM (seen program) ["90", "200"]) >>= (@?= [("90", True, False), ("200", False, True)])
+        started (\program -> mapM (seen program) ["30", "alternate", "main"])
+          >>= (@?= [("30", True, False), ("alternate", False, True), ("main", True, False)])
+        forM_ [("a narrower window", \session -> sized session "40" >> sized session "80"),
+               ("a cleared history", \session -> configured fixture ["clear-history", "-t", session <> ":"])] $ \(name, change) ->
+          started (\program -> do
+            before <- seen program "30"
+            ownSession server >>= change
+            screen <- Program.readProgramScreen program
+            pure (name, before, screen.historyTruncated)) >>= (@?= (name :: String, ("30", True, False), True))
         borrowedOnly server
   , testCase "capture refuses changed geometry before allocating output" $
       withServer $ \fixture server -> do

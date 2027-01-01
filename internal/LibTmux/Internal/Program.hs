@@ -143,6 +143,7 @@ data Program = Program
   , candidate :: !(IORef (Maybe (CInt, Integer)))
   , successor :: !(IORef (Maybe Observer))
   , generation :: !(TVar (Maybe Observer))
+  , rewritten :: !(IORef Integer)
   , observers :: !(TVar [PendingObserver])
   , released :: !(IORef Bool)
   , files :: !(IORef [(FilePath, Integer, Integer)])
@@ -221,6 +222,7 @@ withOwnedProgram source executable available options action = mask $ \restore ->
   candidate <- newIORef Nothing
   successor <- newIORef Nothing
   generation <- newTVarIO Nothing
+  rewritten <- newIORef 0
   observers <- newTVarIO []
   released <- newIORef False
   files <- newIORef []
@@ -238,7 +240,7 @@ withOwnedProgram source executable available options action = mask $ \restore ->
   retired <- newIORef False
   let program = Program {runtime, backend, clientExecutable = executable, available,
         settings = options, duration, token, directory, errorFile, acceptedFile,
-        fifo, writer, watch, daemon, candidate, successor, generation, observers,
+        fifo, writer, watch, daemon, candidate, successor, generation, rewritten, observers,
         released, files, created, group, processId, eventWaiter, lossWaiters, exitResult, buffers,
         creations, mutations, gate, closed, retired}
       prepare = operational $ do
@@ -390,7 +392,8 @@ launch program options = do
   -- A hook of the creation can have split the window. tmux passes a size on to
   -- a terminal at most every 250 ms, so wait until the program's is right.
   let full = Ascii.pack (show program.settings.columns <> "x" <> show program.settings.rows)
-  unless (state.size == full) (threadDelay 250000)
+  settled <- if state.size == full then pure state else threadDelay 250000 >> readState program
+  writeIORef program.rewritten settled.rewrites
   current <- currentGeneration program
   next <- observe program "pane-created" (panePredicate pane)
   writeIORef program.successor (Just next)
@@ -532,7 +535,7 @@ guardIdentity program = do
 -- old one still waited, so both witness the same process, and the action's
 -- outcome does not matter: the old waiter is released after a refused or
 -- cancelled action too.
-transfer :: Program -> Bool -> C.ProgramCommand -> IO ()
+transfer :: Program -> Bool -> C.ProgramCommand -> IO Bool
 transfer program live action = mask $ \restore -> do
   previous <- currentGeneration program
   identity@(C.ProgramIdentity pane _) <- guardIdentity program
@@ -541,9 +544,9 @@ transfer program live action = mask $ \restore -> do
   unless (previous.clientName `elem` next.beside) $
     releaseObserver program (PendingObserver next.ticket next.lease) >> lose program "pane process generation changed"
   atomically (writeTVar program.generation (Just next))
-  restore (mutation program (C.ProgramGuarded identity previous.clientName live action) <* closePending program given)
+  partial <- restore (mutation program (C.ProgramGuarded identity previous.clientName live action) <* closePending program given)
     `onException` releaseObserver program given
-  restore (ensureGeneration program)
+  partial <$ restore (ensureGeneration program)
 
 closeObserver :: Program -> Observer -> IO ()
 closeObserver program observer = closePending program (PendingObserver observer.ticket observer.lease)
@@ -575,7 +578,7 @@ sendProgramInput program bytes = operational $ withMVar program.gate $ \_ -> do
   when (Bytes.length bytes > 1024) (throwIO (InvalidProgramOptions "input exceeds 1024 bytes"))
   unless (Bytes.null bytes) $ do
     (_, pane) <- identities program
-    transfer program True (C.ProgramInputBytes pane bytes)
+    void $ transfer program True (C.ProgramInputBytes pane bytes)
 
 -- | Capture the current rendered terminal. Limits are configured before launch;
 -- the result reports clipped bytes and possible history loss explicitly. An
@@ -589,16 +592,17 @@ readProgramScreen program = operational $ withMVar program.gate $ \_ -> do
     modifyIORef' program.buffers (buffer :)
     newPrivateFile program "screen")
     (removePrivateFile program) $ \path -> do
-      transfer program False (C.ProgramCapture pane buffer program.settings.historyLines
+      partial <- transfer program False (C.ProgramCapture pane buffer program.settings.historyLines
         program.settings.columns program.settings.rows)
-      mutation program (C.ProgramSave buffer (Ascii.pack path))
+      _ <- mutation program (C.ProgramSave buffer (Ascii.pack path))
       size <- withBinaryFile path ReadMode hFileSize
       screenBytes <- readBoundedFile path program.settings.outputLimit
       state <- readState program
       deleteBuffer program buffer
       ensureGeneration program
+      rewritten <- readIORef program.rewritten
       pure ProgramScreen {screenBytes, omittedBytes = max 0 (size - toInteger (Bytes.length screenBytes)),
-        historyTruncated = state.scrolled > toInteger program.settings.historyLines}
+        historyTruncated = partial || state.collected > 0 || state.rewrites /= rewritten}
 
 -- | Observe the real process exit after tmux's last read of the pane's terminal, which can miss the
 -- end of the output. Cancelling this observation leaves the owning scope and application running.
@@ -673,7 +677,7 @@ waitExitReady program = (>>= either (throwIO . ProgramObservationLost) pure) $ a
       loss reason = Left reason <$ tryPutTMVar program.exitResult (Left reason)
   settled `orElse` exited `orElse` replaced `orElse` lost
 
-data PaneState = PaneState {pid :: !(Maybe Integer), dead :: !Bool, status :: !(Maybe Int), signal :: !ByteString, scrolled :: !Integer, size :: !ByteString}
+data PaneState = PaneState {pid :: !(Maybe Integer), dead :: !Bool, status :: !(Maybe Int), signal :: !ByteString, collected, rewrites :: !Integer, size :: !ByteString}
 
 readState :: Program -> IO PaneState
 readState program = do
@@ -683,13 +687,13 @@ readState program = do
     (\remaining -> remaining >>= \left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle
       program.clientExecutable R.ScalarRead) pure
   case Ascii.split ':' bytes of
-    [pid, dead, status, signal, scrolled, tty, size] | tty == "0" -> lose program "pane process generation changed"
+    [pid, dead, status, signal, collections, generations, tty, size] | tty == "0" -> lose program "pane process generation changed"
       -- tmux 3.8 prints no pid for an exited pane or a program without a terminal. An emptied pane has no tty from 3.8a.
       | Bytes.null pid || maybe False (\value -> value > 0 && value <= toInteger (maxBound @CInt)) (number pid)
-      , Just rowsScrolled <- number scrolled, dead == "0" || dead == "1"
+      , Just collected <- number collections, Just rewrites <- number generations, dead == "0" || dead == "1"
       , Bytes.null status || maybe False (<= 255) (number status)
       , Bytes.all (\byte -> byte >= 65 && byte <= 90 || byte >= 48 && byte <= 57) signal ->
-          pure (PaneState (number pid) (dead == "1") (fromInteger <$> number status) signal rowsScrolled size)
+          pure (PaneState (number pid) (dead == "1") (fromInteger <$> number status) signal collected rewrites size)
     _ -> throwIO (ProgramObservationLost "invalid pane state")
 
 stopGroup :: Program -> IO ()
@@ -733,7 +737,7 @@ cleanup program = withMVar program.gate $ \_ -> mask $ \restore -> do
           forM_ panes $ \pane -> do
             previous <- currentGeneration program
             catchNoPropagate
-              (mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane)))
+              (void (mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane))))
               (\failure -> panePresent program pane >>= \remaining -> when remaining (rethrowIO (failure :: ExceptionWithContext SomeException)))
           readIORef program.buffers >>= mapM_ (deleteBuffer program)
     gone <- daemonExited program
@@ -760,12 +764,14 @@ nativeComplete :: R.Report -> Bool
 nativeComplete report = null report.pending && null report.closeFailures
   && null report.unresolved && null report.readWorkers
 
-mutation :: Program -> C.ProgramCommand -> IO ()
+-- The answer says whether a capture can lack rows.
+mutation :: Program -> C.ProgramCommand -> IO Bool
 mutation program command = do
   handle <- requireBackend program
   tracked program $ M.performRequest program.duration program.runtime handle
     (\remaining -> remaining >>= \left -> R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command) $ \case
-      C.Applied -> pure ()
+      C.Applied -> pure False
+      C.AppliedPartly -> pure True
       C.Rejected diagnostic -> throwIO (MutationRejected diagnostic)
       C.AppliedWithErrors diagnostic -> throwIO (MutationAppliedWithErrors diagnostic)
 
@@ -820,7 +826,7 @@ allowMissing expected action = catchNoPropagate action $ \failure@(ExceptionWith
 
 deleteBuffer :: Program -> ByteString -> IO ()
 deleteBuffer program name = do
-  allowMissing ("unknown buffer: " <> name <> "\n") (mutation program (C.ProgramDeleteBuffer name))
+  allowMissing ("unknown buffer: " <> name <> "\n") (void (mutation program (C.ProgramDeleteBuffer name)))
   modifyIORef' program.buffers (filter (/= name))
 
 inspectNative :: Program -> [ByteString] -> IO P.Completion

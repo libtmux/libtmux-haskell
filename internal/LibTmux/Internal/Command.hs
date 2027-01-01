@@ -288,13 +288,14 @@ compileSpawn operation prefix environment initialProcess = do
 osBytes :: PosixString -> ByteString
 osBytes = Bytes.pack . map (fromIntegral . fromEnum . Os.toChar) . Os.unpack
 
--- | Native queue evidence. An applied command may still have failing hooks;
--- none of these constructors promises rollback or a refreshed observation.
-data MutationReply = Applied | Rejected !ByteString | AppliedWithErrors !ByteString
+-- | Native queue evidence. An applied command may still have failing hooks. Only
+-- a Program capture can be applied partly. Nothing here promises a rollback.
+data MutationReply = Applied | AppliedPartly | Rejected !ByteString | AppliedWithErrors !ByteString
   deriving stock (Eq, Show)
 
 instance NFData MutationReply where
   rnf Applied = ()
+  rnf AppliedPartly = ()
   rnf (Rejected diagnostic) = rnf diagnostic
   rnf (AppliedWithErrors diagnostic) = rnf diagnostic
 
@@ -842,7 +843,7 @@ compileProgramMutation nonce command = do
               equals "pane_width" (Ascii.pack (show columns)), equals "pane_height" (Ascii.pack (show rows))]
             _ -> []
           effect = ["if-shell", "-F", "-t", target, foldr1 both (equals "pane_id" target : process),
-            renderCommands (programEffects target action actionArgs),
+            renderCommands (programEffects (acknowledge "partial") target action actionArgs),
             renderArguments ["has-session", "-t", "=libtmux-refused-" <> Frame.recordMarker nonce]]
           claim = ["wait-for", "-E", "-w", client, "pane-created"]
           -- No hook comes between the claim and the removal, so neither happens alone.
@@ -866,7 +867,7 @@ decodeProgramReply :: Bool -> Frame.Nonce -> Maybe Int -> ByteString -> ByteStri
 decodeProgramReply guarded nonce exit output errors
   | Bytes.length output > 1048576 || Bytes.length errors > 1048576 = Left ReplyTooLarge
   | otherwise = case exit of
-      Just 0 | Bytes.null errors && applied && (not guarded || claimed) -> Right Applied
+      Just 0 | Bytes.null errors && applied && (not guarded || claimed) -> Right (if Frame.scalarFormat nonce "partial" `elem` outputLines then AppliedPartly else Applied)
       Just 1 | applied || guarded && claimed -> Right (AppliedWithErrors diagnostic)
       Just 1 -> Right (Rejected diagnostic)
       _ -> Left UnexpectedReply
@@ -1082,10 +1083,15 @@ renderCommands :: [[ByteString]] -> ByteString
 renderCommands = Bytes.intercalate " ; " . map renderArguments
 
 -- A hook of the creation can have split the window. The pane is then zoomed to
--- the whole window: the first resize ends any zoom there is.
-programEffects :: ByteString -> ProgramCommand -> [ByteString] -> [[ByteString]]
-programEffects target action arguments = case action of
+-- the whole window: the first resize ends any zoom there is. A capture can lack
+-- rows on the alternate screen, or when the history is longer than it reaches.
+-- It runs directly after that question, so the answer holds for its text.
+programEffects :: [ByteString] -> ByteString -> ProgramCommand -> [ByteString] -> [[ByteString]]
+programEffects partial target action arguments = case action of
   ProgramGeometry {} -> [arguments, ["resize-pane", "-t", target], ["resize-pane", "-Z", "-t", target]]
+  ProgramCapture _ _ count _ _ -> [["if-shell", "-F", "-t", target,
+    "#{||:#{alternate_on},#{e|>:#{history_size}," <> Ascii.pack (show count) <> "}}",
+    renderCommands [arguments, partial], renderArguments arguments]]
   _ -> [arguments]
 
 -- Control mode writes notifications outside the guards, so another client's new
