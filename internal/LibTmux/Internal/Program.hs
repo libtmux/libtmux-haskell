@@ -72,9 +72,9 @@ data ProgramOptions = ProgramOptions
   , bootstrapShell :: !PosixPath -- ^ Bash with dynamic descriptors and timed reads; default @\/bin\/bash@. Checked before application creation.
   , workingDirectory :: !(Maybe PosixPath) -- ^ Strict cwd; Nothing selects the caller's current directory.
   , environment :: ![(PosixString, PosixString)] -- ^ Application overrides. Shell identifiers and reserved names are validated before launch.
-  , columns :: !Int -- ^ 1 to 500 cells; default 80.
-  , rows :: !Int -- ^ 1 to 200 cells; default 24.
-  , historyLines :: !Int -- ^ 0 to 10000 lines, with at most one million cells; default 1000.
+  , columns :: !Int -- ^ Width of the window, 1 to 500 cells; default 80. A pane scrollbar takes its cells from it.
+  , rows :: !Int -- ^ Height of the window, 1 to 200 cells; default 24. A pane border status takes its row from it.
+  , historyLines :: !Int -- ^ 0 to 10000 lines, with at most one million cells; default 1000. No effect when the server's global history-limit is 0.
   , outputLimit :: !Int -- ^ Returned rendered bytes, 1 to 1 MiB; default 65536.
   , commandTimeout :: !NominalDiffTime -- ^ Each native command, positive and at most ten seconds; default one. The separate one-second bootstrap lease does not bound whole startup.
   , executionTimeout :: !(Maybe NominalDiffTime) -- ^ Whole owning setup/callback deadline, with a separate cleanup budget. Nothing imposes no overall deadline.
@@ -145,7 +145,7 @@ data Program = Program
   , candidate :: !(IORef (Maybe (CInt, Integer)))
   , successor :: !(IORef (Maybe Observer))
   , generation :: !(TVar (Maybe Observer))
-  , rewritten :: !(IORef Integer)
+  , began :: !(IORef (Maybe PaneState))
   , observers :: !(TVar [PendingObserver])
   , released :: !(IORef Bool)
   , files :: !(IORef [(FilePath, Integer, Integer)])
@@ -226,7 +226,7 @@ withOwnedProgram source executable available options action = mask $ \restore ->
   candidate <- newIORef Nothing
   successor <- newIORef Nothing
   generation <- newTVarIO Nothing
-  rewritten <- newIORef 0
+  began <- newIORef Nothing
   observers <- newTVarIO []
   released <- newIORef False
   files <- newIORef []
@@ -245,7 +245,7 @@ withOwnedProgram source executable available options action = mask $ \restore ->
   retired <- newIORef False
   let program = Program {runtime, backend, clientExecutable = executable, available,
         settings = options, duration, token, directory, errorFile, acceptedFile,
-        fifo, writer, watch, daemon, candidate, successor, generation, rewritten, observers,
+        fifo, writer, watch, daemon, candidate, successor, generation, began, observers,
         released, files, created, group, processId, eventWaiter, lossWaiters, ended, exitResult, buffers,
         creations, mutations, gate, closed, retired}
       prepare = operational $ do
@@ -411,9 +411,12 @@ launch program options = do
     C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)
   -- A hook of the creation can have split the window. tmux passes a size on to
   -- a terminal at most every 250 ms, so wait until the program's is right.
-  let full = Ascii.pack (show program.settings.columns <> "x" <> show program.settings.rows)
-  settled <- if state.size == full then pure state else threadDelay 250000 >> readState program
-  writeIORef program.rewritten settled.rewrites
+  -- Borders and scrollbars take their cells from it. A server whose
+  -- history-limit was 0 made a pane that keeps none under any later limit.
+  let configured = (program.settings.columns, program.settings.rows)
+  settled <- if state.size == configured then pure state else readState program
+  when (settled.size /= state.size) (threadDelay 250000)
+  writeIORef program.began (Just settled {retains = state.retains})
   current <- currentGeneration program
   next <- observe program "pane-created" (panePredicate pane)
   writeIORef program.successor (Just next)
@@ -608,22 +611,22 @@ readProgramScreen :: Program -> IO ProgramScreen
 readProgramScreen program = operational $ withMVar program.gate $ \_ -> do
   checkOpen program Cap.RenderedScreen
   (_, pane) <- identities program
+  start <- readIORef program.began >>= maybe (throwIO ProgramCleanupIncomplete) pure
   buffer <- ("libtmux-haskell-" <>) . hexToken <$> Entropy.freshToken32
   bracket (mask_ $ do
     modifyIORef' program.buffers (buffer :)
     newPrivateFile program "screen")
     (removePrivateFile program) $ \path -> do
       partial <- transfer program False (C.ProgramCapture pane buffer program.settings.historyLines
-        program.settings.columns program.settings.rows)
+        (min program.settings.columns (fst start.size)) (min program.settings.rows (snd start.size)))
       _ <- mutation program (C.ProgramSave buffer (Ascii.pack path))
       size <- withBinaryFile path ReadMode hFileSize
       screenBytes <- readBoundedFile path program.settings.outputLimit
       state <- readState program
       deleteBuffer program buffer
       ensureGeneration program
-      rewritten <- readIORef program.rewritten
       pure ProgramScreen {screenBytes, omittedBytes = max 0 (size - toInteger (Bytes.length screenBytes)),
-        historyTruncated = partial || state.collected > 0 || state.rewrites /= rewritten}
+        historyTruncated = partial || not start.retains || state.collected > 0 || state.rewrites /= start.rewrites}
 
 -- | Observe the real process exit after tmux's last read of the pane's terminal, which can miss the
 -- end of the output. A process that the program left behind can keep that terminal busy: the exit is
@@ -738,7 +741,7 @@ exitReport program = do
       loss reason = Left reason <$ tryPutTMVar program.exitResult (Left reason)
   exited `orElse` replaced `orElse` lost
 
-data PaneState = PaneState {pid :: !(Maybe Integer), dead :: !Bool, status :: !(Maybe Int), signal :: !ByteString, collected, rewrites :: !Integer, size :: !ByteString}
+data PaneState = PaneState {pid :: !(Maybe Integer), dead :: !Bool, status :: !(Maybe Int), signal :: !ByteString, collected, rewrites :: !Integer, retains :: !Bool, size :: !(Int, Int)}
 
 readState :: Program -> IO PaneState
 readState program = do
@@ -748,13 +751,14 @@ readState program = do
     (\remaining -> remaining >>= \left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle
       program.clientExecutable R.ScalarRead) pure
   case Ascii.split ':' bytes of
-    [pid, dead, status, signal, collections, generations, tty, size] | tty == "0" -> lose program "pane process generation changed"
+    [pid, dead, status, signal, collections, generations, limit, tty, size] | tty == "0" -> lose program "pane process generation changed"
       -- tmux 3.8 prints no pid for an exited pane or a program without a terminal. An emptied pane has no tty from 3.8a.
       | Bytes.null pid || maybe False (\value -> value > 0 && value <= toInteger (maxBound @CInt)) (number pid)
-      , Just collected <- number collections, Just rewrites <- number generations, dead == "0" || dead == "1"
+      , Just collected <- number collections, Just rewrites <- number generations, Just retained <- number limit
+      , Just [width, height] <- mapM number (Ascii.split 'x' size), dead == "0" || dead == "1"
       , Bytes.null status || maybe False (<= 255) (number status)
       , Bytes.all (\byte -> byte >= 65 && byte <= 90 || byte >= 48 && byte <= 57) signal ->
-          pure (PaneState (number pid) (dead == "1") (fromInteger <$> number status) signal collected rewrites size)
+          pure (PaneState (number pid) (dead == "1") (fromInteger <$> number status) signal collected rewrites (retained > 0) (fromInteger width, fromInteger height))
     _ -> throwIO (ProgramObservationLost "invalid pane state")
 
 stopGroup :: Program -> IO ()

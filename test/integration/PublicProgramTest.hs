@@ -593,6 +593,17 @@ applications = testGroup "enabled application operations"
         -- tmux drops a tenth of a full history at once, so its size is below
         -- the limit again while the first rows are gone.
         started (\program -> mapM (seen program) ["90", "200"]) >>= (@?= [("90", True, False), ("200", False, True)])
+        -- A pane made under a history-limit of 0 keeps no history at any later limit.
+        -- Below a border the library reads the pane again once it has set the limit.
+        bracket_ (configured fixture ["set-option", "-g", "history-limit", "0"]) (configured fixture ["set-option", "-gu", "history-limit"]) $
+          forM_ ["off", "top"] $ \border ->
+            bracket_ (configured fixture ["set-option", "-wg", "pane-border-status", border]) (configured fixture ["set-option", "-wgu", "pane-border-status"]) $
+              started (\program -> mapM (seen program) ["30"]) >>= (@?= (border :: String, [("30", False, True)])) . (border,)
+        -- One row has left the screen, and tmux has not dropped any from the history.
+        forM_ [("23", False), ("24", True)] $ \(count, truncated) -> do
+          ended <- kept server (options "/bin/sh" ["-c", "seq " <> count <> "; printf 'the end'; IFS= read -r line"])
+            {Program.historyLines = 0} "the end"
+          (count, ended.programOutput.historyTruncated) @?= (count, truncated)
         started (\program -> mapM (seen program) ["30", "alternate", "main"])
           >>= (@?= [("30", True, False), ("alternate", False, True), ("main", True, False)])
         forM_ [("a narrower window", \session -> sized session "40" >> sized session "80"),
@@ -617,6 +628,26 @@ applications = testGroup "enabled application operations"
           () <$ shown program "after refusals"
         (code, buffers, errors) <- Fixture.command fixture ["list-buffers", "-F", "#{buffer_name}"]
         (code, buffers, errors) @?= (ExitSuccess, "", "")
+        borrowedOnly server
+  , testCase "a program beside pane borders or a scrollbar is read at the size that tmux gives its pane" $
+      withServer $ \fixture server -> forM_ [("pane-border-status", "top", "23 80", True), ("pane-border-status", "bottom", "23 80", False),
+          ("pane-scrollbars", "on", "24 79", False)] $ \(name, value, size, split) ->
+        bracket_ (configured fixture ["set-option", "-wg", name, value]) (configured fixture ["set-option", "-wgu", name]) $
+          bracket_ (if split then configured fixture ["set-hook", "-g", "after-new-session", "split-window -h /bin/cat -"] else pure ())
+            (configured fixture ["set-hook", "-gu", "after-new-session"]) $ do
+              Tmux.withProgram server (options "/bin/sh" ["-c", "stty size; IFS= read -r line; exit 7"]) $ \program -> do
+                screen <- shown program size
+                length (Bytes.lines screen.screenBytes) @?= read (takeWhile (/= ' ') (Bytes.unpack size))
+                Program.sendProgramInput program "\n"
+                Program.waitProgram program >>= (@?= Program.ProgramExited 7)
+                () <$ shown program size
+              withoutOthers fixture server
+  , testCase "a hook that holds the last removal command back does not keep the pane" $
+      withServer $ \fixture server -> do
+        -- The hook runs after the first display-message of the command.
+        flip finally (configured fixture ["set-hook", "-gu", "after-display-message"]) $
+          Tmux.withProgram server (options "/bin/cat" ["-"]) {Program.commandTimeout = 0.5} $ \_ ->
+            configured fixture ["set-hook", "-g", "after-display-message", "run-shell 'sleep 1'"]
         borrowedOnly server
   , testCase "a program that ignores SIGHUP and closed its terminal is read, then ended by terminateProgram or its scope" $
       withServer $ \fixture server -> forM_ [True, False] $ \explicit -> do
