@@ -566,7 +566,7 @@ applications = testGroup "enabled application operations"
         entered <- newEmptyTMVarIO
         try @Program.ProgramError (Tmux.withProgram server
           (options "/bin/sh" ["-c", "trap '' HUP TERM; exec /bin/cat -"])
-            {Program.executionTimeout = Just 0.5} $ \program ->
+            {Program.executionTimeout = Just 2} $ \program ->
               atomically (putTMVar entered ()) >> Program.waitProgram program) >>= \case
           Left Program.ProgramTimedOut -> pure ()
           other -> assertFailure ("owning timeout became " <> show other)
