@@ -873,7 +873,9 @@ decodeProgramReply :: Bool -> Frame.Nonce -> Maybe Int -> ByteString -> ByteStri
 decodeProgramReply guarded nonce exit output errors
   | Bytes.length output > 1048576 || Bytes.length errors > 1048576 = Left ReplyTooLarge
   | otherwise = case exit of
-      Just 0 | Bytes.null errors && applied && (not guarded || claimed) -> Right (if Frame.scalarFormat nonce "partial" `elem` outputLines then AppliedPartly else Applied)
+      -- A hook that works resets tmux's exit code after another one failed.
+      Just 0 | applied && (not guarded || claimed) -> Right (if not (Bytes.null errors) then AppliedWithErrors diagnostic
+        else if Frame.scalarFormat nonce "partial" `elem` outputLines then AppliedPartly else Applied)
       Just 1 | applied || guarded && claimed -> Right (AppliedWithErrors diagnostic)
       Just 1 -> Right (Rejected diagnostic)
       _ -> Left UnexpectedReply

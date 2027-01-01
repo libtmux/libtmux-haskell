@@ -1065,6 +1065,16 @@ applications = testGroup "enabled application operations"
                 (hook, length after - length before) @?= (hook, kept')
               Right _ -> assertFailure "a failing hook was hidden"
             withoutOthers fixture server
+        -- The second hook works, and tmux's client then exits with 0.
+        Tmux.withServer (config fixture) $ \server ->
+          forM_ ["after-set-option", "after-capture-pane"] $ \event -> do
+            failed <- bracket_ (configured fixture ["set-hook", "-g", event <> "[0]", "select-window -t missing"] >> configured fixture ["set-hook", "-g", event <> "[1]", "run-shell true"])
+              (configured fixture ["set-hook", "-gu", event]) $
+              try (Tmux.runProgram server (options "/bin/true" []))
+            case failed of
+              Left (Tmux.MutationAppliedWithErrors message) -> (event, Bytes.takeWhile (/= '\n') message) @?= (event, "can't find window: missing")
+              outcome -> assertFailure (event <> " became " <> show outcome)
+            borrowedOnly server
   , testCase "daemon replacement preserves the new daemon and settles the original group" $
       Fixture.withFixture $ \fixture -> Fixture.withFixture $ \replacement -> do
         let inputFile = fixture.directory </> "daemon-loss-input"
