@@ -46,7 +46,8 @@ libraries). See the
 
 - CI runs on Linux x86_64 with GHC 9.14.2 (`-N1` and `-N2`) and checks full
   workspace compilation plus `specs` and `unit` on GHC 9.12.2 (`base >=4.21`).
-  Linux aarch64 is supported by `cbits/guardian.c` and verified locally.
+  Linux aarch64 is supported by `cbits/guardian.c` and verified locally; CI
+  runs `ubuntu-24.04` x86_64 only. Windows (ConPTY) and macOS are unsupported.
 - CI tests tmux 3.3a (minimum) and 3.8 (newest tested). Releases newer than
   3.8 are admitted using the latest catalogued table, not yet run in CI.
 - Exercises owned fixtures, scalar framing, socket pins, public capture and

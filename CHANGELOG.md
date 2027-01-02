@@ -5,9 +5,13 @@
 ### Added
 
 - List the shared `program-argv`, `program-owned` and `pane-exit-event` claims
-  in `capabilities.json` and `capabilityManifest`. Each starts at tmux 3.8 and
-  names `CapabilityUnavailable`, which `withProgram` and `runProgram` raise
-  below that release. ([#41], [#132])
+  in `capabilities.json` and `capabilityManifest`. Each starts at tmux 3.8,
+  names `CapabilityUnavailable` (raised below 3.8), and states the Linux 6.9,
+  procfs and Bash host requirements with `ProgramHostUnsupported` and
+  `ProgramBootstrapUnavailable` in its summary. ([#41], [#132])
+- Add the minimal `examples/run-program` example showing a `Cap.supports` gate
+  and single `runProgram` call, displayed at the start of `docs/programs.md`.
+  ([#132])
 - Add `docs/capabilities-haskell.json` (`libtmux-haskell.capabilities/1`,
   checked byte for byte against `haskellCapabilityManifest`), document the
   capability registry in a table in `docs/capabilities.md`, add an entry-point
