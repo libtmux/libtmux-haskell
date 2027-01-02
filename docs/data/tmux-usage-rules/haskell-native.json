@@ -12,7 +12,7 @@
     "cbits/process.h": "f4237c7427c70b7b756246f96ae5ebc407422ac7799be9034dd877b1195e18d8",
     "internal/LibTmux/Internal/Budget.hs": "b9d5e202feac125b518f22bb200d695c11afde8c8e0f93eb7043a8076570ba91",
     "internal/LibTmux/Internal/Buffer.hs": "9edccf9adfbf4edd3bba9ac235a99aefad4a1ebd89a3615ac05db3c5ed65ed20",
-    "internal/LibTmux/Internal/Capabilities.hs": "08b0dce1ac200c2a1bd201099be953f46452f5b433dd48c79f2fd87f9857482f",
+    "internal/LibTmux/Internal/Capabilities.hs": "fc231c2fbb3293a90cbfde5db07af4cb3a34bbf77b6d7cc86fd99a56c27d1581",
     "internal/LibTmux/Internal/Capture.hs": "f57a663039cd0154e728d293322534954e96434a961be89ed032f7bbc1395c9c",
     "internal/LibTmux/Internal/Command.hs": "80921d79a36e214bc496d41c162516e3d15b8fd68068f320a811f79436ea45c9",
     "internal/LibTmux/Internal/Control.hs": "1dd6f69778dd629c69d46df3787418abf6c131db114667ff4f5ee416be362dae",

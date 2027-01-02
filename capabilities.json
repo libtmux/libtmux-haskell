@@ -6,7 +6,7 @@
     {
       "id": "program-argv",
       "name": "Literal program arguments",
-      "summary": "Start a program from an executable and literal arguments, a lone executable included, with no shell reading them.",
+      "summary": "Start a program from an executable and literal arguments, a lone executable included, with no shell reading them. Requires tmux 3.8, local Linux 6.9 process-group pidfds (LibTmux.Program.ProgramHostUnsupported), procfs, and Bash (LibTmux.Program.ProgramBootstrapUnavailable).",
       "since": "3.8",
       "handling": "refuse",
       "error": "LibTmux.Capabilities.CapabilityUnavailable",
@@ -16,7 +16,7 @@
     {
       "id": "program-owned",
       "name": "Owned programs",
-      "summary": "Run a program in a session the call creates, wait for its exit status or signal, read a bounded screen, end it on request and remove only what the call created.",
+      "summary": "Run a program in a session the call creates, wait for its exit status or signal, read a bounded screen, end it on request and remove only what the call created. Requires tmux 3.8, local Linux 6.9 process-group pidfds (LibTmux.Program.ProgramHostUnsupported), procfs, and Bash (LibTmux.Program.ProgramBootstrapUnavailable).",
       "since": "3.8",
       "handling": "refuse",
       "error": "LibTmux.Capabilities.CapabilityUnavailable",
@@ -26,7 +26,7 @@
     {
       "id": "pane-exit-event",
       "name": "Pane exit events",
-      "summary": "Wait for an owned program's pane to exit through an event waiter armed before the program starts, with no timer and no hook.",
+      "summary": "Wait for an owned program's pane to exit through an event waiter armed before the program starts, with no timer and no hook. Requires an owned program started on tmux 3.8 with local Linux 6.9 process-group pidfds, procfs, and Bash.",
       "since": "3.8",
       "handling": "refuse",
       "error": "LibTmux.Capabilities.CapabilityUnavailable",

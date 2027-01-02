@@ -87,16 +87,16 @@ data SharedClaim = SharedClaim
 sharedClaims :: [SharedClaim]
 sharedClaims =
   [ claimed "program-argv" "Literal program arguments"
-      "Start a program from an executable and literal arguments, a lone executable included, with no shell reading them."
+      "Start a program from an executable and literal arguments, a lone executable included, with no shell reading them. Requires tmux 3.8, local Linux 6.9 process-group pidfds (LibTmux.Program.ProgramHostUnsupported), procfs, and Bash (LibTmux.Program.ProgramBootstrapUnavailable)."
       ManagedPrograms []
       ["LibTmux.Program.programOptions", "LibTmux.Server.withProgram", "LibTmux.Server.runProgram"]
       [("new-session", [])]
   , gated "program-owned" "Owned programs"
-      "Run a program in a session the call creates, wait for its exit status or signal, read a bounded screen, end it on request and remove only what the call created."
+      "Run a program in a session the call creates, wait for its exit status or signal, read a bounded screen, end it on request and remove only what the call created. Requires tmux 3.8, local Linux 6.9 process-group pidfds (LibTmux.Program.ProgramHostUnsupported), procfs, and Bash (LibTmux.Program.ProgramBootstrapUnavailable)."
       ManagedPrograms [ProgramInput, RenderedScreen, ProgramExitEvents]
       [("wait-for", ["-E", "-F", "-l", "-w"])]
   , gated "pane-exit-event" "Pane exit events"
-      "Wait for an owned program's pane to exit through an event waiter armed before the program starts, with no timer and no hook."
+      "Wait for an owned program's pane to exit through an event waiter armed before the program starts, with no timer and no hook. Requires an owned program started on tmux 3.8 with local Linux 6.9 process-group pidfds, procfs, and Bash."
       ProgramExitEvents [] [("wait-for", ["-E", "-F", "-l"])]
   ]
   where
