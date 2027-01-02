@@ -170,11 +170,19 @@ applications = testGroup "enabled application operations"
         let path = fixture.directory </> "fake-environ"
             past = Bytes.intercalate "\0" ["PAD=" <> Bytes.replicate 70000 'x', "LIBTMUX_TEST_TOKEN=found", ""]
             straddle = Bytes.intercalate "\0" ["PAD=" <> Bytes.replicate 65528 'x', "LIBTMUX_SPLIT=ok", ""]
+            cap = 1048576
+            token = "LIBTMUX_AT_LIMIT=1"
+            atLimitNoNul = "PAD=" <> Bytes.replicate (cap - 4 - Bytes.length token - 1) 'x' <> "\0" <> token <> "EXTRA"
+            pastLimit = Bytes.intercalate "\0" ["PAD=" <> Bytes.replicate cap 'x', token, ""]
         Bytes.writeFile path past
         Native.scanEnviron path "LIBTMUX_TEST_TOKEN=found" >>= (@?= True)
         Native.scanEnviron path "LIBTMUX_TEST_TOKEN=missing" >>= (@?= False)
         Bytes.writeFile path straddle
         Native.scanEnviron path "LIBTMUX_SPLIT=ok" >>= (@?= True)
+        Bytes.writeFile path atLimitNoNul
+        Native.scanEnviron path token >>= (@?= False)
+        Bytes.writeFile path pastLimit
+        Native.scanEnviron path token >>= (@?= False)
   , testCase "fast exit, zero arguments, normal 137 and a real signal remain distinct" $
       withServer $ \_ server -> do
         forM_ [1 :: Int .. 3] $ \_ -> do

@@ -29,7 +29,7 @@
     "internal/LibTmux/Internal/Process.hs": "a1d353d710e5327d7f7cf98b19d348863bc47f3f94b203881318399d8f594448",
     "internal/LibTmux/Internal/Process/Backend.hs": "33a0848c0adbccab0289c989778cd183e843a6abced7483bc2f90068a1e6fe4c",
     "internal/LibTmux/Internal/Process/Guardian.hs": "570b147c539b09f6d6428450adacfeaee1a5782ab2c7a0feb1b05fdd4dff654d",
-    "internal/LibTmux/Internal/Process/Native.hs": "69ff16e6006f26e0ab601c3d1a8ada9e31a2e8fc83f49f665692eae6e73a6f52",
+    "internal/LibTmux/Internal/Process/Native.hs": "dee274aa8d3ac68e346139b939270ae0ebe110a8b93f4bc6ba828162abffb5a6",
     "internal/LibTmux/Internal/Program.hs": "dd48bda27cec3ef3adde2207f567ac885a81564b397dcf98daae7731aa7be083",
     "internal/LibTmux/Internal/Query.hs": "226e2ab2eef6abdcf610264fbd77e8052368459dab2d3b0c670162d5f88cbf16",
     "internal/LibTmux/Internal/Record.hs": "40b992d2a1aa1b35f10a31eb762a45139ee570ef4077cefaeb51f326ae414949",

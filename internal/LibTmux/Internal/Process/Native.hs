@@ -95,7 +95,7 @@ scanEnviron path entry = withBinaryFile path ReadMode (loop Bytes.empty 0)
     maxBytes = 1048576 :: Int
     chunkSize = 65536 :: Int
     loop carry total file
-      | total >= maxBytes = pure (carry == entry)
+      | total >= maxBytes = pure False
       | otherwise = do
           chunk <- Bytes.hGet file (min chunkSize (maxBytes - total))
           if Bytes.null chunk
