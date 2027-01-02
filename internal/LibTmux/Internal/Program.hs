@@ -398,7 +398,11 @@ launch program options = do
   state <- readState program
   pid <- maybe (throwIO (ProgramObservationLost "bootstrap exited before ownership acquisition")) pure state.pid
   writeIORef program.processId (Just pid)
-  mask $ \restore -> bracketOnError (N.openGroup (fromInteger pid)) N.close $ \fd -> do
+  let openCandidate = N.openGroup (fromInteger pid) `catch` \(problem :: IOException) ->
+        if isDoesNotExistError problem
+          then lose program "bootstrap exited before ownership acquisition"
+          else throwIO problem
+  mask $ \restore -> bracketOnError openCandidate N.close $ \fd -> do
     owned <- restore (timeout program.duration (N.environmentShows fd pid ("LIBTMUX_PROGRAM_TOKEN=" <> program.token)))
     unless (owned == Just True)
       (throwIO (ProgramObservationLost "pane process is outside the local owned bootstrap"))
@@ -567,8 +571,12 @@ transfer program live action = mask $ \restore -> do
   unless (previous.clientName `elem` next.beside) $
     releaseObserver program (PendingObserver next.ticket next.lease) >> lose program "pane process generation changed"
   atomically (writeTVar program.generation (Just next))
-  partial <- restore (mutation program (C.ProgramGuarded identity previous.clientName live action) <* closePending program given)
-    `onException` releaseObserver program given
+  let guardedCall = restore (mutation program (C.ProgramGuarded identity previous.clientName live action) <* closePending program given)
+        `onException` releaseObserver program given
+  partial <- catchNoPropagate guardedCall $ \failure@(ExceptionWithContext _ (problem :: SomeException)) ->
+    case fromException problem of
+      Just (MutationAppliedWithErrors _) -> restore (ensureGeneration program) >> rethrowIO failure
+      _ -> rethrowIO failure
   partial <$ restore (ensureGeneration program)
 
 closeObserver :: Program -> Observer -> IO ()
@@ -609,6 +617,9 @@ sendProgramInput program bytes = operational $ withMVar program.gate $ \_ -> do
 readProgramScreen :: Program -> IO ProgramScreen
 readProgramScreen program = operational $ withMVar program.gate $ \_ -> do
   checkOpen program Cap.RenderedScreen
+  atomically (tryReadTMVar program.exitResult) >>= \case
+    Just (Left reason) -> throwIO (ProgramObservationLost reason)
+    _ -> pure ()
   (_, pane) <- identities program
   start <- readIORef program.began >>= maybe (throwIO ProgramCleanupIncomplete) pure
   buffer <- ("libtmux-haskell-" <>) . hexToken <$> Entropy.freshToken32
@@ -785,6 +796,8 @@ settleLoss program reason = readTVar program.known >>= void . tryPutTMVar progra
 
 data PaneState = PaneState {pid :: !(Maybe Integer), dead :: !Bool, status :: !(Maybe Int), signal :: !ByteString, collected, rewrites :: !Integer, retains, piped :: !Bool, size :: !(Int, Int)}
 
+-- Defense-in-depth backstop behind the @wait-for -E pane-created@ witness:
+-- tmux 3.8a+ clears @pane_tty@ (printed as @"0"@) on @respawn-pane -k -E@.
 readState :: Program -> IO PaneState
 readState program = do
   handle <- requireBackend program
@@ -904,15 +917,45 @@ daemonExited :: Program -> IO Bool
 daemonExited program = readIORef program.daemon >>= maybe (pure False) N.pidReady
 
 -- tmux refuses a removal whose guard it stopped reading, so a refused one is
--- tried again.
+-- tried again. A pane verified externally replaced or emptied is left alone
+-- so cleanup finishes without retaining an unretriable recovery.
 removePane :: Program -> ByteString -> Int -> Id.PaneId -> IO ()
 removePane program own attempts pane = do
   previous <- currentGeneration program
   catchNoPropagate
     (void (mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane own))))
-    (\failure -> panePresent program pane >>= \remaining -> when remaining $
-      if attempts > 1 then threadDelay 20000 >> removePane program own (attempts - 1) pane
-        else rethrowIO (failure :: ExceptionWithContext SomeException))
+    (\failure@(ExceptionWithContext _ (problem :: SomeException)) -> do
+      remaining <- panePresent program pane
+      when remaining $ do
+        replaced <- case (fromException @TmuxException problem, fromException @R.ReadError problem) of
+          (Just (MutationAppliedWithErrors diagnostic), _) -> paneReplaced program pane own previous.clientName diagnostic
+          (_, Just (R.InvalidCommandReply C.UnexpectedReply)) -> paneReplaced program pane own previous.clientName ""
+          (Just (OperationFailed inner), _) | Just (R.InvalidCommandReply C.UnexpectedReply) <- fromException inner ->
+            paneReplaced program pane own previous.clientName ""
+          _ -> pure False
+        unless replaced $
+          if attempts > 1 then threadDelay 20000 >> removePane program own (attempts - 1) pane
+            else rethrowIO failure)
+
+-- True only when this pane is verified externally replaced or emptied: either
+-- our armed pane-created waiter fired (same-command or -k -E respawn), or an
+-- intact list-panes row confirms pane_start_command no longer matches own.
+paneReplaced :: Program -> Id.PaneId -> ByteString -> ByteString -> ByteString -> IO Bool
+paneReplaced program pane own client diagnostic
+  | ("waiter " <> client <> " not found") `Bytes.isInfixOf` diagnostic || Bytes.null diagnostic = do
+      registered <- inspectNative program ["wait-for", "-E", "-l", "pane-created"]
+      if client `notElem` Ascii.lines registered.output then pure True else ownMismatch
+  | otherwise = ownMismatch
+  where
+    ownMismatch = do
+      mark <- hexToken <$> Entropy.freshToken32
+      let start = mark <> ":"
+          target = Utf8.encodeUtf8 (Id.renderPaneId pane)
+          rowAnswer line = case Ascii.split ':' <$> (Bytes.stripPrefix start line >>= Bytes.stripSuffix (":" <> mark)) of
+            Just [found, answer] | found == target && answer `elem` ["0", "1"] -> Just (answer == "1")
+            _ -> Nothing
+      listed <- inspectNativeAny program ["list-panes", "-a", "-F", start <> "#{pane_id}:" <> own <> ":#{l:" <> mark <> "}"]
+      pure (listed.exit == Just (N.Exited 0) && any (== Just False) (map rowAnswer (Ascii.lines listed.output)))
 
 panePresent :: Program -> Id.PaneId -> IO Bool
 panePresent program pane = do

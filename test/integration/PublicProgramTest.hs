@@ -4,7 +4,7 @@ import Control.Concurrent (forkIO, getNumCapabilities, setNumCapabilities, threa
 import Control.Concurrent.Async (asyncThreadId, forConcurrently, race_, wait, withAsync, withAsyncOn)
 import Control.Concurrent.STM
 import Control.Exception
-import Control.Monad (filterM, forM, forM_, forever)
+import Control.Monad (filterM, forM, forM_, forever, when)
 import Data.ByteString.Char8 qualified as Bytes
 import Data.ByteString.Lazy qualified as Lazy
 import Data.List (group, nub)
@@ -342,11 +342,8 @@ applications = testGroup "enabled application operations"
               later <- mapM ($ program) [Program.waitProgram, Program.terminateProgram]
               (change, first : later) @?= (change, [ended, ended, ended])
           case closed of
-            Right () -> pure ()
-            -- The new process is the other client's, so closing keeps its pane.
-            Left (ExceptionWithContext context _) | length change > 1, [recovery] <- Program.programRecoveries context -> do
+            Right () -> when (length change > 1) $
               ownSession server >>= \session -> configured fixture ["kill-session", "-t", session]
-              Program.resumeProgramCleanup recovery
             Left failure -> rethrowIO failure
         borrowedOnly server
   , testCase "strict cwd and failed exec differ from application exit 127" $
@@ -457,7 +454,7 @@ applications = testGroup "enabled application operations"
         forM_ ["window-renamed", "pane-died", "window-layout-changed", "pane-created"] $ \event ->
           forM_ [("running", options "/bin/cat" ["-"], const (pure ())), ("ended", options "/bin/sh" ["-c", "exit 5"], paneDied fixture)] $ \(state, settings, before) -> do
             answer <- replaced event settings before
-            (event, state :: String, answer) @?= (event, state, (True, True, [True], ["1 42"]))
+            (event, state :: String, answer) @?= (event, state, (True, True, [], ["1 42"]))
   , testCase "a pane removed after terminateProgram leaves its outcome in place" $
       withServer $ \fixture server -> do
         let wrong = \case answers@(Just (Right (Program.ProgramSignalled _)) : _) -> not (same answers); _ -> True
@@ -539,7 +536,7 @@ applications = testGroup "enabled application operations"
             outcome <- bracket_ (configured fixture ["set-hook", "-g", "after-list-panes", "display-message -p -t " <> last others <> " '" <> line <> "'"])
               (configured fixture ["set-hook", "-gu", "after-list-panes"]) unreported
             left <- map fst <$> paneRows fixture
-            (remain, line, raised outcome, left) @?= (remain, line, (Just ThreadKilled, if line == forged then 1 else 0), others)
+            (remain, line, raised outcome, left) @?= (remain, line, (Just ThreadKilled, 0), others)
             either (\(ExceptionWithContext context _) -> mapM_ Program.resumeProgramCleanup (Program.programRecoveries context)) pure outcome
           configured fixture ["kill-pane", "-t", last others]
           -- A hook's pane that quotes the program's command is not the program's.
@@ -700,17 +697,13 @@ applications = testGroup "enabled application operations"
             let refused = case refusal of Left _ -> True; Right () -> False
             atomically (putTMVar observed (refused, received))
           case outcome of
-            Left (ExceptionWithContext context _) -> do
-              recovery <- case Program.programRecoveries context of
-                [value] -> pure value
-                _ -> fail "stale cleanup lost its recovery owner"
+            Right () -> do
               session <- bounded (atomically (readTMVar selected))
               configured fixture ["has-session", "-t", session]
               (code, dead, errors) <- Fixture.command fixture ["display-message", "-p", "-t", session <> ":", "#{pane_dead}"]
               (code, dead, errors) @?= (ExitSuccess, "1\n", "")
               configured fixture ["kill-session", "-t", session]
-              Program.resumeProgramCleanup recovery
-            Right () -> assertFailure "stale cleanup removed the replacement"
+            Left failure -> rethrowIO failure
           (refused, received) <- bounded (atomically (readTMVar observed))
           assertBool "stale input was accepted" refused
           received @?= ""
@@ -912,11 +905,8 @@ applications = testGroup "enabled application operations"
               if replace then case result of
                 Left (ExceptionWithContext context _) -> do
                   Directory.doesFileExist marker >>= (@?= False)
-                  recoveries <- case Program.programRecoveries context of
-                    [] -> assertFailure "replacement refusal lost cleanup ownership" >> fail "unreachable"
-                    values -> pure values
-                  flip finally (configured fixture ["kill-session", "-t", session]
-                    >> mapM_ Program.resumeProgramCleanup recoveries) $ do
+                  length (Program.programRecoveries context) @?= 0
+                  flip finally (configured fixture ["kill-session", "-t", session]) $ do
                       forM_ [("remain-on-exit", "off\n"), ("remain-on-exit-format", "replacement-format\n")] $ \(key, expected) -> do
                         (optionCode, value, optionErrors) <- Fixture.command fixture ["show-options", "-p", "-v", "-t", session <> ":", key]
                         (optionCode, value, optionErrors) @?= (ExitSuccess, expected, "")
@@ -1154,17 +1144,122 @@ applications = testGroup "enabled application operations"
                       other -> assertFailure ("daemon loss became " <> show other)
         (afterCode, afterPid, afterErrors) <- Fixture.command rebound ["display-message", "-p", "#{pane_pid}"]
         (afterCode, afterPid, afterErrors) @?= (ExitSuccess, beforePid, "")
+  , testCase "closing and slow-hook reads after respawn finish cleanly with sticky loss" $
+      withServer $ \fixture server -> do
+        -- Finding 1: external respawn/empty closes with 0 recoveries and leaves the replacement.
+        forM_
+          [ ("dead", ["exec /bin/sh -c 'echo theirs; exit 42'"])
+          , ("live", ["/bin/sleep", "30"])
+          , ("empty", ["-E"])
+          ] $ \(label, extra) -> do
+            selected <- newEmptyTMVarIO
+            closed <- tryWithContext @SomeException $
+              Tmux.withProgram server (options "/bin/cat" ["-"]) {Program.commandTimeout = 5} $ \_ -> do
+                session <- ownSession server
+                atomically (putTMVar selected session)
+                configured fixture (["respawn-pane", "-k", "-t", session <> ":"] <> extra)
+                threadDelay 100000
+            case closed of
+              Right () -> pure ()
+              Left (ExceptionWithContext context problem) ->
+                assertFailure (label <> " close failed (recoveries=" <> show (length (Program.programRecoveries context)) <> "): " <> displayException problem)
+            session <- atomically (readTMVar selected)
+            (present, _, _) <- Fixture.command fixture ["has-session", "-t", session]
+            (label :: String, present) @?= (label, ExitSuccess)
+            configured fixture ["kill-session", "-t", session]
+            borrowedOnly server
+        -- Finding 1 (same command): closing after same-command respawn leaves replacement untouched.
+        do
+          selected <- newEmptyTMVarIO
+          closed <- tryWithContext @SomeException $
+            Tmux.withProgram server (options "/bin/cat" ["-"]) {Program.commandTimeout = 5} $ \_ -> do
+              session <- ownSession server
+              atomically (putTMVar selected session)
+              configured fixture ["respawn-pane", "-k", "-t", session <> ":"]
+              threadDelay 100000
+          case closed of
+            Right () -> pure ()
+            Left (ExceptionWithContext context problem) ->
+              assertFailure ("same-command close failed (recoveries=" <> show (length (Program.programRecoveries context)) <> "): " <> displayException problem)
+          session <- atomically (readTMVar selected)
+          (present, _, _) <- Fixture.command fixture ["has-session", "-t", session]
+          present @?= ExitSuccess
+          configured fixture ["kill-session", "-t", session]
+          borrowedOnly server
+        -- Finding 2a: live or same-command respawn during slow after-display-message raises sticky ProgramObservationLost.
+        forM_ [("live", ["/bin/sleep", "30"]), ("same", [])] $ \(label, extra) -> do
+          selected <- newEmptyTMVarIO
+          closed <- tryWithContext @SomeException $
+            Tmux.withProgram server (options "/bin/cat" ["-"]) {Program.commandTimeout = 5} $ \program -> do
+              session <- ownSession server
+              atomically (putTMVar selected session)
+              bracket_
+                (configured fixture ["set-hook", "-g", "after-display-message", "run-shell 'sleep 0.6'"])
+                (configured fixture ["set-hook", "-gu", "after-display-message"]) $
+                withAsync (threadDelay 150000 >> configured fixture (["respawn-pane", "-k", "-t", session <> ":"] <> extra)) $ \respawner -> do
+                  r1 <- try @Program.ProgramError (Program.readProgramScreen program)
+                  wait respawner
+                  r2 <- try @Program.ProgramError (Program.readProgramScreen program)
+                  w <- try @Program.ProgramError (Program.waitProgram program)
+                  t <- try @Program.ProgramError (Program.terminateProgram program)
+                  let isLost = \case Left (Program.ProgramObservationLost _) -> True; _ -> False
+                  (label :: String, isLost r1, isLost r2, isLost w, isLost t) @?= (label, True, True, True, True)
+          case closed of
+            Right () -> pure ()
+            Left (ExceptionWithContext context problem) ->
+              assertFailure (label <> " post-display close failed (recoveries=" <> show (length (Program.programRecoveries context)) <> "): " <> displayException problem)
+          session <- atomically (readTMVar selected)
+          (present, _, _) <- Fixture.command fixture ["has-session", "-t", session]
+          (label, present) @?= (label, ExitSuccess)
+          configured fixture ["kill-session", "-t", session]
+          borrowedOnly server
+        -- Finding 2b: respawn during startup beside slow after-display-message raises ProgramObservationLost with 0 recoveries.
+        do
+          outcome <- bracket_
+            (configured fixture ["set-hook", "-g", "after-display-message", "run-shell 'sleep 0.6'"])
+            (configured fixture ["set-hook", "-gu", "after-display-message"]) $
+            withAsync (do
+              let findOwn = do
+                    (code, output, _) <- Fixture.command fixture ["list-panes", "-a", "-F", "#{session_name} #{pane_id}"]
+                    case [words (Bytes.unpack row) | code == ExitSuccess, row <- Bytes.lines (Lazy.toStrict output), "libtmux-haskell-program-" `Bytes.isPrefixOf` row] of
+                      [[_, pane]] -> pure pane
+                      _ -> threadDelay 20000 >> findOwn
+              pane <- timeout 5000000 findOwn >>= maybe (assertFailure "startup pane did not appear" >> fail "unreachable") pure
+              threadDelay 100000
+              configured fixture ["respawn-pane", "-k", "-t", pane, "/bin/sleep", "30"]
+              pure pane) $ \respawner -> do
+                res <- tryWithContext @SomeException $
+                  Tmux.withProgram server (options "/bin/cat" ["-"]) {Program.commandTimeout = 5} (const (pure ()))
+                pane <- wait respawner
+                pure (res, pane)
+          case outcome of
+            (Left (ExceptionWithContext context problem), pane) -> do
+              case fromException problem of
+                Just (Program.ProgramObservationLost _) -> pure ()
+                _ -> assertFailure ("startup respawn raised wrong exception: " <> displayException problem)
+              length (Program.programRecoveries context) @?= 0
+              (present, _, _) <- Fixture.command fixture ["has-session", "-t", pane]
+              present @?= ExitSuccess
+              configured fixture ["kill-pane", "-t", pane]
+            (Right (), _) -> assertFailure "startup respawn succeeded"
+          borrowedOnly server
   , testCase "cleanup retains its cause and survives the borrowing Server scope" $
       Fixture.withFixture $ \fixture -> do
+        let wrapper = fixture.directory </> "fail-kill-wrapper"
+            armFile = fixture.directory </> "block-kill"
+            shim = "#!/bin/sh\nif [ -f " <> shellWord armFile <> " ]; then\n  for argument in \"$@\"; do\n    case \"$argument\" in *kill-pane*)\n"
+              <> "      printf 'injected kill failure\\n' >&2; exit 1;;\n    esac\n  done\nfi\nexec " <> shellWord fixture.executable <> " \"$@\"\n"
+        Bytes.writeFile wrapper (Bytes.pack shim)
+        File.setFileMode wrapper 0o700
         selected <- newEmptyTMVarIO
-        outcome <- Tmux.withServer (config fixture) $ \server ->
+        outcome <- Tmux.withServer ((config fixture) {Tmux.executable = Os.fromBytestring (Bytes.pack wrapper)}) $ \server ->
           tryWithContext @SomeException $ Tmux.withProgram server (options "/bin/cat" ["-"]) $ \_ -> do
             snapshot <- Tmux.capture server
             session <- case [value | value <- Tmux.sessions snapshot, value.name /= "fixture"] of
               [value] -> pure (Text.unpack (Tmux.renderSessionId (Tmux.sessionId value.ref)))
               _ -> fail "owned application session was not unique"
             atomically (putTMVar selected session)
-            configured fixture ["respawn-pane", "-k", "-t", session <> ":", "/bin/cat", "-"]
+            Bytes.writeFile armFile "armed"
             throwIO (userError "original program callback")
         case outcome of
           Left (ExceptionWithContext context problem) -> do
@@ -1175,8 +1270,7 @@ applications = testGroup "enabled application operations"
             assertBool "cleanup failure cause was discarded" (isJust (Program.programCleanupFailure recovery))
             before <- Program.inspectProgramCleanup recovery
             before.resourcesRetired @?= False
-            session <- atomically (readTMVar selected)
-            configured fixture ["kill-session", "-t", session]
+            Directory.removeFile armFile
             Program.resumeProgramCleanup recovery
             after <- Program.inspectProgramCleanup recovery
             after @?= Program.ProgramCleanupStatus True True False
@@ -1340,7 +1434,10 @@ terminating fixture server settings before after = do
       mapM_ Program.resumeProgramCleanup (Program.programRecoveries context)
       answered <- atomically (tryReadTMVar answers)
       if isJust answered then pure () else rethrowIO failure
-    Right () -> pure ()
+    Right () ->
+      atomically (tryReadTMVar selected) >>= mapM_ (\session -> do
+        (present, _, _) <- Fixture.command fixture ["has-session", "-t", session]
+        if present == ExitSuccess then configured fixture ["kill-session", "-t", session] else pure ())
   borrowedOnly server
   atomically (readTMVar answers)
 
