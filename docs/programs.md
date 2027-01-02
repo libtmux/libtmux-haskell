@@ -373,6 +373,10 @@ that the pane was started for this program.
 - Any other pane in the program's session (opened, linked or joined by a hook
   or another client) keeps running and keeps that session, named
   `libtmux-haskell-program-*`. Closing does not report it.
+- If another client replaces or empties the program's pane (`respawn-pane -k`
+  or `respawn-pane -k -E`), closing leaves that replacement pane running, stops
+  the library's own waiters, removes private files and descriptors, and returns
+  cleanly without retaining a `ProgramRecovery`.
 - Running `kill-session` on a leftover session ends panes opened in it or
   joined to it; move any pane you want to keep first. Linked windows stay in
   their other session.
@@ -392,7 +396,14 @@ Server hooks still run for the program's session:
   fails `readProgramScreen` and `runProgram`. Output printed by hooks is
   ignored except for `after-display-message`, which fails every library read
   (including start and `capture`) when it fails or prints.
-- **Refused starts** leave nothing of their own behind.
+- **tmux 3.5–3.7c server crash:** stopping a client while a user hook's
+  `run-shell` prints or exits non-zero ends the tmux server (fixed in tmux
+  3.8). This applies to every tmux command whose client is cancelled, killed,
+  or hits a deadline, including `capture` hitting `ServerConfig.captureTimeout`
+  (default 2 s).
+- **Refused starts** leave nothing of their own behind. An exit-1
+  `command-error` hook's raw stdout/stderr is echoed verbatim inside
+  `MutationRejected`, without claiming ownership or touching that pane.
 
 ### Exceptions and recovery
 
@@ -407,7 +418,8 @@ cleanup must be retried:
 - `inspectProgramCleanup` reads local metadata without tmux IO.
 - `resumeProgramCleanup` retries through the retained pin and native Runtime,
   even after the borrowing Server closes. It never relaunches an application or
-  replays input, and leaves external replacements untouched.
+  replays input. Verified externally replaced or emptied panes are left
+  untouched and do not retain a `ProgramRecovery`.
 
 The initial precreation witness conservatively observes respawns throughout the
 daemon until exact pane identity is available. An unrelated respawn during that

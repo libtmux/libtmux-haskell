@@ -121,7 +121,7 @@ data ServerConfig = ServerConfig
   { socketPath :: !PosixPath -- ^ Existing tmux socket, with an absolute trusted path.
   , executable :: !PosixPath -- ^ Executable path or a program resolved once through PATH.
   , pinDirectory :: !PosixPath -- ^ Writable trusted directory on the socket's filesystem.
-  , captureTimeout :: !NominalDiffTime -- ^ Capture and initial version-check deadline in seconds, positive and at most ten.
+  , captureTimeout :: !NominalDiffTime -- ^ Capture and initial version-check deadline in seconds, positive and at most ten. On tmux 3.5 to 3.7c, stopping a client while a user hook's @run-shell@ prints or exits non-zero ends the server; this applies to any timed-out, cancelled or killed client, not only one hook.
   }
   deriving stock (Eq, Show)
 
