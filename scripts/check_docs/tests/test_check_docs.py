@@ -87,6 +87,7 @@ def test_registered_programs_are_valid(root: Path) -> None:
         "query-graph",
         "mutate-graph",
         "create-session",
+        "run-program",
         "managed-program",
         "paste-buffer",
         "resize-geometry",
