@@ -84,6 +84,7 @@ discovered from the environment, use `parseTmuxEnv` or `serverConfigFromEnv`
 | Capture a detached graph | `capture`, `capturePane` |
 | Query with checked cardinality | `runQuery`, `fetch`, `exactlyOne`, `atMostOne` |
 | Wait for output or pane state | `waitForText`, `waitForPane`, `waitForPaneState` |
+| Run an owned program (tmux 3.8+) | `runProgram`, `withProgram` |
 | Mutate options or run commands | `setTypedOption`, `readTypedOption`, `runCommand` |
 | Catch operational failures | `tryTmux` (`TmuxException`, incl. `ControlError`, `ProgramError`, `CapabilityError`) |
 | Unify pure domain errors | `liftDomain` (`DomainError`) |

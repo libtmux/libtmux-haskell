@@ -233,8 +233,11 @@ credentials. That keeps them out of logs, not off the host:
 - Overrides also sit on the command line of the preflight Bash.
 - Linux exposes process arguments in `/proc/<pid>/cmdline` to other local users
   unless procfs is mounted with `hidepid`.
-- `tmux show-messages` records the `new-session` command (argv and environment
-  overrides) after the pane exits.
+- `tmux show-messages` logs every command when fired (once `cfg_finished`),
+  including `new-session` args/env overrides and `send-keys -H` input bytes,
+  and keeps them in the server message buffer afterward
+  ([`cmd-queue.c` L556-L564](https://github.com/tmux/tmux/blob/3.8/cmd-queue.c#L556-L564),
+  [L586-L587](https://github.com/tmux/tmux/blob/3.8/cmd-queue.c#L586-L587)).
 
 Environment names are ASCII shell identifiers. `_`, `SHLVL`, `POSIXLY_CORRECT`,
 `BASH_COMPAT`, `LIBTMUX_PROGRAM_TOKEN` and the `__libtmux_` prefix are reserved.
@@ -273,14 +276,17 @@ and bounded local spool; tmux hook stdout cannot become application output. The
 native capture guard requires the pane's size from the start before allocating
 its buffer. An external resize raises a mutation refusal, reads work again once
 the size is back, and owning cleanup works either way. A refused read or input
-takes nothing from the calls after it. ### Byte, VT and Unicode contract
+takes nothing from the calls after it.
+
+### Byte, VT and Unicode contract
 
 | Surface | Encoding and limits | Notes |
 | --- | --- | --- |
 | `executable`, `arguments`, `environment`, `workingDirectory` | Raw non-NUL `PosixString` bytes (`<= 8192` bytes total, `<= 4096` entries each) | Passed as positional parameters to Bash and straight to `exec`; never UTF-8-decoded or parsed by a shell. |
 | `sendProgramInput` | Raw bytes (`<= 1024` bytes per call, including NUL) | Terminal line discipline and echo apply. Acceptance does not prove consumption. |
-| `readProgramScreen` | `ByteString` from `capture-pane -J` (no `-e`), up to `outputLimit` bytes (1 B to 1 MiB) | ANSI color/attribute escapes are stripped, wrapped lines are joined, trailing empty rows stay, and stdout/stderr share the PTY. Clipping counts exact `omittedBytes` and may split a UTF-8 sequence. |
-| Wide and combining Unicode | Rendered tmux cell-grid UTF-8 | Width, wrapping and rewrap on resize follow tmux's own character-width tables. |
+| `readProgramScreen` | `ByteString` from `capture-pane -J` (no `-e`), up to `outputLimit` bytes (1 B to 1 MiB) | ANSI SGR escapes are stripped, OSC/DCS sequences are consumed by tmux's parser, bare CR overwrites from column 0, wrapped lines are joined, trailing empty rows stay, and stdout/stderr share the PTY. Clipping counts exact `omittedBytes` and may split a UTF-8 sequence. |
+| Non-UTF-8 output bytes | Replaced by tmux before capture | On tmux 3.8, raw `\xff` renders as U+FFFD (`EF BF BD`) in `capture-pane -J`. |
+| Wide and combining Unicode | Rendered tmux cell-grid UTF-8 | Width, wrapping and rewrap follow tmux's width tables. CI builds tmux with `--disable-utf8proc` (`.github/workflows/ci.yml`), so CI tests built-in tables rather than `libutf8proc`. |
 
 The selected history and screen cover at most one million cells, with at most
 32 bytes per cell in released tmux 3.8.
