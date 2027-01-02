@@ -132,6 +132,35 @@ applications = testGroup "enabled application operations"
           entries <- bounded exported
           assertBool "bootstrap altered an application environment value" ("RANDOM=literal random" `elem` entries)
         borrowedOnly server
+  , testCase "capture strips ANSI escapes, joins wrapped lines, preserves wide and combining UTF-8 and clips bytes" $
+      withServer $ \_ server -> do
+        let wide = "\xe6\x97\xa5\xe6\x9c\xac\xe8\xaa\x9e"
+            combining = "e\xcc\x81"
+            longLine = "0123456789abcdefghij0123456789"
+            script = "printf '\\033[31mred\\033[0m\\n%s %s\\n%s\\ndone\\n' \"$1\" \"$2\" \"$3\"; IFS= read -r line"
+        result <- kept server
+          (Program.programOptions (Os.fromBytestring "/bin/sh")
+            [Os.fromBytestring "-c", Os.fromBytestring script, Os.fromBytestring "vt",
+             Os.fromBytestring wide, Os.fromBytestring combining, Os.fromBytestring longLine])
+          {Program.columns = 20, Program.rows = 10, Program.historyLines = 0}
+          "done"
+        let screen = result.programOutput.screenBytes
+        assertBool "ANSI escape leaked into capture-pane -J output" (not ("\x1b[" `Bytes.isInfixOf` screen))
+        assertBool "stripped text missing" ("red" `Bytes.isInfixOf` screen)
+        assertBool "wide CJK text missing" (wide `Bytes.isInfixOf` screen)
+        assertBool "combining mark missing" (combining `Bytes.isInfixOf` screen)
+        assertBool "wrapped line was not joined by -J" (longLine `Bytes.isInfixOf` screen)
+        -- Two wrapped rows join into one line, so 10 screen rows yield 9 lines.
+        length (Bytes.lines screen) @?= 9
+        clipped <- kept server
+          (Program.programOptions (Os.fromBytestring "/bin/sh")
+            [Os.fromBytestring "-c", Os.fromBytestring "printf '%s%s' \"$1\" \"$1\"; IFS= read -r line",
+             Os.fromBytestring "clip", Os.fromBytestring wide])
+          {Program.outputLimit = 4}
+          "\xe6\x97\xa5\xe6"
+        Bytes.length clipped.programOutput.screenBytes @?= 4
+        assertBool "clipped multi-byte UTF-8 omittedBytes was zero" (clipped.programOutput.omittedBytes > 0)
+        borrowedOnly server
   , testCase "fast exit, zero arguments, normal 137 and a real signal remain distinct" $
       withServer $ \_ server -> do
         forM_ [1 :: Int .. 3] $ \_ -> do
