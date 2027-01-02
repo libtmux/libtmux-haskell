@@ -18,7 +18,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -123,7 +123,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -228,7 +228,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -391,7 +391,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -462,7 +462,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -575,7 +575,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -718,7 +718,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -811,7 +811,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -904,13 +904,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -1051,13 +1051,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -1198,13 +1198,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -1345,13 +1345,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -1492,13 +1492,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -1639,13 +1639,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -1780,13 +1780,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -1921,13 +1921,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -2062,13 +2062,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -2203,13 +2203,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -2344,13 +2344,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -2485,13 +2485,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -2626,13 +2626,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -2767,13 +2767,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -2908,13 +2908,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -3049,13 +3049,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -3190,13 +3190,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -3331,13 +3331,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -3472,13 +3472,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -3613,13 +3613,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -3754,13 +3754,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -3895,13 +3895,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4036,13 +4036,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4177,13 +4177,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4318,13 +4318,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4459,13 +4459,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4600,13 +4600,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4741,13 +4741,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -4882,13 +4882,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -5023,13 +5023,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -5164,13 +5164,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -5305,13 +5305,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -5446,13 +5446,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -5587,13 +5587,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -5728,13 +5728,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -5869,13 +5869,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6010,13 +6010,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6151,13 +6151,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6292,13 +6292,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6433,13 +6433,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6574,13 +6574,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6715,13 +6715,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6856,13 +6856,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -6997,13 +6997,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -7138,13 +7138,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -7279,13 +7279,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -7420,13 +7420,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -7561,13 +7561,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -7702,13 +7702,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -7843,13 +7843,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -7984,13 +7984,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -8122,13 +8122,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -8260,13 +8260,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -8396,13 +8396,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -8532,13 +8532,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -8670,13 +8670,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -8805,13 +8805,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -8946,13 +8946,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -9087,13 +9087,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -9228,13 +9228,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -9363,13 +9363,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -9523,13 +9523,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -9664,13 +9664,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -9805,13 +9805,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -9946,13 +9946,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10069,13 +10069,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10218,13 +10218,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10336,13 +10336,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10456,13 +10456,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10594,13 +10594,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10737,13 +10737,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -10899,13 +10899,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11040,13 +11040,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11181,13 +11181,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11322,13 +11322,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11445,13 +11445,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11594,13 +11594,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11712,13 +11712,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11832,13 +11832,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -11970,13 +11970,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -12113,13 +12113,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -12254,13 +12254,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -12395,13 +12395,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -12536,13 +12536,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -12674,13 +12674,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -12811,13 +12811,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -12946,13 +12946,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13081,13 +13081,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13223,13 +13223,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13348,13 +13348,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13500,13 +13500,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13627,13 +13627,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13779,13 +13779,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -13906,13 +13906,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14058,13 +14058,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14178,13 +14178,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14298,13 +14298,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14436,13 +14436,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14579,13 +14579,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14722,13 +14722,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14857,13 +14857,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -14999,7 +14999,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -15125,7 +15125,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -15257,13 +15257,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16104,7 +16104,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16216,7 +16216,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16328,7 +16328,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16472,13 +16472,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16597,13 +16597,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16733,13 +16733,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16845,7 +16845,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -16950,7 +16950,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -17055,7 +17055,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -17192,13 +17192,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -17335,13 +17335,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -17488,13 +17488,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -17641,13 +17641,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -17788,13 +17788,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -17941,13 +17941,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -18088,13 +18088,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -18235,13 +18235,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -18376,13 +18376,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -18525,13 +18525,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -18668,13 +18668,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -18815,13 +18815,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -18956,13 +18956,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -19103,13 +19103,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -19244,13 +19244,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -19391,13 +19391,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -19532,13 +19532,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -19679,13 +19679,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -19822,13 +19822,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -19971,13 +19971,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -20112,13 +20112,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -20259,13 +20259,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -20402,13 +20402,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -20559,13 +20559,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -20708,13 +20708,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -20861,13 +20861,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -21008,13 +21008,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -21155,13 +21155,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -21296,13 +21296,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
@@ -21431,13 +21431,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:127",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:149",
         "has": [
           "spec file args = Spec file args [\"LANG=C.UTF-8\"] \"/\" False"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Process/Native.hs:163",
+        "at": "internal/LibTmux/Internal/Process/Native.hs:185",
         "has": [
           "launch value = launchWith (if value.discardOutput then cSpawnDiscard else cSpawn) value"
         ]
