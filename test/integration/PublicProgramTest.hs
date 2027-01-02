@@ -137,12 +137,12 @@ applications = testGroup "enabled application operations"
         let wide = "\xe6\x97\xa5\xe6\x9c\xac\xe8\xaa\x9e"
             combining = "e\xcc\x81"
             longLine = "0123456789abcdefghij0123456789"
-            script = "printf '\\033[31mred\\033[0m\\n%s %s\\n%s\\ndone\\n' \"$1\" \"$2\" \"$3\"; IFS= read -r line"
+            script = "printf '\\033[31mred\\033[0m\\n%s %s\\n%s\\nbad:\\377end\\nfoo\\rbar\\n\\033]0;hidden-osc\\007osc\\n\\033Phidden-dcs\\033\\\\dcs\\ndone\\n' \"$1\" \"$2\" \"$3\"; IFS= read -r line"
         result <- kept server
           (Program.programOptions (Os.fromBytestring "/bin/sh")
             [Os.fromBytestring "-c", Os.fromBytestring script, Os.fromBytestring "vt",
              Os.fromBytestring wide, Os.fromBytestring combining, Os.fromBytestring longLine])
-          {Program.columns = 20, Program.rows = 10, Program.historyLines = 0}
+          {Program.columns = 20, Program.rows = 12, Program.historyLines = 0}
           "done"
         let screen = result.programOutput.screenBytes
         assertBool "ANSI escape leaked into capture-pane -J output" (not ("\x1b[" `Bytes.isInfixOf` screen))
@@ -150,8 +150,12 @@ applications = testGroup "enabled application operations"
         assertBool "wide CJK text missing" (wide `Bytes.isInfixOf` screen)
         assertBool "combining mark missing" (combining `Bytes.isInfixOf` screen)
         assertBool "wrapped line was not joined by -J" (longLine `Bytes.isInfixOf` screen)
-        -- Two wrapped rows join into one line, so 10 screen rows yield 9 lines.
-        length (Bytes.lines screen) @?= 9
+        assertBool "non-UTF-8 byte was not replaced with U+FFFD" ("bad:\xef\xbf\xbd\&end" `Bytes.isInfixOf` screen)
+        assertBool "bare CR did not overwrite foo with bar" ("bar" `Bytes.isInfixOf` screen && not ("foo" `Bytes.isInfixOf` screen))
+        assertBool "OSC/DCS payload leaked into capture-pane -J output" (not ("hidden-osc" `Bytes.isInfixOf` screen) && not ("hidden-dcs" `Bytes.isInfixOf` screen))
+        assertBool "text after OSC/DCS missing" ("osc" `Bytes.isInfixOf` screen && "dcs" `Bytes.isInfixOf` screen)
+        -- Two wrapped rows join into one line, so 12 screen rows yield 11 lines.
+        length (Bytes.lines screen) @?= 11
         clipped <- kept server
           (Program.programOptions (Os.fromBytestring "/bin/sh")
             [Os.fromBytestring "-c", Os.fromBytestring "printf '%s%s' \"$1\" \"$1\"; IFS= read -r line",
@@ -161,6 +165,16 @@ applications = testGroup "enabled application operations"
         Bytes.length clipped.programOutput.screenBytes @?= 4
         assertBool "clipped multi-byte UTF-8 omittedBytes was zero" (clipped.programOutput.omittedBytes > 0)
         borrowedOnly server
+  , testCase "scanEnviron finds entries past and across the 64 KiB chunk boundary" $
+      Fixture.withFixture $ \fixture -> do
+        let path = fixture.directory </> "fake-environ"
+            past = Bytes.intercalate "\0" ["PAD=" <> Bytes.replicate 70000 'x', "LIBTMUX_TEST_TOKEN=found", ""]
+            straddle = Bytes.intercalate "\0" ["PAD=" <> Bytes.replicate 65528 'x', "LIBTMUX_SPLIT=ok", ""]
+        Bytes.writeFile path past
+        Native.scanEnviron path "LIBTMUX_TEST_TOKEN=found" >>= (@?= True)
+        Native.scanEnviron path "LIBTMUX_TEST_TOKEN=missing" >>= (@?= False)
+        Bytes.writeFile path straddle
+        Native.scanEnviron path "LIBTMUX_SPLIT=ok" >>= (@?= True)
   , testCase "fast exit, zero arguments, normal 137 and a real signal remain distinct" $
       withServer $ \_ server -> do
         forM_ [1 :: Int .. 3] $ \_ -> do
