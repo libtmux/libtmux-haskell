@@ -96,7 +96,7 @@ sharedClaims =
       ManagedPrograms [ProgramInput, RenderedScreen, ProgramExitEvents]
       [("wait-for", ["-E", "-F", "-l", "-w"])]
   , gated "pane-exit-event" "Pane exit events"
-      "Wait for an owned program's pane to exit through an event waiter armed before the program starts, with no timer and no hook. Requires an owned program started on tmux 3.8 with local Linux 6.9 process-group pidfds, procfs, and Bash."
+      "Wait for an owned program's pane to exit through an event waiter armed before the program starts, with no timer and no hook. Requires an owned program started on tmux 3.8 with local Linux 6.9 process-group pidfds (LibTmux.Program.ProgramHostUnsupported), procfs, and Bash (LibTmux.Program.ProgramBootstrapUnavailable)."
       ProgramExitEvents [] [("wait-for", ["-E", "-F", "-l"])]
   ]
   where

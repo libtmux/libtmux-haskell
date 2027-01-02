@@ -26,7 +26,7 @@
     {
       "id": "pane-exit-event",
       "name": "Pane exit events",
-      "summary": "Wait for an owned program's pane to exit through an event waiter armed before the program starts, with no timer and no hook. Requires an owned program started on tmux 3.8 with local Linux 6.9 process-group pidfds, procfs, and Bash.",
+      "summary": "Wait for an owned program's pane to exit through an event waiter armed before the program starts, with no timer and no hook. Requires an owned program started on tmux 3.8 with local Linux 6.9 process-group pidfds (LibTmux.Program.ProgramHostUnsupported), procfs, and Bash (LibTmux.Program.ProgramBootstrapUnavailable).",
       "since": "3.8",
       "handling": "refuse",
       "error": "LibTmux.Capabilities.CapabilityUnavailable",
