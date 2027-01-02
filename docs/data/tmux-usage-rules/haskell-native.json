@@ -12,7 +12,7 @@
     "cbits/process.h": "f4237c7427c70b7b756246f96ae5ebc407422ac7799be9034dd877b1195e18d8",
     "internal/LibTmux/Internal/Budget.hs": "b9d5e202feac125b518f22bb200d695c11afde8c8e0f93eb7043a8076570ba91",
     "internal/LibTmux/Internal/Buffer.hs": "9edccf9adfbf4edd3bba9ac235a99aefad4a1ebd89a3615ac05db3c5ed65ed20",
-    "internal/LibTmux/Internal/Capabilities.hs": "fc231c2fbb3293a90cbfde5db07af4cb3a34bbf77b6d7cc86fd99a56c27d1581",
+    "internal/LibTmux/Internal/Capabilities.hs": "e87ecf9626ead6e893c58b79648fbea5006dc9a609120f4c34d7ae7d24dadca1",
     "internal/LibTmux/Internal/Capture.hs": "f57a663039cd0154e728d293322534954e96434a961be89ed032f7bbc1395c9c",
     "internal/LibTmux/Internal/Command.hs": "80921d79a36e214bc496d41c162516e3d15b8fd68068f320a811f79436ea45c9",
     "internal/LibTmux/Internal/Control.hs": "1dd6f69778dd629c69d46df3787418abf6c131db114667ff4f5ee416be362dae",
@@ -30,14 +30,14 @@
     "internal/LibTmux/Internal/Process/Backend.hs": "33a0848c0adbccab0289c989778cd183e843a6abced7483bc2f90068a1e6fe4c",
     "internal/LibTmux/Internal/Process/Guardian.hs": "570b147c539b09f6d6428450adacfeaee1a5782ab2c7a0feb1b05fdd4dff654d",
     "internal/LibTmux/Internal/Process/Native.hs": "753f48d2fef5c71023a3a4d9035b0351cec9f3ed73ee062af6cf1538f47a98c6",
-    "internal/LibTmux/Internal/Program.hs": "25f7ee3899fd1519192def8e1802aa473319556fd2146ac4e392f098f7dc2614",
+    "internal/LibTmux/Internal/Program.hs": "dd48bda27cec3ef3adde2207f567ac885a81564b397dcf98daae7731aa7be083",
     "internal/LibTmux/Internal/Query.hs": "226e2ab2eef6abdcf610264fbd77e8052368459dab2d3b0c670162d5f88cbf16",
     "internal/LibTmux/Internal/Record.hs": "40b992d2a1aa1b35f10a31eb762a45139ee570ef4077cefaeb51f326ae414949",
     "internal/LibTmux/Internal/Relocation.hs": "1a9bec33a4f4cd16eae78248caf2fd7f5509092db4d680ccd3d52ebb8a4816f0",
     "internal/LibTmux/Internal/Runtime.hs": "c0308276f09a8915ce7c4815b3568bf5238d1a915b7c528e08729481950cdb33",
     "internal/LibTmux/Internal/Scheduler.hs": "d97dd8c431a84c41ab947baac096e757cf498ebb0747b0e311fa7a73eee927b1",
     "internal/LibTmux/Internal/Scope.hs": "7925539580ed7a9e8dada1147a08ecdd0874c858ffd5bf1ffb885c5b0842b19a",
-    "internal/LibTmux/Internal/Server/Core.hs": "01e9b080974016aedcf380dfa4d2a2b4df3adc880909e9907dd3d0d89112ff06",
+    "internal/LibTmux/Internal/Server/Core.hs": "4683d17740a94adf07a5cf845b1fb47257042e6b97d9837272bbb043af77204f",
     "internal/LibTmux/Internal/Server/PaneOps.hs": "aad180cebe9090339d8bcb02e8cf78fe7caecf0ea107fdfb31bfcb54167c2dc5",
     "internal/LibTmux/Internal/Server/Settings.hs": "dac6358e9ce7fc81eb359e12caa5528edf185e528b508e07b69c0a69e91190d8",
     "internal/LibTmux/Internal/Server/Wait.hs": "dc0bdeb913dbf11a55c581bc4c8b31166c2c4c569fa368d869a9ff6a7da5e2c2",
@@ -66,7 +66,7 @@
     "src/LibTmux/Value.hs": "549d2e7b00804afd99a03b9118b1b05b2cf8bcd39f31429fdbf5185fd55be143",
     "src/LibTmux/Version.hs": "9571812e12687eaf381b4e06dbebb03b85ff2d2dc6fabce2b2a3d0285ccad710"
   },
-  "claimsSha256": "36fc32334cadeece8ceb2cecf11f95ae974c4dbfa8460cb73abeea3bca698b2c",
+  "claimsSha256": "70f790170ae90afb62dca0d5547e6026c80179da4e94f6555fe9b181d7f8316f",
   "classifications": [
     {
       "kind": "local-observation",
@@ -978,5 +978,5 @@
       ]
     }
   ],
-  "modelSha256": "8045ac15f414db32ef885bde11338a425c7019e2ff1543db2bbc4759815942ba"
+  "modelSha256": "156051f84363b30cde8122f50eadb4414eaf8deded2207fce08b9bd0d7de4a1a"
 }

@@ -9628,13 +9628,13 @@
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:410",
+        "at": "internal/LibTmux/Internal/Program.hs:414",
         "has": [
           "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -9769,13 +9769,13 @@
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:410",
+        "at": "internal/LibTmux/Internal/Program.hs:414",
         "has": [
           "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -9910,13 +9910,13 @@
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:410",
+        "at": "internal/LibTmux/Internal/Program.hs:414",
         "has": [
           "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -10051,7 +10051,7 @@
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:486",
+        "at": "internal/LibTmux/Internal/Program.hs:490",
         "has": [
           "let args = [\"wait-for\", \"-E\", \"-F\", predicate, event]"
         ]
@@ -10141,13 +10141,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:993",
+        "at": "internal/LibTmux/Internal/Program.hs:1036",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:999",
+        "at": "internal/LibTmux/Internal/Program.hs:1042",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -10182,7 +10182,7 @@
         "within": "launch"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:793",
+        "at": "internal/LibTmux/Internal/Program.hs:806",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -10318,7 +10318,7 @@
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:919",
+        "at": "internal/LibTmux/Internal/Program.hs:962",
         "has": [
           "completed <- inspectNativeAny program [\"has-session\", \"-t\""
         ]
@@ -10408,13 +10408,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:993",
+        "at": "internal/LibTmux/Internal/Program.hs:1036",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:999",
+        "at": "internal/LibTmux/Internal/Program.hs:1042",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -10438,7 +10438,7 @@
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:953",
+        "at": "internal/LibTmux/Internal/Program.hs:996",
         "has": [
           "listed <- inspectNativeAny program [\"list-panes\", \"-a\""
         ]
@@ -10528,13 +10528,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:993",
+        "at": "internal/LibTmux/Internal/Program.hs:1036",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:999",
+        "at": "internal/LibTmux/Internal/Program.hs:1042",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -10558,13 +10558,13 @@
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:912",
+        "at": "internal/LibTmux/Internal/Program.hs:926",
         "has": [
           "mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane own))"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -10701,13 +10701,13 @@
         "in": "LibTmux.Server#v:withProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:848",
+        "at": "internal/LibTmux/Internal/Program.hs:861",
         "has": [
           "readIORef program.buffers >>= mapM_ (deleteBuffer program)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -11004,13 +11004,13 @@
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:410",
+        "at": "internal/LibTmux/Internal/Program.hs:414",
         "has": [
           "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -11145,13 +11145,13 @@
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:410",
+        "at": "internal/LibTmux/Internal/Program.hs:414",
         "has": [
           "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -11286,13 +11286,13 @@
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:410",
+        "at": "internal/LibTmux/Internal/Program.hs:414",
         "has": [
           "C.ProgramGeometry window program.settings.columns program.settings.rows] (transfer program True)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -11427,7 +11427,7 @@
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:486",
+        "at": "internal/LibTmux/Internal/Program.hs:490",
         "has": [
           "let args = [\"wait-for\", \"-E\", \"-F\", predicate, event]"
         ]
@@ -11517,13 +11517,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:993",
+        "at": "internal/LibTmux/Internal/Program.hs:1036",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:999",
+        "at": "internal/LibTmux/Internal/Program.hs:1042",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -11558,7 +11558,7 @@
         "within": "launch"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:793",
+        "at": "internal/LibTmux/Internal/Program.hs:806",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -11694,7 +11694,7 @@
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:919",
+        "at": "internal/LibTmux/Internal/Program.hs:962",
         "has": [
           "completed <- inspectNativeAny program [\"has-session\", \"-t\""
         ]
@@ -11784,13 +11784,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:993",
+        "at": "internal/LibTmux/Internal/Program.hs:1036",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:999",
+        "at": "internal/LibTmux/Internal/Program.hs:1042",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -11814,7 +11814,7 @@
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:953",
+        "at": "internal/LibTmux/Internal/Program.hs:996",
         "has": [
           "listed <- inspectNativeAny program [\"list-panes\", \"-a\""
         ]
@@ -11904,13 +11904,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:993",
+        "at": "internal/LibTmux/Internal/Program.hs:1036",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:999",
+        "at": "internal/LibTmux/Internal/Program.hs:1042",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -11934,13 +11934,13 @@
         "in": "LibTmux.Server#v:runProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:912",
+        "at": "internal/LibTmux/Internal/Program.hs:926",
         "has": [
           "mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane own))"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12083,7 +12083,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12224,7 +12224,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12365,7 +12365,7 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12500,13 +12500,13 @@
         "in": "LibTmux.Program#v:resumeProgramCleanup"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:912",
+        "at": "internal/LibTmux/Internal/Program.hs:926",
         "has": [
           "mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane own))"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12637,14 +12637,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:604",
+        "at": "internal/LibTmux/Internal/Program.hs:612",
         "has": [
           "transfer program True (C.ProgramInputBytes pane bytes)"
         ],
         "in": "LibTmux.Program#v:sendProgramInput"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12774,14 +12774,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:619",
+        "at": "internal/LibTmux/Internal/Program.hs:630",
         "has": [
           "transfer program False (C.ProgramCapture pane buffer program.settings.historyLines"
         ],
         "in": "LibTmux.Program#v:readProgramScreen"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -12909,14 +12909,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:619",
+        "at": "internal/LibTmux/Internal/Program.hs:630",
         "has": [
           "transfer program False (C.ProgramCapture pane buffer program.settings.historyLines"
         ],
         "in": "LibTmux.Program#v:readProgramScreen"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -13044,14 +13044,14 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:619",
+        "at": "internal/LibTmux/Internal/Program.hs:630",
         "has": [
           "transfer program False (C.ProgramCapture pane buffer program.settings.historyLines"
         ],
         "in": "LibTmux.Program#v:readProgramScreen"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -13179,7 +13179,7 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:624",
+        "at": "internal/LibTmux/Internal/Program.hs:635",
         "has": [
           "state <- readState program"
         ],
@@ -13187,7 +13187,7 @@
         "within": "readProgramScreen"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:793",
+        "at": "internal/LibTmux/Internal/Program.hs:806",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -13316,21 +13316,21 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:641",
+        "at": "internal/LibTmux/Internal/Program.hs:652",
         "has": [
           "awaitExit program pipeLimit"
         ],
         "in": "LibTmux.Program#v:waitProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:694",
+        "at": "internal/LibTmux/Internal/Program.hs:705",
         "has": [
           "ensureGeneration program"
         ],
         "within": "lookForExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:548",
+        "at": "internal/LibTmux/Internal/Program.hs:552",
         "has": [
           "registered <- inspectNative program [\"wait-for\", \"-E\", \"-l\", \"pane-created\"]"
         ]
@@ -13420,13 +13420,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:993",
+        "at": "internal/LibTmux/Internal/Program.hs:1036",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:999",
+        "at": "internal/LibTmux/Internal/Program.hs:1042",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -13443,28 +13443,28 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:641",
+        "at": "internal/LibTmux/Internal/Program.hs:652",
         "has": [
           "awaitExit program pipeLimit"
         ],
         "in": "LibTmux.Program#v:waitProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:667",
+        "at": "internal/LibTmux/Internal/Program.hs:678",
         "has": [
           "lookForExit program patience"
         ],
         "within": "awaitExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:702",
+        "at": "internal/LibTmux/Internal/Program.hs:713",
         "has": [
           "state <- readState program"
         ],
         "within": "lookForExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:793",
+        "at": "internal/LibTmux/Internal/Program.hs:806",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -13595,21 +13595,21 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:652",
+        "at": "internal/LibTmux/Internal/Program.hs:663",
         "has": [
           "timeout (fromInteger micros) (waitProgram program)"
         ],
         "in": "LibTmux.Program#v:waitProgramFor"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:694",
+        "at": "internal/LibTmux/Internal/Program.hs:705",
         "has": [
           "ensureGeneration program"
         ],
         "within": "lookForExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:548",
+        "at": "internal/LibTmux/Internal/Program.hs:552",
         "has": [
           "registered <- inspectNative program [\"wait-for\", \"-E\", \"-l\", \"pane-created\"]"
         ]
@@ -13699,13 +13699,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:993",
+        "at": "internal/LibTmux/Internal/Program.hs:1036",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:999",
+        "at": "internal/LibTmux/Internal/Program.hs:1042",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -13722,28 +13722,28 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:652",
+        "at": "internal/LibTmux/Internal/Program.hs:663",
         "has": [
           "timeout (fromInteger micros) (waitProgram program)"
         ],
         "in": "LibTmux.Program#v:waitProgramFor"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:667",
+        "at": "internal/LibTmux/Internal/Program.hs:678",
         "has": [
           "lookForExit program patience"
         ],
         "within": "awaitExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:702",
+        "at": "internal/LibTmux/Internal/Program.hs:713",
         "has": [
           "state <- readState program"
         ],
         "within": "lookForExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:793",
+        "at": "internal/LibTmux/Internal/Program.hs:806",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -13874,21 +13874,21 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:662",
+        "at": "internal/LibTmux/Internal/Program.hs:673",
         "has": [
           "awaitExit program program.duration id"
         ],
         "in": "LibTmux.Program#v:terminateProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:694",
+        "at": "internal/LibTmux/Internal/Program.hs:705",
         "has": [
           "ensureGeneration program"
         ],
         "within": "lookForExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:548",
+        "at": "internal/LibTmux/Internal/Program.hs:552",
         "has": [
           "registered <- inspectNative program [\"wait-for\", \"-E\", \"-l\", \"pane-created\"]"
         ]
@@ -13978,13 +13978,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:993",
+        "at": "internal/LibTmux/Internal/Program.hs:1036",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:999",
+        "at": "internal/LibTmux/Internal/Program.hs:1042",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -14001,28 +14001,28 @@
     "scope": null,
     "evidence": [
       {
-        "at": "internal/LibTmux/Internal/Program.hs:662",
+        "at": "internal/LibTmux/Internal/Program.hs:673",
         "has": [
           "awaitExit program program.duration id"
         ],
         "in": "LibTmux.Program#v:terminateProgram"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:667",
+        "at": "internal/LibTmux/Internal/Program.hs:678",
         "has": [
           "lookForExit program patience"
         ],
         "within": "awaitExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:702",
+        "at": "internal/LibTmux/Internal/Program.hs:713",
         "has": [
           "state <- readState program"
         ],
         "within": "lookForExit"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:793",
+        "at": "internal/LibTmux/Internal/Program.hs:806",
         "has": [
           "(\\remaining -> remaining >>= \\left -> R.readEntityFieldWith (R.ProgramState pane) P.defaultHooks left program.runtime handle"
         ]
@@ -14160,7 +14160,7 @@
         "in": "LibTmux.Program#v:resumeProgramCleanup"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:919",
+        "at": "internal/LibTmux/Internal/Program.hs:962",
         "has": [
           "completed <- inspectNativeAny program [\"has-session\", \"-t\""
         ]
@@ -14250,13 +14250,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:993",
+        "at": "internal/LibTmux/Internal/Program.hs:1036",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:999",
+        "at": "internal/LibTmux/Internal/Program.hs:1042",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -14280,7 +14280,7 @@
         "in": "LibTmux.Program#v:resumeProgramCleanup"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:953",
+        "at": "internal/LibTmux/Internal/Program.hs:996",
         "has": [
           "listed <- inspectNativeAny program [\"list-panes\", \"-a\""
         ]
@@ -14370,13 +14370,13 @@
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:993",
+        "at": "internal/LibTmux/Internal/Program.hs:1036",
         "has": [
           "ticket <- P.submit B.Inspection P.defaultHooks pool spec \"\""
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:999",
+        "at": "internal/LibTmux/Internal/Program.hs:1042",
         "has": [
           "([program.clientExecutable, \"-u\", \"-N\", \"-S\", Pin.pinPath (R.serverPin handle)] <> args)"
         ]
@@ -14400,13 +14400,13 @@
         "in": "LibTmux.Program#v:resumeProgramCleanup"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:912",
+        "at": "internal/LibTmux/Internal/Program.hs:926",
         "has": [
           "mutation program (C.ProgramGuarded (C.ProgramIdentity pane 0) previous.clientName False (C.ProgramKillPane pane own))"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
@@ -14543,13 +14543,13 @@
         "in": "LibTmux.Program#v:resumeProgramCleanup"
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:848",
+        "at": "internal/LibTmux/Internal/Program.hs:861",
         "has": [
           "readIORef program.buffers >>= mapM_ (deleteBuffer program)"
         ]
       },
       {
-        "at": "internal/LibTmux/Internal/Program.hs:878",
+        "at": "internal/LibTmux/Internal/Program.hs:891",
         "has": [
           "R.programMutationWith P.defaultHooks left program.runtime handle program.clientExecutable command"
         ]
