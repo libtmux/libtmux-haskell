@@ -189,6 +189,20 @@
   `ProgramCleanupIncomplete` or `MutationTimedOut`. Match
   `ProgramObservationLost` where a handler matched one of those (alpha
   breaking change). ([#132])
+- Closing a `Program` after a verified external `respawn-pane -k` or
+  `respawn-pane -k -E` stops the library's waiters, removes private files and
+  descriptors, leaves the replacement pane running and returns cleanly with no
+  `ProgramRecovery`. It previously raised `MutationAppliedWithErrors` with an
+  unretriable `ProgramRecovery` (alpha breaking change). ([#132])
+- A live or same-command respawn during a slow silent `after-display-message`
+  hook on `readProgramScreen`, or a respawn causing `ESRCH` from `openGroup`
+  during startup, raises sticky `ProgramObservationLost` with no
+  `ProgramRecovery` instead of `MutationAppliedWithErrors` or `OperationFailed`
+  (`No such process`). ([#132])
+- Document that on tmux 3.5 to 3.7c, stopping a client (including `capture`
+  hitting `ServerConfig.captureTimeout`, default 2 s) while a user hook's
+  `run-shell` prints or exits non-zero ends the server (fixed in tmux 3.8).
+  ([#132])
 - `waitProgram`, `runProgram` and `terminateProgram` return the exit of a
   program whose child keeps writing to the terminal. They waited for the child,
   and `terminateProgram` raised `ProgramCleanupIncomplete`. They still wait for

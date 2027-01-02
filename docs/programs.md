@@ -376,7 +376,13 @@ that the pane was started for this program.
 - If another client replaces or empties the program's pane (`respawn-pane -k`
   or `respawn-pane -k -E`), closing leaves that replacement pane running, stops
   the library's own waiters, removes private files and descriptors, and returns
-  cleanly without retaining a `ProgramRecovery`.
+  cleanly without retaining a `ProgramRecovery`. Because same-command and
+  `-k -E` respawns keep `pane_start_command` unchanged, a missing `wait-for -E`
+  witness is treated as replaced (if an external process SIGKILLs that waiter
+  client, closing leaves the pane running rather than killing an unverified
+  pane).
+- Ownership verification scans `/proc/<pid>/environ` in 64 KiB chunks up to
+  1 MiB when checking `LIBTMUX_PROGRAM_TOKEN`.
 - Running `kill-session` on a leftover session ends panes opened in it or
   joined to it; move any pane you want to keep first. Linked windows stay in
   their other session.
