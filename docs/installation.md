@@ -5,6 +5,7 @@ Requirements:
 - GHC 9.12–9.14 and Cabal 3.12 or newer within the bounds in the
   [package manifest](../libtmux-haskell.cabal).
 - Linux x86_64 or aarch64. The first program needs peer pidfds from Linux 6.5.
+  Windows (ConPTY) and macOS are unsupported; CI exercises x86_64 only.
   [Host requirements](#native-backend-host-requirements)
 - tmux 3.3a or newer.
 

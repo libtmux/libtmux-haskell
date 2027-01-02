@@ -12,7 +12,9 @@ import LibTmux qualified as Tmux
 import LibTmux.Recovery qualified as Recovery
 import LibTmux.Creation qualified as Creation
 import System.Exit (ExitCode (..))
+import System.FilePath ((</>))
 import System.OsString.Posix qualified as Os
+import System.Posix.Files qualified as File
 import System.Timeout (timeout)
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit
@@ -373,6 +375,21 @@ tests = testGroup "public creation and pane relocation"
             links <- require (Tmux.linksForSession fresh alias.session)
             any (\link -> link.index == sourceIndex && link.window == base.window) links @?= not sole
 
+  , testCase "a direct command's space, dollar, trailing semicolon and empty arguments stay literal" $
+      withBase $ \fixture server base -> do
+        -- The probe records its own argv in a file: a retained pane can miss
+        -- the end of what a program writes just before it exits.
+        let probe = fixture.directory </> "argv-probe"
+        Bytes.writeFile probe "#!/bin/sh\nprintf '[%s]\\n' \"$@\" > \"$0.argv\"\n"
+        File.setFileMode probe 0o700
+        configured fixture ["set-option", "-g", "remain-on-exit", "on"]
+        withHook fixture "pane-died" "wait-for -S direct-argv" $ do
+          created <- Tmux.createWindow server (Creation.NextFree base.session) Creation.defaultWindowOptions
+            { Creation.windowProcess = Creation.DirectCommand (Os.fromBytestring (Bytes.pack probe))
+                (fmap Os.fromBytestring ("two words" :| ["$HOME", "tail;", ""])) }
+          flip finally (void (Fixture.command fixture ["kill-pane", "-t", paneTarget created.pane])) $ do
+            bounded (configured fixture ["wait-for", "direct-argv"])
+            Bytes.readFile (probe <> ".argv") >>= (@?= "[two words]\n[$HOME]\n[tail;]\n[]\n")
   ]
 
 windowOptions :: Creation.WindowOptions

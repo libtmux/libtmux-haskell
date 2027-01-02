@@ -441,7 +441,8 @@ waits for the daemon generation admitted by this handle to exit.
 - **Experimental.** The API may change.
 - **Works today.** Private daemon scopes, typed graph queries, pane input,
   bounded capture and control notifications.
-- **Platform.** Linux x86_64 and aarch64.
+- **Platform.** Linux x86_64 and aarch64 (`aarch64` verified locally; no
+  Windows/ConPTY or macOS).
   [Host requirements](docs/installation.md).
 - **More.** [Status](https://libtmux.org/haskell/guides/status/) ·
   [source guides](docs/README.md).

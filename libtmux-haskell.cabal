@@ -89,6 +89,12 @@ extra-source-files:
   examples/watch-window/cabal.project
   examples/watch-window/cabal.project.vcs
   capabilities.json
+  examples/run-program/Main.hs
+  examples/run-program/README.md
+  examples/run-program/expected.stdout
+  examples/run-program/libtmux-run-program.cabal
+  examples/run-program/cabal.project
+  examples/run-program/cabal.project.vcs
   examples/managed-program/Main.hs
   examples/managed-program/README.md
   examples/managed-program/expected.stdout

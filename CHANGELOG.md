@@ -4,6 +4,14 @@
 
 ### Added
 
+- List the shared `program-argv`, `program-owned` and `pane-exit-event` claims
+  in `capabilities.json` and `capabilityManifest`. Each starts at tmux 3.8,
+  names `CapabilityUnavailable` (raised below 3.8), and states the Linux 6.9,
+  procfs and Bash host requirements with `ProgramHostUnsupported` and
+  `ProgramBootstrapUnavailable` in its summary. ([#41], [#132])
+- Add the minimal `examples/run-program` example showing a `Cap.supports` gate
+  and single `runProgram` call, displayed at the start of `docs/programs.md`.
+  ([#132])
 - Add `docs/capabilities-haskell.json` (`libtmux-haskell.capabilities/1`,
   checked byte for byte against `haskellCapabilityManifest`), document the
   capability registry in a table in `docs/capabilities.md`, add an entry-point
@@ -171,6 +179,86 @@
 
 ### Fixed
 
+- `terminateProgram`, `waitProgram` and `waitProgramFor` raise
+  `ProgramObservationLost` without waiting `commandTimeout` when another
+  client removed or respawned the Program's pane before its exit was read,
+  whether the program was still running or had exited. Later calls on the same
+  `Program` raise the same loss. For a running program `terminateProgram`
+  raised `ProgramCleanupIncomplete` after `commandTimeout`. For an exited one
+  these calls raised `OperationFailed`, then waited `commandTimeout` for
+  `ProgramCleanupIncomplete` or `MutationTimedOut`. Match
+  `ProgramObservationLost` where a handler matched one of those (alpha
+  breaking change). ([#132])
+- Closing a `Program` after a verified external `respawn-pane -k` or
+  `respawn-pane -k -E` stops the library's waiters, removes private files and
+  descriptors, leaves the replacement pane running and returns cleanly with no
+  `ProgramRecovery`. It previously raised `MutationAppliedWithErrors` with an
+  unretriable `ProgramRecovery` (alpha breaking change). ([#132])
+- A live or same-command respawn during a slow silent `after-display-message`
+  hook on `readProgramScreen`, or a respawn causing `ESRCH` from `openGroup`
+  during startup, raises sticky `ProgramObservationLost` with no
+  `ProgramRecovery` instead of `MutationAppliedWithErrors` or `OperationFailed`
+  (`No such process`). ([#132])
+- Document that on tmux 3.5 to 3.7c, stopping a client (including `capture`
+  hitting `ServerConfig.captureTimeout`, default 2 s) while a user hook's
+  `run-shell` prints or exits non-zero ends the server (fixed in tmux 3.8).
+  ([#132])
+- `waitProgram`, `runProgram` and `terminateProgram` return the exit of a
+  program whose child keeps writing to the terminal. They waited for the child,
+  and `terminateProgram` raised `ProgramCleanupIncomplete`. They still wait for
+  a `pipe-pane` command that is behind, for at most 30 seconds. ([#132])
+- Cleanup that has begun finishes when an exception or a `timeout` reaches
+  `withProgram`, `runProgram` or `resumeProgramCleanup`. It stopped there and
+  could leave the pane, the program, descriptors and threads. ([#132])
+- `readProgramScreen` and `runProgram` work on a server with
+  `pane-border-status` or `pane-scrollbars`. They raised
+  `MutationAppliedWithErrors`, because the pane is smaller than `columns` by
+  `rows`. ([#132])
+- A cancelled start, `readProgramScreen`, `sendProgramInput` or `waitProgram`
+  gives its tmux request up, also when more exceptions follow. Later calls on
+  the same `Program` raised `OperationFailed ResourceLimit` or
+  `MutationTimedOut`, and closing could leave a `ProgramRecovery` that no
+  `resumeProgramCleanup` cleared, with the session and a directory in `/tmp`.
+  ([#132])
+- Closing a `Program` removes its own pane by ID, also when the session holds
+  other panes or another client has moved the pane. Other panes stay, and they
+  keep the session. Closing raised with a `ProgramRecovery` and left the
+  program's pane in tmux. ([#132])
+- Cleanup removes a Program's private directory in `/tmp` when the bootstrap
+  opens its gate after cleanup removed the pipe. It left the directory behind
+  and failed with `Directory not empty`. ([#132])
+- A refused `readProgramScreen` or `sendProgramInput` no longer blocks the
+  next ones: a read works again once a resized window has its size back. The
+  first refusal made every later read and input on the `Program` raise
+  `OperationFailed ResourceLimit`. ([#132])
+- `readProgramScreen` returns the screen of a running program that closed its
+  terminal. It raised `MutationAppliedWithErrors`, because tmux 3.8 reports no
+  process ID for such a pane. ([#132])
+- `historyTruncated` is `True` when earlier rows can be missing: once rows have
+  left the retained history, after the history was cleared or rewrapped by a
+  new width, on the alternate screen, on a server whose global `history-limit`
+  is 0, and while a child still writes after the program's exit. It was mostly
+  `False` after such a loss. ([#132])
+- `withProgram` and `runProgram` start beside the panes and windows that a hook
+  or another client brings into the new session, for example an
+  `after-new-session` hook that splits a layout. Every such start was refused,
+  and the session stayed behind. ([#132])
+- `withProgram` and `runProgram` no longer refuse a start because the host is
+  busy or other control-mode clients are notified at the same time. Overlapping
+  starts raised `InvalidCommandReply`, and a start that took longer than one
+  second raised `ProgramObservationLost`. Operations that create, move or
+  capture entities read their replies past such notifications too. ([#132])
+- A start that a failing hook refuses leaves no `ProgramRecovery` behind when
+  its pane ended by itself. ([#132])
+- A start or a `readProgramScreen` that fails by a hook raises
+  `MutationAppliedWithErrors` with the hook's message, also when a later hook of
+  the same event works. It then raised `OperationFailed InvalidCommandReply`.
+  ([#132])
+- A `Program` whose environment names a locale that is not installed starts.
+  It raised `ProgramBootstrapUnavailable`. ([#132])
+- `terminateProgram` directly after the start returns `ProgramSignalled`. When
+  the signal came before the program ran, it returned
+  `ProgramStartFailed (StartFailure Bootstrap 0)`. ([#132])
 - Align `breakPaneDefaultNameQuirk` wording across `Capabilities`,
   `docs/capabilities-haskell.json`, and `docs/capabilities.md` with
   `Command.hs`, check `knownEnd` before `evalPredicate` in `waitForPane`'s
@@ -281,3 +369,4 @@
 [#108]: https://github.com/libtmux/libtmux-haskell/pull/108
 [#109]: https://github.com/libtmux/libtmux-haskell/pull/109
 [#110]: https://github.com/libtmux/libtmux-haskell/pull/110
+[#132]: https://github.com/libtmux/libtmux-haskell/pull/132

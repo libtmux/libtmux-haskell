@@ -332,6 +332,39 @@
       }
     },
     {
+      "id": "run-program",
+      "source": "examples/run-program/Main.hs",
+      "package": "examples/run-program/libtmux-run-program.cabal",
+      "project": "examples/run-program/cabal.project",
+      "vcs_project": "examples/run-program/cabal.project.vcs",
+      "stdout": "examples/run-program/expected.stdout",
+      "executable": "run-program",
+      "capability": "tmux 3.8, Linux 6.9 process-group pidfds and Bash timed reads",
+      "minimum_tmux": "3.8",
+      "command": [
+        "cabal",
+        "run",
+        "--verbose=0",
+        "run-program"
+      ],
+      "verification": {
+        "workflow": ".github/workflows/ci.yml",
+        "job": "sdist",
+        "step": "Isolated source-archive consumer",
+        "command": [
+          "uv",
+          "run",
+          "scripts/check_sdist/check_sdist.py"
+        ],
+        "checks": [
+          "exit-status",
+          "stdout",
+          "stderr-empty",
+          "archive-consumer"
+        ]
+      }
+    },
+    {
       "id": "managed-program",
       "source": "examples/managed-program/Main.hs",
       "package": "examples/managed-program/libtmux-managed-program.cabal",

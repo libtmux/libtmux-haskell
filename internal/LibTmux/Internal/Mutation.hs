@@ -73,6 +73,7 @@ performMutation hooks duration runtime server executable mutation =
 checkMutationReply :: C.MutationReply -> IO ()
 checkMutationReply = \case
   C.Applied -> pure ()
+  C.AppliedPartly -> pure ()
   C.Rejected diagnostic -> throwIO (MutationRejected diagnostic)
   C.AppliedWithErrors diagnostic -> throwIO (MutationAppliedWithErrors diagnostic)
 

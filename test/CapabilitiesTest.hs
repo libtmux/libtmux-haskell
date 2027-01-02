@@ -4,7 +4,7 @@ import Control.Monad (forM_)
 import Data.Text (Text)
 import Data.Text.IO qualified as Text
 import LibTmux.Capabilities
-import LibTmux.Internal.Capabilities (haskellCapabilityManifest)
+import LibTmux.Internal.Capabilities (haskellCapabilityManifest, quote)
 import LibTmux.Version
 import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit
@@ -12,7 +12,7 @@ import Test.Tasty.HUnit
 tests :: TestTree
 tests = testGroup "daemon capabilities"
   [ testCase "the released event-wait boundary rejects candidates and older patches" $
-      forM_ ["3.3a", "3.7", "3.7z", "next-3.8", "3.8-rc", "3.8-rc10"] $ \raw -> do
+      forM_ ["3.3a", "3.7", "3.7c", "3.7z", "next-3.8", "3.8-rc", "3.8-rc10"] $ \raw -> do
         version <- release raw
         forM_ [ManagedPrograms, ProgramInput, RenderedScreen, ProgramExitEvents] $ \feature -> do
           supports (capabilitiesFor version) feature @?= False
@@ -56,6 +56,8 @@ tests = testGroup "daemon capabilities"
   , testCase "packaged capability metadata matches the runtime registry" $ do
       Text.readFile "capabilities.json" >>= (@?= capabilityManifest)
       Text.readFile "docs/capabilities-haskell.json" >>= (@?= haskellCapabilityManifest)
+  , testCase "a manifest string escapes a quote, a backslash and control characters" $
+      quote "say \"hi\" to C:\\tmux\nbell\BEL" @?= "\"say \\\"hi\\\" to C:\\\\tmux\\nbell\\u0007\""
   ]
 
 release :: Text -> IO TmuxVersion

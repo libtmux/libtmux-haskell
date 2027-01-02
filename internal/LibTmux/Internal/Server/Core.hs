@@ -121,7 +121,7 @@ data ServerConfig = ServerConfig
   { socketPath :: !PosixPath -- ^ Existing tmux socket, with an absolute trusted path.
   , executable :: !PosixPath -- ^ Executable path or a program resolved once through PATH.
   , pinDirectory :: !PosixPath -- ^ Writable trusted directory on the socket's filesystem.
-  , captureTimeout :: !NominalDiffTime -- ^ Capture and initial version-check deadline in seconds, positive and at most ten.
+  , captureTimeout :: !NominalDiffTime -- ^ Capture and initial version-check deadline in seconds, positive and at most ten. On tmux 3.5 to 3.7c, stopping a client while a user hook's @run-shell@ prints or exits non-zero ends the server; this applies to any timed-out, cancelled or killed client, not only one hook.
   }
   deriving stock (Eq, Show)
 
@@ -319,7 +319,8 @@ withControlFor server@(Server _ handle executable _ available _) duration (G.Ses
 -- daemon, then terminate its group and remove its resources. The callback may
 -- send input and observe bounded rendered output. Cancellation of this owning
 -- scope initiates bounded cleanup; cancellation of 'LibTmux.Program.waitProgram'
--- alone does not. Async exceptions retain their original class.
+-- alone does not. Async exceptions retain their original class. One that arrives
+-- during cleanup is raised after it.
 --
 -- tmux 3.8 and Linux 6.9 pidfd process-group signaling are required and checked
 -- before application effects. A separately owned pin and bounded native Runtime

@@ -136,11 +136,11 @@ data ProgramCommand
   | ProgramSave !ByteString !ByteString
   | ProgramDeleteBuffer !ByteString
   | ProgramInputBytes !Id.PaneId !ByteString
-  | ProgramKillSession !Id.SessionId
+  | ProgramKillPane !Id.PaneId !ByteString -- ^ The format that is true for the own pane only.
   | ProgramGuarded !ProgramIdentity !ByteString !Bool !ProgramCommand
   deriving stock Eq
 
-data ProgramIdentity = ProgramIdentity !Id.SessionId !Id.WindowId !Id.PaneId !Integer
+data ProgramIdentity = ProgramIdentity !Id.PaneId !Integer
   deriving stock (Eq, Show)
 
 instance Show ProgramCommand where
@@ -288,13 +288,14 @@ compileSpawn operation prefix environment initialProcess = do
 osBytes :: PosixString -> ByteString
 osBytes = Bytes.pack . map (fromIntegral . fromEnum . Os.toChar) . Os.unpack
 
--- | Native queue evidence. An applied command may still have failing hooks;
--- none of these constructors promises rollback or a refreshed observation.
-data MutationReply = Applied | Rejected !ByteString | AppliedWithErrors !ByteString
+-- | Native queue evidence. An applied command may still have failing hooks. Only
+-- a Program capture can be applied partly. Nothing here promises a rollback.
+data MutationReply = Applied | AppliedPartly | Rejected !ByteString | AppliedWithErrors !ByteString
   deriving stock (Eq, Show)
 
 instance NFData MutationReply where
   rnf Applied = ()
+  rnf AppliedPartly = ()
   rnf (Rejected diagnostic) = rnf diagnostic
   rnf (AppliedWithErrors diagnostic) = rnf diagnostic
 
@@ -367,7 +368,7 @@ decodeSessionCreation nonce exit output errors
               SessionCreationRejected (Bytes.copy (diagnostic <> following))
         _ -> unknown UnexpectedReply
     initial = do
-      (header, body) <- boundedLine 64 output
+      (header, body) <- boundedLine 64 (skipNotifications output)
       stamp <- either (const Nothing) Just (guardStamp header)
       pure (stamp, body)
     known = do
@@ -511,7 +512,7 @@ decodeRelocationReply wire nonce status output errors
   | otherwise = do
       packet <- maybe (Left UnexpectedReply) Right (stripControlExit output)
       primary <- primaryRelocation wire packet
-      if Bytes.null primary && status == Just 0 then Right RelocationRefused else do
+      if Bytes.null (skipNotifications primary) && status == Just 0 then Right RelocationRefused else do
         (accepted, body, following) <- relocationFrame primary
         case (accepted, status) of
           (False, Just 1) -> Right (RelocationRejected (Bytes.copy body))
@@ -550,7 +551,7 @@ primaryRelocation wire = advance count
 
 relocationHeader :: ByteString -> Either ReplyError (ByteString, ByteString)
 relocationHeader bytes = do
-  (header, body) <- maybe (Left UnexpectedReply) Right (boundedLine 64 bytes)
+  (header, body) <- maybe (Left UnexpectedReply) Right (boundedLine 64 (skipNotifications bytes))
   stamp <- guardStamp header
   pure (stamp, body)
 
@@ -584,7 +585,7 @@ decodeControlReply exit output errors
   | not (Bytes.null errors) = Left UnexpectedReply
   | otherwise = do
       packet <- maybe (Left UnexpectedReply) Right (stripControlExit output)
-      let (header, following) = Bytes.break (== 10) packet
+      let (header, following) = Bytes.break (== 10) (skipNotifications packet)
       stamp <- guardStamp header
       body <- maybe (Left UnexpectedReply) Right (Bytes.stripPrefix "\n" following)
       case Bytes.stripPrefix ("%end " <> stamp <> "\n") body of
@@ -632,7 +633,7 @@ decodeControlData limit exit output errors
   | not (Bytes.null errors) = Left UnexpectedReply
   | otherwise = do
       packet <- maybe (Left UnexpectedReply) Right (stripControlExit output)
-      (header, body) <- maybe (Left UnexpectedReply) Right (boundedLine 64 packet)
+      (header, body) <- maybe (Left UnexpectedReply) Right (boundedLine 64 (skipNotifications packet))
       stamp <- guardStamp header
       (success, count) <- payloadBoundary stamp body
       case (success, exit) of
@@ -815,10 +816,12 @@ resizeArguments widthKey heightKey = \case
 
 -- The claim and effect run in one daemon queue. Nonce acknowledgements belong
 -- to the composite operation; arbitrary hook output is not parsed as framing.
+-- Every action addresses the program's own pane by ID, wherever it is. Other
+-- panes and windows of its session belong to hooks or other clients.
 compileProgramMutation :: Frame.Nonce -> ProgramCommand -> Either ArgumentError [ByteString]
 compileProgramMutation nonce command = do
   values <- case command of
-    ProgramGuarded identity client live action -> do
+    ProgramGuarded (ProgramIdentity pane pid) client live action -> do
       unless (validClient client) (Left (InvalidOperand "program" "invalid witness client"))
       actionArgs <- case action of
         ProgramHistory {} -> compileProgramCommand action
@@ -827,27 +830,31 @@ compileProgramMutation nonce command = do
         ProgramGeometry {} -> compileProgramCommand action
         ProgramCapture {} -> compileProgramCommand action
         ProgramInputBytes {} -> compileProgramCommand action
-        ProgramKillSession {} -> compileProgramCommand action
+        ProgramKillPane {} -> compileProgramCommand action
         _ -> Left (InvalidOperand "program" "unsupported guarded action")
-      let ProgramIdentity session window pane pid = identity
-          equals key value = "#{==:#{" <> key <> "}," <> value <> "}"
+      let equals key value = "#{==:#{" <> key <> "}," <> value <> "}"
           both left right = "#{&&:" <> left <> "," <> right <> "}"
-          process = if live then both (equals "pane_dead" "0") (equals "pane_pid" (Ascii.pack (show pid)))
-            else "#{||:#{pane_dead}," <> equals "pane_pid" (Ascii.pack (show pid)) <> "}"
-          captureBounds = case action of
-            ProgramCapture _ _ _ columns rows ->
-              [equals "pane_width" (Ascii.pack (show columns)), equals "pane_height" (Ascii.pack (show rows))]
+          owner = equals "pane_pid" (Ascii.pack (show pid))
+          target = Utf8.encodeUtf8 (Id.renderPaneId pane)
+          process = case action of
+            _ | live -> [equals "pane_dead" "0", owner]
+            -- No pane_pid is a program without a terminal. The claim excludes a respawn.
+            ProgramCapture _ _ _ columns rows -> ["#{||:" <> equals "pane_pid" "" <> ",#{||:#{pane_dead}," <> owner <> "}}",
+              equals "pane_width" (Ascii.pack (show columns)), equals "pane_height" (Ascii.pack (show rows))]
+            ProgramKillPane _ own -> [own]
             _ -> []
-          condition = foldr1 both
-            ([ equals "session_id" (Utf8.encodeUtf8 (Id.renderSessionId session))
-            , equals "window_id" (Utf8.encodeUtf8 (Id.renderWindowId window))
-            , equals "pane_id" (Utf8.encodeUtf8 (Id.renderPaneId pane))
-            , equals "session_windows" "1", equals "window_panes" "1", process ] <> captureBounds)
-          failure = renderArguments ["has-session", "-t", "=libtmux-refused-" <> Frame.recordMarker nonce]
-      pure (["wait-for", "-E", "-w", client, "pane-created", ";"]
-        <> acknowledge "claimed" <> [";", "if-shell", "-F", "-t",
-          Utf8.encodeUtf8 (Id.renderSessionId session) <> ":", condition, renderArguments actionArgs, failure]
-        <> [";"] <> acknowledge "applied")
+          -- Once tmux's time for a format is over, a comparison has two empty
+          -- sides and is true. The last operand is then empty, which is false.
+          guarded commands = ["if-shell", "-F", "-t", target, foldr both "1" (equals "pane_id" target : process),
+            renderCommands commands,
+            renderArguments ["has-session", "-t", "=libtmux-refused-" <> Frame.recordMarker nonce]]
+          claim = ["wait-for", "-E", "-w", client, "pane-created"]
+          steps = case action of
+            -- A refused removal keeps its witness for the next attempt. No hook
+            -- comes between the claim and the removal, so neither happens alone.
+            ProgramKillPane {} -> [guarded [claim, actionArgs, acknowledge "claimed"]]
+            _ -> [claim, acknowledge "claimed", guarded (programEffects (acknowledge "partial") target action actionArgs)]
+      pure (concatMap (<> [";"]) steps <> acknowledge "applied")
     _ -> (<> ([";"] <> acknowledge "applied")) <$> compileProgramCommand command
   checkProgramCost values
   pure values
@@ -866,7 +873,9 @@ decodeProgramReply :: Bool -> Frame.Nonce -> Maybe Int -> ByteString -> ByteStri
 decodeProgramReply guarded nonce exit output errors
   | Bytes.length output > 1048576 || Bytes.length errors > 1048576 = Left ReplyTooLarge
   | otherwise = case exit of
-      Just 0 | Bytes.null errors && applied && (not guarded || claimed) -> Right Applied
+      -- A hook that works resets tmux's exit code after another one failed.
+      Just 0 | applied && (not guarded || claimed) -> Right (if not (Bytes.null errors) then AppliedWithErrors diagnostic
+        else if Frame.scalarFormat nonce "partial" `elem` outputLines then AppliedPartly else Applied)
       Just 1 | applied || guarded && claimed -> Right (AppliedWithErrors diagnostic)
       Just 1 -> Right (Rejected diagnostic)
       _ -> Left UnexpectedReply
@@ -893,7 +902,7 @@ compileProgramCommand command = do
         ProgramDeleteBuffer buffer -> ["delete-buffer", "-b", buffer]
         ProgramInputBytes pane bytes -> ["send-keys", "-H", "-t", paneBytes pane]
           <> map hexByte (Bytes.unpack bytes)
-        ProgramKillSession session -> ["kill-session", "-t", sessionBytes session]
+        ProgramKillPane pane _ -> ["kill-pane", "-t", paneBytes pane]
         ProgramGuarded {} -> []
   case command of ProgramGuarded {} -> Left (InvalidOperand "program" "nested lifetime gate"); _ -> pure ()
   let lowered = map protectSeparator values
@@ -1077,3 +1086,30 @@ protectSeparator value
 
 endsSeparator :: ByteString -> Bool
 endsSeparator value = not (Bytes.null value) && Bytes.last value == 59
+
+renderCommands :: [[ByteString]] -> ByteString
+renderCommands = Bytes.intercalate " ; " . map renderArguments
+
+-- A hook of the creation can have split the window. The pane is then zoomed to
+-- the whole window: the first resize ends any zoom there is. A capture can lack
+-- rows on the alternate screen, when the history is longer than it reaches, or
+-- when tmux has the program's status and not yet the rest of its output. It
+-- runs directly after that question, so the answer holds for its text. An
+-- answer that tmux has stopped reading is empty and counts as such a lack.
+programEffects :: [ByteString] -> ByteString -> ProgramCommand -> [ByteString] -> [[ByteString]]
+programEffects partial target action arguments = case action of
+  ProgramGeometry {} -> [arguments, ["resize-pane", "-t", target], ["resize-pane", "-Z", "-t", target]]
+  ProgramCapture _ _ count _ _ -> [["if-shell", "-F", "-t", target,
+    "#{?#{||:#{alternate_on},#{||:#{e|>:#{history_size}," <> Ascii.pack (show count)
+      <> "},#{&&:#{==:#{pane_dead},0},#{!=:#{pane_dead_status}#{pane_dead_signal},}}}},,1}",
+    renderArguments arguments, renderCommands [arguments, partial]]]
+  _ -> [arguments]
+
+-- Control mode writes notifications outside the guards, so another client's new
+-- session or buffer can put some before a reply.
+skipNotifications :: ByteString -> ByteString
+skipNotifications bytes
+  | "%" `Bytes.isPrefixOf` bytes
+  , not (any (`Bytes.isPrefixOf` bytes) ["%begin ", "%end ", "%error ", "%exit"])
+  , Just (_, following) <- Bytes.uncons (Bytes.dropWhile (/= 10) bytes) = skipNotifications following
+  | otherwise = bytes

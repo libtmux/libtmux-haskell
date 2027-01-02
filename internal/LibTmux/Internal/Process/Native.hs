@@ -4,7 +4,8 @@
 -- under masking and retain it through status consumption and descriptor closure.
 module LibTmux.Internal.Process.Native where
 
-import Control.Exception (Exception, evaluate, mask_, throwIO)
+import Control.Concurrent (threadDelay)
+import Control.Exception (Exception, IOException, catch, evaluate, mask_, throwIO)
 import Control.DeepSeq (force)
 import Control.Monad (unless, when)
 import Data.Bits ((.&.))
@@ -74,6 +75,39 @@ pidfdPid fd = do
 -- must additionally validate its per-run token before releasing that gate.
 openGroup :: CInt -> IO CInt
 openGroup pid = cOpenGroup pid >>= \fd -> if fd < 0 then raise (-fd) else pure fd
+
+-- | Wait until a process shows this entry in its environment. Reads
+-- @\/proc\/<pid>\/environ@ in 64 KiB chunks up to 1 MiB so daemons inheriting
+-- more than 64 KiB of environment still match. A new process shows its
+-- parent's environment until it runs a program. False once it has ended: it
+-- then refuses the read, or its number is gone.
+environmentShows :: CInt -> Integer -> ByteString -> IO Bool
+environmentShows fd pid entry = do
+  found <- scanEnviron ("/proc/" <> show pid <> "/environ") entry
+    `catch` \(_ :: IOException) -> pure False
+  ended <- pidReady fd
+  if found then pure True
+    else if ended then pure False else threadDelay 1000 >> environmentShows fd pid entry
+
+scanEnviron :: FilePath -> ByteString -> IO Bool
+scanEnviron path entry = withBinaryFile path ReadMode (loop Bytes.empty 0)
+  where
+    maxBytes = 1048576 :: Int
+    chunkSize = 65536 :: Int
+    loop carry total file
+      | total >= maxBytes = pure False
+      | otherwise = do
+          chunk <- Bytes.hGet file (min chunkSize (maxBytes - total))
+          if Bytes.null chunk
+            then pure (carry == entry)
+            else
+              let pieces = Bytes.split 0 (carry <> chunk)
+                  (complete, nextCarry) = case reverse pieces of
+                    [] -> ([], Bytes.empty)
+                    rest : revDone -> (revDone, rest)
+              in if entry `elem` complete
+                then pure True
+                else loop nextCarry (total + Bytes.length chunk) file
 
 data Feature = AtomicPidfdSpawn | ChildDirectory | CloseUnrelatedDescriptors
   deriving stock (Eq, Show)

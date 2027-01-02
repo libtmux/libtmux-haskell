@@ -156,6 +156,23 @@ tests = testGroup "typed mutation arguments"
           diagnostic = "invalid name:\n" <> ended
       C.decodeControlReply (Just 0) (begin <> ended <> noise <> "%exit\n") "" @?= Right C.Applied
       C.decodeControlReply (Just 1) (begin <> diagnostic <> failed <> "%exit\n") "" @?= Right (C.Rejected diagnostic)
+  , testCase "notifications around the guards do not hide a control reply" $ do
+      nonce <- require (Frame.parseNonce (Bytes.replicate 64 97))
+      let notices = "%sessions-changed\n%paste-buffer-changed buffer0\n%session-renamed $1 %begin\n"
+          begin = "%begin 1794000000 27 0\n"
+          ended = "%end 1794000000 27 0\n"
+          failed = "%error 1794000000 27 0\n"
+          footer = notices <> "%exit\n"
+          relocated = C.decodeRelocationReply C.TransferWire nonce
+      C.decodeControlReply (Just 0) (notices <> begin <> ended <> footer) "" @?= Right C.Applied
+      C.decodeControlData 64 (Just 0) (notices <> begin <> notices <> ended <> footer) "" @?= Right (C.ControlDataExceedsLimit)
+      C.decodeControlData 128 (Just 0) (notices <> begin <> notices <> ended <> footer) "" @?= Right (C.ControlData notices)
+      relocated (Just 0) (notices <> begin <> ended <> notices <> begin <> ended <> footer) "" @?= Right C.RelocationRefused
+      relocated (Just 0) (notices <> mconcat (replicate 3 (begin <> ended <> notices)) <> "%exit\n") ""
+        @?= Right (C.RelocationCompleted (C.RelocationAccepted Nothing))
+      -- Nothing else may come before the first guard.
+      forM_ ["plain\n", "%end 1794000000 27 0\n", failed, "%exit\n"] $ \before ->
+        C.decodeControlReply (Just 0) (before <> begin <> ended <> "%exit\n") "" @?= Left C.UnexpectedReply
   , testCase "truncated, mismatched and abnormal control replies stay uncertain" $ do
       let begin = "%begin 1794000000 27 0\n"
           ended = "%end 1794000000 27 0\n"

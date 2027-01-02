@@ -24,6 +24,11 @@ and endpoint settings.
   socket's parent.
 - A Linux host; see [installation](installation.md#native-backend-host-requirements).
 
+On tmux 3.5 to 3.7c, stopping a client while a user hook's `run-shell` prints
+or exits non-zero ends the server (fixed in tmux 3.8). This applies to every
+command whose client is cancelled, killed, or hits `captureTimeout` (default
+2 s).
+
 ## Retire a server early
 
 Call `killServer server` to retire the daemon before the scope returns.

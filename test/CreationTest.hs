@@ -159,6 +159,8 @@ tests = testGroup "creation receipts"
       nonce <- require (F.parseNonce token)
       expected <- receipt
       C.decodeSessionCreation nonce (Just 0) (packet line "") "" @?= C.SessionCreated expected
+      -- Another client's new session can put a notification before the reply.
+      C.decodeSessionCreation nonce (Just 0) ("%sessions-changed\n" <> packet line "%sessions-changed\n") "" @?= C.SessionCreated expected
   , testCase "a rejected command cannot acquire receipts from its diagnostic" $ do
       nonce <- require (F.parseNonce token)
       forM_ [line, line <> "following diagnostic\n", "duplicate session: bad\n" <> line] $ \diagnostic ->

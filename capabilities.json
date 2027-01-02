@@ -2,6 +2,37 @@
   "schema": "libtmux-capabilities/1",
   "port": "haskell",
   "floor": {"minimum": "3.3a"},
-  "capabilities": [],
+  "capabilities": [
+    {
+      "id": "program-argv",
+      "name": "Literal program arguments",
+      "summary": "Start a program from an executable and literal arguments, a lone executable included, with no shell reading them. Requires tmux 3.8, local Linux 6.9 process-group pidfds (LibTmux.Program.ProgramHostUnsupported), procfs, and Bash (LibTmux.Program.ProgramBootstrapUnavailable).",
+      "since": "3.8",
+      "handling": "refuse",
+      "error": "LibTmux.Capabilities.CapabilityUnavailable",
+      "apis": ["LibTmux.Program.programOptions", "LibTmux.Server.withProgram", "LibTmux.Server.runProgram"],
+      "commands": [{"command": "new-session"}]
+    },
+    {
+      "id": "program-owned",
+      "name": "Owned programs",
+      "summary": "Run a program in a session the call creates, wait for its exit status or signal, read a bounded screen, end it on request and remove only what the call created. Requires tmux 3.8, local Linux 6.9 process-group pidfds (LibTmux.Program.ProgramHostUnsupported), procfs, and Bash (LibTmux.Program.ProgramBootstrapUnavailable).",
+      "since": "3.8",
+      "handling": "refuse",
+      "error": "LibTmux.Capabilities.CapabilityUnavailable",
+      "apis": ["LibTmux.Server.withProgram", "LibTmux.Server.runProgram", "LibTmux.Program.terminateProgram", "LibTmux.Program.sendProgramInput", "LibTmux.Program.readProgramScreen", "LibTmux.Program.waitProgram", "LibTmux.Program.waitProgramFor"],
+      "commands": [{"command": "wait-for", "flags": ["-E", "-F", "-l", "-w"]}]
+    },
+    {
+      "id": "pane-exit-event",
+      "name": "Pane exit events",
+      "summary": "Wait for an owned program's pane to exit through an event waiter armed before the program starts, with no timer and no hook. Requires an owned program started on tmux 3.8 with local Linux 6.9 process-group pidfds (LibTmux.Program.ProgramHostUnsupported), procfs, and Bash (LibTmux.Program.ProgramBootstrapUnavailable).",
+      "since": "3.8",
+      "handling": "refuse",
+      "error": "LibTmux.Capabilities.CapabilityUnavailable",
+      "apis": ["LibTmux.Program.waitProgram", "LibTmux.Program.waitProgramFor"],
+      "commands": [{"command": "wait-for", "flags": ["-E", "-F", "-l"]}]
+    }
+  ],
   "workarounds": []
 }
